@@ -1,0 +1,10 @@
+# Preset « Qualité maximale » (CFG-05).
+steps:
+  extract:
+    ocr: { mode: auto, fallback: vision, min_confidence: 0.85 }
+  toc:
+    verify: { fuzzy_threshold: 90 }
+  export:
+    formats: [json, jsonl, markdown, tei]
+review:
+  review_gate: required

@@ -1,0 +1,40 @@
+# Grille tarifaire et fenêtres horaires (USE-02, USE-03, SCH-01, SCH-02).
+#
+# ⚠ OPEN-06 : les identifiants de modèles et les prix ci-dessous DOIVENT être vérifiés
+# sur les pages officielles avant la première utilisation réelle. Les entrées
+# `verified: false` sont des estimations reprises de sources secondaires.
+# Les tests n'utilisent PAS ce fichier : ils utilisent tests/fixtures/pricing_test.yaml.
+#
+# Prix en USD par million de tokens (ou par page pour `per_page`).
+
+version: 1
+effective_from: 2026-11-28
+
+windows:
+  deepseek:
+    timezone_note: "Heures de Pékin (UTC+8) converties en UTC."
+    peak:                       # heures pleines, lundi à vendredi, en UTC
+      - { days: [mon, tue, wed, thu, fri], start: "01:00", end: "04:00" }
+      - { days: [mon, tue, wed, thu, fri], start: "06:00", end: "10:00" }
+    # Tout le reste du temps, y compris samedi et dimanche : heures creuses.
+  vertex:
+    peak: []                    # pas de fenêtre : tarif unique (pricing_window = flat)
+
+models:
+  deepseek/deepseek-v4-pro:
+    verified: false
+    peak:     { input: null, cached_input: null, output: 3.96 }
+    off_peak: { input: null, cached_input: null, output: 1.98 }
+  deepseek/deepseek-v4-flash:
+    verified: false
+    peak:     { input: null, cached_input: null, output: 1.32 }
+    off_peak: { input: null, cached_input: null, output: 0.66 }
+  vertex/deepseek-ocr-maas:
+    verified: false
+    flat: { input: 0.30, output: 1.20, per_page: 0.0003 }
+  vertex/gemini-flash:
+    verified: false
+    flat: { input: null, output: null }
+  vertex/claude:
+    verified: false
+    flat: { input: null, output: null }

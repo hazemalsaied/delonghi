@@ -1,0 +1,9 @@
+# Preset « Livre arabe scanné » (CFG-05, OPEN-04 résolu par SEQ-02).
+languages: [ara, fra, eng]
+steps:
+  extract:
+    ocr: { mode: force, engine: tesseract, fallback: vision, min_confidence: 0.8 }
+  toc:
+    draft: { visual_for_languages: [ara], visual_fallback_min_score: 0.7 }
+review:
+  review_gate: required

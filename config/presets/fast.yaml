@@ -1,0 +1,10 @@
+# Preset « Rapide et économique » (CFG-05) : surcharge de config/default.yaml.
+steps:
+  extract:
+    ocr: { mode: auto, fallback: none }
+  summarize:
+    lengths_tokens: { unit: 1000, part: 1500, book: 2000 }
+  translate:
+    targets: []
+  export:
+    formats: [json, jsonl]

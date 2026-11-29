@@ -1,0 +1,13 @@
+# Profil de traduction par défaut (P11-04). Partagé, géré par l'admin.
+id: default
+name: "Par défaut"
+owner: system
+shared: true
+model: strong
+instructions: |
+  Traduction fidèle et neutre, destinée à l'indexation.
+  Conserver les termes techniques reconnus dans la langue cible.
+  Pour l'arabe, utiliser l'arabe standard moderne.
+glossary:
+  - { source_term: "société civile", source_lang: fra, target_term: "المجتمع المدني", target_lang: ara, note: null }
+  - { source_term: "société civile", source_lang: fra, target_term: "civil society", target_lang: eng, note: null }

@@ -1,0 +1,87 @@
+# Configuration de référence du pipeline (SPEC.md §10).
+# Ce fichier DOIT rester identique aux valeurs par défaut de PipelineConfig (CFG-01).
+# Les secrets n'y figurent jamais (CFG-06) : voir .env.example.
+
+version: 1
+languages: [fra, eng, ara]
+
+models:
+  light:  { provider: deepseek, model: deepseek-v4-flash, temperature: 0 }
+  strong: { provider: deepseek, model: deepseek-v4-pro,   temperature: 0 }
+  vision: { provider: vertex,   model: deepseek-ocr-maas, region: us-central1 }
+
+steps:
+  preanalysis:
+    head_pages: auto          # 15 si ≤ 300 pages, 23 au-delà
+    tail_pages: 8             # analysées seulement si aucune TDM trouvée (P1-02)
+    lowres_ocr_min_confidence: 0.6
+  cover:
+    page: auto
+  metadata:
+    enrich: [openlibrary]     # googlebooks en option
+    article_max_pages: 25     # en dessous : document de type article (P3-09)
+  toc:
+    draft:
+      visual_for_languages: [ara]
+      visual_fallback_min_score: 0.6
+    verify:
+      fuzzy_threshold: 85
+      search_window_pages: 3
+      min_verified_ratio: 0.8
+  extract:
+    ocr:
+      mode: auto              # auto | force | off
+      engine: tesseract
+      fallback: none          # none (défaut) | vision
+      min_confidence: 0.75
+      force_vision_pages: []
+      force_vision_all: false
+    remove_headers_footers: true
+    keep: [footnotes, images, tables, figures]
+  summary_plan:
+    min_tokens: 1500
+    max_tokens: 12000
+  summarize:
+    model: strong
+    language: source
+    concurrency: 4
+    lengths_tokens:
+      unit: 1500
+      part: 2000
+      book: 2500
+    length_tolerance: 0.2
+    max_summary_ratio: 0.3
+  thematic:
+    model: strong
+  translate:
+    model: strong
+    targets: auto             # langues de {fra, eng, ara} ≠ langue principale
+    profile: default
+  chunk:
+    max_tokens: 512
+    overlap_tokens: 64
+    inject_titles: true
+  export:
+    formats: [json, jsonl, markdown, tei]
+
+scheduling:
+  llm_schedule: auto          # auto = off_peak (batch), now (oneshot)
+  on_window_end: finish_step
+
+review:
+  review_gate: required       # required | auto (SEQ-08)
+  stale_after_days: 30
+
+observability:
+  tracer: langfuse            # langfuse | noop
+  langfuse_host: https://cloud.langfuse.com   # région Europe
+  capture_io: full            # full | metadata_only
+  sample_rate: 1.0
+  environment: auto           # local | test | prod (déduit du contexte si auto)
+
+retries:
+  max_attempts: 3
+  backoff_seconds: [2, 8, 30]
+
+limits:
+  max_upload_mb: 200          # NFR-22

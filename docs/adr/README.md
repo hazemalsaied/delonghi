@@ -1,0 +1,29 @@
+# Décisions d'architecture (ADR)
+
+Chaque décision structurante du projet est consignée dans un ADR. Un ADR accepté n'est pas réécrit : il est remplacé par un nouvel ADR.
+
+| ADR | Titre | DEC | Statut |
+|-----|-------|-----|--------|
+| [ADR-001](ADR-001-ports-et-adaptateurs.md) | Architecture ports et adaptateurs | DEC-01 | Acceptée |
+| [ADR-002](ADR-002-depot-executable.md) | Dépôt exécutable, pas de bibliothèque publiée | DEC-02 | Acceptée |
+| [ADR-003](ADR-003-deepseek-api-directe.md) | API directe de DeepSeek pour les modèles de langage | DEC-03 | Acceptée |
+| [ADR-004](ADR-004-vision-deepseek-ocr-vertex.md) | DeepSeek-OCR via Vertex AI pour la vision | DEC-04 | Acceptée |
+| [ADR-005](ADR-005-docling-tesseract.md) | Docling et Tesseract pour l'extraction | DEC-05 | Acceptée |
+| [ADR-006](ADR-006-storage-firestore.md) | Cloud Storage pour les fichiers, Firestore pour l'état | DEC-06 | Acceptée |
+| [ADR-007](ADR-007-cloud-run-pubsub-scheduler.md) | Cloud Run, Pub/Sub et Cloud Scheduler | DEC-07 | Acceptée |
+| [ADR-008](ADR-008-toc-deux-tours.md) | Table des matières en deux tours | DEC-08 | Acceptée |
+| [ADR-009](ADR-009-plan-resumes-llm.md) | Plan de résumés par LLM, sans embeddings | DEC-09 | Acceptée |
+| [ADR-010](ADR-010-langue-resumes-traductions.md) | Résumés dans la langue d'origine, traductions pour l'index | DEC-10 | Acceptée |
+| [ADR-011](ADR-011-chunking-hybride.md) | Chunking hybride unique | DEC-11 | Acceptée |
+| [ADR-012](ADR-012-slug-ascii-hash.md) | Slug ASCII translittéré avec suffixe de hash | DEC-12 | Acceptée |
+| [ADR-013](ADR-013-heures-creuses.md) | Planification des étapes LLM aux heures creuses | DEC-13 | Acceptée |
+| [ADR-014](ADR-014-demo-statique.md) | Démonstration statique sur Firebase Hosting | DEC-14 | Acceptée |
+| [ADR-015](ADR-015-pas-enjeu-rgpd.md) | Pas d'enjeu RGPD spécifique | DEC-15 | Acceptée |
+| [ADR-016](ADR-016-suppression-contenu-social.md) | Suppression de l'extraction de citations et de contenu social | DEC-16 | Acceptée |
+| [ADR-017](ADR-017-langfuse-tracer.md) | Langfuse Cloud derrière un port Tracer | DEC-17 | Acceptée |
+| [ADR-018](ADR-018-prompts-dans-depot.md) | Prompts gérés dans le dépôt | DEC-18 | Acceptée |
+| [ADR-019](ADR-019-deux-sequences-validation.md) | Deux séquences séparées par une validation humaine | DEC-19 | Acceptée |
+| [ADR-020](ADR-020-articles.md) | Traitement simplifié des articles | DEC-20 | Acceptée |
+| [ADR-021](ADR-021-repli-vision-desactive.md) | Repli vision désactivé par défaut | DEC-21 | Acceptée |
+
+Modèle : [`TEMPLATE.md`](TEMPLATE.md).
