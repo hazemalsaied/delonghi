@@ -107,3 +107,9 @@ class ProviderRequestError(DelonghiError):
     """A model provider rejected the request (4xx other than rate limiting): not retried."""
 
     code = "PROVIDER_REQUEST_ERROR"
+
+
+class UnsupportedLanguageError(DelonghiError, ValueError):
+    """A language outside `fra`, `eng`, `ara` (and `und`) (NFR-ML-01)."""
+
+    code = "UNSUPPORTED_LANGUAGE"

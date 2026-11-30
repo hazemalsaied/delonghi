@@ -151,7 +151,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P5-17 | T-025 | — | à faire |
 | P6-01 | T-027 | — | à faire |
 | P6-02 | T-027 | — | à faire |
-| P6-03 | T-015 | — | à faire |
+| P6-03 | T-015 | unit/test_text.py::test_format_roman_bounds, unit/test_text.py::test_parse_page_number, unit/test_text.py::test_roman_round_trip | testée |
 | P6-04 | T-027 | — | à faire |
 | P6-05 | T-027 | — | à faire |
 | P6-06 | T-027 | — | à faire |
@@ -246,9 +246,9 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | API-03 | T-042 | — | à faire |
 | API-04 | T-045 | — | à faire |
 | API-05 | T-042 | — | à faire |
-| NFR-ML-01 | T-015 | — | à faire |
-| NFR-ML-02 | T-015 | — | à faire |
-| NFR-ML-03 | T-015 | — | à faire |
+| NFR-ML-01 | T-015 | unit/test_text.py::test_language_code_mapping, unit/test_text.py::test_undetermined_and_unknown_languages | testée |
+| NFR-ML-02 | T-015 | unit/test_text.py::test_arabic_diacritics_and_tatweel_are_removed, unit/test_text.py::test_arabic_letters_are_unified, unit/test_text.py::test_arabic_punctuation_is_removed, unit/test_text.py::test_nfc_lowercase_spaces_and_punctuation, unit/test_text.py::test_normalize_is_idempotent, unit/test_text.py::test_same_title_written_differently_normalizes_identically | testée |
+| NFR-ML-03 | T-015 | unit/test_text.py::test_original_text_is_never_modified | testée |
 | NFR-ML-04 | T-046 | — | à faire |
 | DATA-01 | T-002 | unit/models/test_entities.py::test_book_fields_match_spec_14_2, unit/models/test_entities.py::test_entities_are_pydantic_models_in_core_models | testée |
 | DATA-02 | T-002 | unit/cli/test_cli.py::test_schema_writes_the_three_json_schemas, unit/models/test_entities.py::test_schema_version_is_semver_with_major_1, unit/models/test_schema_export.py::test_book_schema_excludes_chunks, unit/models/test_schema_export.py::test_committed_schemas_match_generated_schemas, unit/models/test_schema_export.py::test_rendered_schemas_are_book_chunk_and_config, unit/models/test_schema_export.py::test_rendered_schemas_are_valid_json_with_version, unit/models/test_schema_export.py::test_schema_rendering_is_deterministic | testée |
@@ -334,4 +334,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**326 exigences actives** : 120 testées, 1 exemptées, 205 à faire.
+**326 exigences actives** : 124 testées, 1 exemptées, 201 à faire.
