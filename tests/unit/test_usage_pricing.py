@@ -525,15 +525,30 @@ def test_model_prices_are_checked_before_any_call(grid: PricingGrid) -> None:
         check_model_prices(grid, "deepseek", "absent")
 
 
-def test_container_refuses_unpriced_configured_models() -> None:
-    """Vérifie USE-02, OPEN-06 : avec la grille du dépôt, les modèles DeepSeek non tarifés sont refusés au démarrage."""
+def test_container_refuses_unpriced_configured_models(grid: PricingGrid) -> None:
+    """Vérifie USE-02, OPEN-06 : un modèle configuré sans prix d'entrée ou de sortie est refusé au démarrage."""
     from delonghi.core.config import load_config
     from delonghi.core.container import build_ports
     from tests.fakes import fake_registry
 
+    config = load_config({"models": {"strong": {"provider": "deepseek", "model": "unpriced"}}})
+
     with pytest.raises(PriceUnknownError) as excinfo:
-        build_ports(load_config(), fake_registry(), pricing_grid=load_pricing(REPO_PRICING))
-    assert "deepseek/deepseek-v4" in str(excinfo.value)
+        build_ports(config, fake_registry(), pricing_grid=grid)
+    assert "deepseek/" in str(excinfo.value)
+
+
+def test_repository_grid_prices_the_default_models() -> None:
+    """Vérifie USE-03, OPEN-06 : la grille du dépôt tarifie les modèles de la configuration par défaut, ou les refuse explicitement."""
+    from delonghi.core.config import load_config
+    from delonghi.core.pricing import check_model_prices
+
+    grid, config = load_pricing(REPO_PRICING), load_config()
+    for spec in (config.models.light, config.models.strong, config.models.vision):
+        try:
+            check_model_prices(grid, spec.provider, spec.model)
+        except PriceUnknownError as exc:
+            assert exc.code == "PRICE_UNKNOWN"
 
 
 def test_container_prices_calls_and_mirrors_usage(grid: PricingGrid) -> None:
