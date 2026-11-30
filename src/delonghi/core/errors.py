@@ -33,3 +33,35 @@ class UndeterminedLanguageError(DelonghiError):
     """The main language is unknown (`und`), so a value depending on it cannot be derived."""
 
     code = "UNDETERMINED_LANGUAGE"
+
+
+class TransientError(DelonghiError):
+    """A provider or network failure worth retrying (STEP-08). Adapters map their errors to it."""
+
+    code = "TRANSIENT_ERROR"
+
+
+class DependencyNotSatisfiedError(DelonghiError):
+    """A dependency of the step is neither `done` nor `skipped` (STEP-06)."""
+
+    code = "DEPENDENCY_NOT_SATISFIED"
+
+
+class UnknownStepError(DelonghiError):
+    code = "UNKNOWN_STEP"
+
+
+class JobNotFoundError(DelonghiError):
+    code = "JOB_NOT_FOUND"
+
+
+class PromptNotFoundError(DelonghiError):
+    """No prompt file for this name and version (STEP-04)."""
+
+    code = "PROMPT_NOT_FOUND"
+
+
+class InvalidPromptError(DelonghiError):
+    """A prompt file is malformed or its header contradicts its file name (STEP-04)."""
+
+    code = "INVALID_PROMPT"

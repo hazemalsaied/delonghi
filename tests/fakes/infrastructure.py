@@ -141,9 +141,15 @@ class FakeClock:
         if start.tzinfo is None:
             raise ValueError("FakeClock needs a timezone-aware datetime")
         self._now = start
+        self.sleeps: list[float] = []
 
     def now(self) -> datetime:
         return self._now
+
+    def sleep(self, seconds: float) -> None:
+        """Record the wait and move time forward instantly."""
+        self.sleeps.append(seconds)
+        self._now += timedelta(seconds=seconds)
 
     def advance(self, delta: timedelta) -> None:
         self._now += delta
