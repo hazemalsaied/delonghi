@@ -1,6 +1,6 @@
 # Corpus de référence (QA-04)
 
-Ce dossier contient les PDF utilisés par les tests golden (`tests/golden/`). **Tous doivent être libres de droits** (domaine public ou licence ouverte). Ils sont fournis par l'humain : Claude Code ne les télécharge pas.
+Ce dossier contient les PDF utilisés par les tests golden (`tests/golden/`). **Tous doivent être libres de droits** (domaine public ou licence ouverte). Ils sont fournis par l'humain : Claude Code ne les télécharge pas. Les PDF ne sont pas versionnés (`.gitignore`) : seuls ce fichier et `SOURCES.md` le sont.
 
 Tant qu'un fichier manque, les tests golden qui en dépendent sont ignorés (`skip`) avec un message explicite.
 

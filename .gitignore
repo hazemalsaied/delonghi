@@ -40,4 +40,4 @@ infra/**/*.tfvars
 .idea/
 .vscode/
 demo/sources/*.pdf 
-test/corpus/*.pdf 
+tests/corpus/*.pdf
