@@ -1,0 +1,92 @@
+[project]
+name = "delonghi"
+version = "0.1.0"
+description = "PDF book and document ingestion pipeline (French, English, Arabic)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# GEN-06 : dépôt exécutable, jamais publié sur PyPI.
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    "anyascii>=0.3.2",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
+
+[project.scripts]
+delonghi = "delonghi.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/delonghi"]
+
+# --- ruff (QA-07) ---------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["web", "infra"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF"]
+# E501 : la longueur est gérée par le formateur (docstrings en français).
+# RUF001-003 : caractères typographiques légitimes en français (« », ’).
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["delonghi", "tests"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --- mypy (QA-07) ---------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+mypy_path = "src"
+strict = true
+warn_unreachable = true
+
+# Mode plus souple hors du noyau : seul `delonghi.core` reste strict.
+[[tool.mypy.overrides]]
+module = ["delonghi.adapters.*", "delonghi.cli.*", "delonghi.api.*", "delonghi.worker.*"]
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+disallow_any_generics = false
+warn_return_any = false
+
+# --- pytest ---------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--import-mode=importlib", "-m", "not live"]
+markers = [
+    "live: real calls to models or external services (requires API keys); excluded by default (QA-06)",
+]
+
+# --- coverage (QA-03) -----------------------------------------------------------
+
+[tool.coverage.run]
+source_pkgs = ["delonghi.core"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_empty = true
