@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -231,7 +231,7 @@ Le noyau DOIT accéder aux services externes exclusivement par les ports suivant
 | STEP-05 | Chaque étape DOIT mettre à jour son statut dans `StateStore`. |
 | STEP-06 | Une étape DOIT refuser de s'exécuter si l'une de ses dépendances n'est pas au statut `done` ou `skipped`. |
 | STEP-07 | Toute erreur DOIT être enregistrée avec un code, un message et la trace, et passer l'étape au statut `failed` sans interrompre les autres documents d'un batch. |
-| STEP-08 | Les appels réseau aux fournisseurs DOIVENT être réessayés avec attente exponentielle (3 tentatives par défaut) avant échec. |
+| STEP-08 | Les appels réseau aux fournisseurs DOIVENT être réessayés avec attente exponentielle avant échec : 3 nouvelles tentatives par défaut après l'appel initial (`retries.max_attempts: 4` ; attentes 2 s, 8 s, 30 s). |
 | STEP-09 | La relance d'une étape DOIT invalider (statut `pending`) les étapes qui en dépendent. |
 
 ### 5.1 Statuts
@@ -746,7 +746,7 @@ observability:
   environment: auto           # local | test | prod (déduit du contexte si auto)
 
 retries:
-  max_attempts: 3
+  max_attempts: 4
   backoff_seconds: [2, 8, 30]
 
 limits:
@@ -989,7 +989,7 @@ limits:
 | AI-02 | Le fournisseur `vertex` DOIT utiliser Vertex AI pour DeepSeek-OCR (`deepseek-ocr-maas`, région `us-central1`) et, en option, Gemini et Claude. |
 | AI-03 | Les rôles de modèle `light`, `strong` et `vision` DOIVENT être attribuables par configuration à tout couple fournisseur-modèle supporté. |
 | AI-04 | Tout appel produisant une sortie structurée DOIT valider la réponse contre un schéma Pydantic et, en cas d'échec, réessayer une fois avec le message d'erreur de validation avant de passer l'étape en `failed` (code `INVALID_MODEL_OUTPUT`). |
-| AI-05 | Les adaptateurs DOIVENT relever les tokens d'entrée, d'entrée en cache et de sortie retournés par le fournisseur. À défaut, ils DOIVENT les estimer avec le tokenizer du modèle et marquer l'enregistrement `estimated: true`. |
+| AI-05 | Les adaptateurs DOIVENT relever les tokens d'entrée, d'entrée en cache et de sortie retournés par le fournisseur. À défaut, ils DOIVENT les estimer (approximation par le nombre de caractères, ou tokenizer du modèle s'il est disponible) et marquer l'enregistrement `estimated: true`. |
 | AI-06 | Les appels aux modèles DOIVENT être tracés via le port `Tracer`, selon les exigences du §17.2. |
 
 ### 17.2 Observabilité des appels aux modèles (Langfuse)
@@ -1006,7 +1006,7 @@ limits:
 | OBS-06 | Chaque génération DOIT porter : `model`, `provider`, paramètres du modèle (température, longueur maximale), entrée, sortie, tokens (`input`, `cached_input`, `output`), `pages` le cas échéant, latence, statut, et en métadonnées `prompt_name`, `prompt_version`, `pricing_window`, `usage_record_id`. |
 | OBS-07 | Le coût transmis à Langfuse pour chaque génération DOIT être celui calculé par le `UsageLedger` (USE-02). Le calcul de coût propre à Langfuse NE DOIT PAS être utilisé comme référence. Le `UsageLedger` reste la seule source de vérité des coûts et des quotas. |
 | OBS-08 | La fonctionnalité de gestion de prompts de Langfuse NE DOIT PAS être utilisée. Les prompts sont gérés dans le dépôt (STEP-04). Langfuse reçoit uniquement leur nom et leur version en métadonnées (OBS-06). |
-| OBS-09 | Pour les appels DeepSeek, l'adaptateur DEVRAIT utiliser l'intégration Langfuse du client OpenAI (remplacement de l'import), configurée avec l'adresse de l'API DeepSeek. Les métadonnées d'OBS-06 DOIVENT y être ajoutées. |
+| OBS-09 | Pour les appels DeepSeek, l'adaptateur DOIT utiliser le client OpenAI standard (`base_url` de l'API DeepSeek) et créer la génération explicitement via le port `Tracer`, avec les informations d'OBS-06 (comme OBS-10). L'intégration Langfuse du client OpenAI NE DOIT PAS être utilisée, pour éviter une génération en double. |
 | OBS-10 | Pour les appels Vertex AI (DeepSeek-OCR, Gemini, Claude), l'adaptateur DOIT créer la génération explicitement, avec les mêmes informations que pour OBS-06. |
 | OBS-11 | Avec `capture_io: full` (valeur par défaut), l'entrée et la sortie complètes de chaque génération DOIVENT être transmises. Pour un appel de vision, l'entrée DOIT être représentée par le prompt et la référence de la page (`slug`, `version`, index de page), et NE DOIT PAS contenir l'image. Avec `capture_io: metadata_only`, seules les métadonnées, les tokens, le coût et la latence DOIVENT être transmis. |
 | OBS-12 | Le worker et la CLI DOIVENT vider le tampon d'envoi du `Tracer` (`flush`) avant la fin du processus, y compris en cas d'erreur. Un test DOIT vérifier cet appel. |
@@ -1120,6 +1120,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-19 | Pipeline en deux séquences (analyse P0–P8, génération P9–P13) séparées par une validation humaine | Acceptée |
 | DEC-20 | Traitement simplifié des articles et documents courts (pas de TDM, un seul résumé) | Acceptée |
 | DEC-21 | Repli vision de P5 désactivé par défaut, pour réduire le coût | Acceptée |
+| DEC-22 | Gabarits de prompts rendus avec Jinja2 (`StrictUndefined`) | Acceptée |
 
 ---
 
@@ -1149,3 +1150,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.1.0 | 2026-11-28 | H. AL SAIED | Ajout de l'observabilité Langfuse (port `Tracer`, §17.2, OBS-01 à OBS-18) ; pipeline en deux séquences avec validation humaine (§5.3, SEQ) ; traitement des articles (P3-08 à P3-10) ; `original_publication_year` ; analyse des dernières pages conditionnelle (P1-02) ; suppression de P2-06 ; conservation des notes, images, tableaux et figures par page (P5) ; repli vision désactivé par défaut (P5-08) ; longueurs des résumés en tokens (P9-06) |
 | 1.1.1 | 2026-11-29 | H. AL SAIED | Clarification : clé `limits.max_upload_mb` dans la configuration de référence (NFR-22) ; réordonnancement des lignes P5 et P9 |
 | 1.2.0 | 2026-11-30 | H. AL SAIED | Suppression de la découpe d'une page double parmi les rectifications de couverture (P2-04, UI-15) et du PDF à couverture en page double dans le corpus de référence (QA-04) ; le recadrage reste disponible |
+| 1.3.0 | 2026-11-30 | H. AL SAIED | Nouvelles tentatives : 3 reprises après l'appel initial (STEP-08, `retries.max_attempts: 4`) ; estimation approximative des tokens admise (AI-05) ; génération Langfuse explicite pour DeepSeek, sans l'intégration du client OpenAI (OBS-09) ; gabarits de prompts en Jinja2 (DEC-22, ADR-022) |

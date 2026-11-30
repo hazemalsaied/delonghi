@@ -5,7 +5,7 @@ The repository is the only source of truth for prompts. A file has a YAML header
 sections `## System`, `## User` and `## Output schema` (see `prompts/README.md`).
 The prompt name and version travel with every model call (OBS-06).
 
-Rendering the `## User` template is left to the first step that sends a prompt.
+Templates are rendered with Jinja2 in `StrictUndefined` mode (ADR-022).
 """
 
 from __future__ import annotations
@@ -15,16 +15,18 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+from jinja2 import Environment, StrictUndefined, TemplateError
 from pydantic import Field as PydanticField
 from pydantic import ValidationError
 
-from delonghi.core.errors import InvalidPromptError, PromptNotFoundError
+from delonghi.core.errors import InvalidPromptError, PromptNotFoundError, PromptRenderError
 from delonghi.core.models.base import CoreModel
 
 REPOSITORY_PROMPTS = Path(__file__).resolve().parents[3] / "prompts"
 
 _FILE_NAME = re.compile(r"^(?P<name>[a-z0-9]+(?:_[a-z0-9]+)*)\.v(?P<version>[1-9][0-9]*)\.md$")
 _SECTION = re.compile(r"^## (.+?)\s*$", re.M)
+_JINJA = Environment(undefined=StrictUndefined, autoescape=False, keep_trailing_newline=False)
 
 
 class PromptHeader(CoreModel):
@@ -45,6 +47,32 @@ class Prompt(PromptHeader):
     def version_label(self) -> str:
         """`v{n}`, as transmitted to the ledger and the tracer."""
         return f"v{self.version}"
+
+    def render(self, **variables: object) -> RenderedPrompt:
+        """Render `## System` and `## User` with exactly the declared variables (ADR-022)."""
+        declared = set(self.variables)
+        missing, extra = declared - variables.keys(), variables.keys() - declared
+        if missing or extra:
+            raise PromptRenderError(
+                f"{self.name}.{self.version_label}: missing {sorted(missing)}, undeclared {sorted(extra)}"
+            )
+        try:
+            system = _JINJA.from_string(self.system).render(**variables)
+            user = _JINJA.from_string(self.user).render(**variables)
+        except TemplateError as exc:
+            raise PromptRenderError(f"{self.name}.{self.version_label}: {exc}") from exc
+        return RenderedPrompt(
+            name=self.name, version=self.version_label, system=system.strip(), user=user.strip()
+        )
+
+
+class RenderedPrompt(CoreModel):
+    """Messages ready for an `LLMRequest`; `name` and `version` go with the call (OBS-06)."""
+
+    name: str
+    version: str
+    system: str
+    user: str
 
 
 def parse_prompt(text: str, *, name: str, version: int) -> Prompt:

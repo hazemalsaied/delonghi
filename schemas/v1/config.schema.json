@@ -426,7 +426,7 @@
           "type": "array"
         },
         "max_attempts": {
-          "default": 3,
+          "default": 4,
           "exclusiveMinimum": 0,
           "title": "Max Attempts",
           "type": "integer"
@@ -890,7 +890,7 @@
           8,
           30
         ],
-        "max_attempts": 3
+        "max_attempts": 4
       }
     },
     "review": {

@@ -220,7 +220,8 @@ class ObservabilityConfig(_Section):
 
 
 class RetriesConfig(_Section):
-    max_attempts: PositiveInt = 3
+    max_attempts: PositiveInt = 4
+    """Initial call plus 3 retries (STEP-08)."""
     backoff_seconds: list[NonNegativeInt] = [2, 8, 30]
 
 

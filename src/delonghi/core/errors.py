@@ -89,3 +89,9 @@ class QuotaExceededError(DelonghiError):
     """The action would exceed a quota (USE-06, ROLE-15)."""
 
     code = "QUOTA_EXCEEDED"
+
+
+class PromptRenderError(DelonghiError):
+    """A prompt template cannot be rendered: missing, undeclared or invalid variables (ADR-022)."""
+
+    code = "PROMPT_RENDER_ERROR"

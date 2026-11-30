@@ -370,11 +370,12 @@ def test_transient_error_is_retried_with_exponential_backoff() -> None:
     assert call_with_retry(flaky, retries=retries, clock=clock) == "ok"
     assert len(attempts) == 3
     assert clock.sleeps == [2, 8]
+    assert retries.max_attempts == 4
     assert clock.now() - start == timedelta(seconds=10)
 
 
 def test_retries_are_exhausted_then_error_is_raised() -> None:
-    """Vérifie STEP-08 : après 3 tentatives, l'erreur remonte."""
+    """Vérifie STEP-08 : après l'appel initial et 3 reprises (2 s, 8 s, 30 s), l'erreur remonte."""
     clock = FakeClock()
     calls: list[int] = []
 
@@ -384,8 +385,8 @@ def test_retries_are_exhausted_then_error_is_raised() -> None:
 
     with pytest.raises(TransientError):
         call_with_retry(always_down, retries=load_config().retries, clock=clock)
-    assert len(calls) == 3
-    assert clock.sleeps == [2, 8]
+    assert len(calls) == 4
+    assert clock.sleeps == [2, 8, 30]
 
 
 def test_non_transient_error_is_not_retried() -> None:
@@ -627,3 +628,40 @@ def test_rerun_ignores_dependents_absent_from_job() -> None:
         ("P0", StepStatus.DONE),
         ("P1", StepStatus.PENDING),
     ]
+
+
+def test_prompt_renders_with_jinja2() -> None:
+    """Vérifie STEP-04, STEP-03 : un prompt du dépôt se rend avec ses variables (Jinja2, boucles comprises), de façon déterministe."""
+    prompt = PromptRegistry.from_repository().get("p3_metadata", 1)
+    variables = {
+        "main_language": "fra",
+        "page_count": 96,
+        "pages_text": [{"page_index": 3, "text": "Antoine de Saint-Exupéry"}],
+    }
+    variables = {name: variables.get(name, "x") for name in prompt.variables}
+
+    first = prompt.render(**variables)
+
+    assert first == prompt.render(**variables)
+    assert (first.name, first.version) == ("p3_metadata", "v1")
+    assert "{{" not in first.user and "{%" not in first.user
+    assert first.system
+
+
+def test_prompt_render_rejects_missing_or_undeclared_variables(tmp_path: Path) -> None:
+    """Vérifie STEP-04 : une variable manquante, non déclarée ou indéfinie dans le gabarit est une erreur."""
+    from delonghi.core.errors import PromptRenderError
+
+    (tmp_path / "p1_t.v1.md").write_text(
+        "---\nname: p1_t\nversion: 1\nstep: P1\nmodel_role: light\nvariables: [title]\n---\n"
+        "## System\nBe brief.\n## User\n{% for a in authors %}{{ a }}{% endfor %} {{ title }}\n",
+        encoding="utf-8",
+    )
+    prompt = PromptRegistry(tmp_path).get("p1_t", 1)
+
+    with pytest.raises(PromptRenderError, match="missing"):
+        prompt.render()
+    with pytest.raises(PromptRenderError, match="undeclared"):
+        prompt.render(title="T", other=1)
+    with pytest.raises(PromptRenderError, match="authors"):
+        prompt.render(title="T")

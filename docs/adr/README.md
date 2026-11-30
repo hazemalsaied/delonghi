@@ -25,5 +25,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-019](ADR-019-deux-sequences-validation.md) | Deux séquences séparées par une validation humaine | DEC-19 | Acceptée |
 | [ADR-020](ADR-020-articles.md) | Traitement simplifié des articles | DEC-20 | Acceptée |
 | [ADR-021](ADR-021-repli-vision-desactive.md) | Repli vision désactivé par défaut | DEC-21 | Acceptée |
+| [ADR-022](ADR-022-jinja2-gabarits-prompts.md) | Gabarits de prompts rendus avec Jinja2 | DEC-22 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

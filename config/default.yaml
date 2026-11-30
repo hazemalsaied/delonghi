@@ -80,7 +80,7 @@ observability:
   environment: auto           # local | test | prod (déduit du contexte si auto)
 
 retries:
-  max_attempts: 3
+  max_attempts: 4               # appel initial + 3 reprises (STEP-08)
   backoff_seconds: [2, 8, 30]
 
 limits:
