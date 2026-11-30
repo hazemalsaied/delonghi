@@ -52,6 +52,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-27 | T-004 | unit/test_ports.py::test_core_exposes_the_ten_ports, unit/test_ports.py::test_fake_clock_is_controllable | testée |
 | ARCH-28 | T-004 | unit/test_ports.py::test_core_exposes_the_ten_ports, unit/test_ports.py::test_fake_event_publisher_keeps_events | testée |
 | ARCH-29 | T-004, T-010 | unit/adapters/test_tracers.py::test_noop_tracer_satisfies_port_and_does_nothing, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
+| ARCH-33 | T-016 | — | à faire |
 | ARCH-30 | T-004 | unit/test_ports.py::test_each_fake_satisfies_its_protocol, unit/test_ports.py::test_fake_llm_fails_when_script_is_exhausted, unit/test_ports.py::test_fake_llm_replays_scripted_replies_and_records_calls, unit/test_ports.py::test_fake_ocr_and_metadata_source_replay_scripts, unit/test_ports.py::test_fake_state_store_returns_copies, unit/test_ports.py::test_fake_state_store_saves_and_filters_books, unit/test_ports.py::test_fake_storage_round_trip_and_listing | testée |
 | ARCH-31 | T-004 | unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_custom_pricing_is_applied_to_ledger_and_trace, unit/test_ports.py::test_failed_llm_call_is_recorded_then_reraised, unit/test_ports.py::test_llm_call_feeds_usage_ledger_and_tracer, unit/test_ports.py::test_vision_call_feeds_ledger_and_tracer_without_image | testée |
 | ARCH-32 | T-004 | unit/adapters/test_vertex.py::test_container_wires_vertex_vision_from_configuration, unit/test_ports.py::test_adapter_selection_follows_configuration_and_runtime, unit/test_ports.py::test_container_builds_ports_from_configuration, unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_registry_entries_are_listed, unit/test_ports.py::test_registry_rejects_factory_returning_wrong_type, unit/test_ports.py::test_unknown_adapter_is_a_config_error | testée |
@@ -334,4 +335,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**326 exigences actives** : 124 testées, 1 exemptées, 201 à faire.
+**327 exigences actives** : 124 testées, 1 exemptées, 202 à faire.
