@@ -54,7 +54,7 @@ EXPECTED = [
         "ara",
         id="ar-scanned-no-bookmarks",
         marks=pytest.mark.xfail(
-            reason=f"couverture numérique, exactement 10 % — {OPEN_P0_07}", strict=True
+            reason=f"pages liminaires numériques puis scans (14 %) — {OPEN_P0_07}", strict=True
         ),
     ),
     pytest.param("fr-toc-at-end.pdf", "native", "fra", id="fr-toc-at-end"),

@@ -1,21 +1,13 @@
 {
   "schema_version": "1.0.0",
   "slug": "corpus-00000000",
-  "sha256": "2320d5f61f10eb66c2fd15e7f4fcff9fadaf95b4000483f3eceb8200c937b502",
+  "sha256": "cc2472a70f60dab865e25e7059320ad65d15cbdd8fc47f1de2fd40b2b9fab2af",
   "original_filename": "ar-scanned-no-bookmarks.pdf",
-  "file_size": 1581727,
-  "page_count": 50,
+  "file_size": 800451,
+  "page_count": 49,
   "pages": [
     {
       "index": 1,
-      "width": 380.88,
-      "height": 605.76,
-      "char_count": 102,
-      "alnum_count": 99,
-      "has_text_layer": true
-    },
-    {
-      "index": 2,
       "width": 396.72,
       "height": 609.3,
       "char_count": 36,
@@ -23,7 +15,7 @@
       "has_text_layer": true
     },
     {
-      "index": 3,
+      "index": 2,
       "width": 396.72,
       "height": 609.3,
       "char_count": 0,
@@ -31,7 +23,7 @@
       "has_text_layer": false
     },
     {
-      "index": 4,
+      "index": 3,
       "width": 396.72,
       "height": 609.3,
       "char_count": 141,
@@ -39,7 +31,7 @@
       "has_text_layer": true
     },
     {
-      "index": 5,
+      "index": 4,
       "width": 396.72,
       "height": 609.3,
       "char_count": 556,
@@ -47,7 +39,7 @@
       "has_text_layer": true
     },
     {
-      "index": 6,
+      "index": 5,
       "width": 396.72,
       "height": 609.3,
       "char_count": 157,
@@ -55,28 +47,36 @@
       "has_text_layer": true
     },
     {
-      "index": 7,
+      "index": 6,
       "width": 396.72,
       "height": 609.3,
       "char_count": 0,
       "alnum_count": 0,
       "has_text_layer": false
+    },
+    {
+      "index": 7,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 343,
+      "alnum_count": 334,
+      "has_text_layer": true
     },
     {
       "index": 8,
       "width": 396.72,
       "height": 609.3,
-      "char_count": 0,
-      "alnum_count": 0,
-      "has_text_layer": false
+      "char_count": 707,
+      "alnum_count": 686,
+      "has_text_layer": true
     },
     {
       "index": 9,
       "width": 396.72,
       "height": 609.3,
-      "char_count": 0,
-      "alnum_count": 0,
-      "has_text_layer": false
+      "char_count": 130,
+      "alnum_count": 121,
+      "has_text_layer": true
     },
     {
       "index": 10,
@@ -397,31 +397,25 @@
       "char_count": 0,
       "alnum_count": 0,
       "has_text_layer": false
-    },
-    {
-      "index": 50,
-      "width": 396.72,
-      "height": 609.3,
-      "char_count": 0,
-      "alnum_count": 0,
-      "has_text_layer": false
     }
   ],
-  "text_page_ratio": 0.1,
+  "text_page_ratio": 0.1429,
   "doc_type": "mixed",
   "main_language": "ara",
   "language_sample_pages": [
     1,
-    2,
+    3,
     4,
     5,
-    6
+    7,
+    8,
+    9
   ],
   "bookmarks": [],
   "info": {
     "Creator": "PDFium",
     "Producer": "PDFium",
-    "CreationDate": "D:20261130114337"
+    "CreationDate": "D:20261130221046"
   },
   "xmp_present": false,
   "xmp_title": null,

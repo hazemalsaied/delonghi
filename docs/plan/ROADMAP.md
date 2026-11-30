@@ -43,6 +43,7 @@ Livrable : Couverture, métadonnées et brouillon de TDM produits en local.
 |--------|-------|-----------|-----------:|
 | [T-015](../tasks/T-015.md) | Normalisation du texte et systèmes de numérotation | T-002 | 3 h |
 | [T-016](../tasks/T-016.md) | P0 — Ingestion et diagnostic | T-005, T-007 | 4 h |
+| [T-053](../tasks/T-053.md) | Révision de P0-07 / P0-03 et du corpus de référence | T-016 | 3 h |
 | [T-017](../tasks/T-017.md) | P1 — Descripteurs de pages, OCR basse résolution et vignettes | T-016, T-012 | 4 h |
 | [T-018](../tasks/T-018.md) | P1 — Classification des pages par LLM | T-017, T-011 | 4 h |
 | [T-019](../tasks/T-019.md) | P2 — Couverture et rectifications | T-018 | 4 h |
