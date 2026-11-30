@@ -44,6 +44,7 @@ from delonghi.core.usage import JsonlMirrorLedger
 from tests.fakes import (
     FakeClock,
     FakeEventPublisher,
+    FakeImageProcessor,
     FakeLLMProvider,
     FakeMetadataSource,
     FakeOcrEngine,
@@ -85,7 +86,7 @@ def _request(**overrides: object) -> LLMRequest:
 
 
 def test_core_exposes_the_ten_ports() -> None:
-    """Vérifie ARCH-20, ARCH-21, ARCH-22, ARCH-23, ARCH-24, ARCH-25, ARCH-26, ARCH-27, ARCH-28, ARCH-29, ARCH-33 : le noyau expose les onze ports du §4.2."""
+    """Vérifie ARCH-20, ARCH-21, ARCH-22, ARCH-23, ARCH-24, ARCH-25, ARCH-26, ARCH-27, ARCH-28, ARCH-29, ARCH-33, ARCH-34 : le noyau expose les douze ports du §4.2."""
     expected = {
         "Storage",
         "StateStore",
@@ -98,6 +99,7 @@ def test_core_exposes_the_ten_ports() -> None:
         "EventPublisher",
         "Tracer",
         "PdfReader",
+        "ImageProcessor",
     }
     assert expected <= set(ports.__all__)
 
@@ -116,6 +118,7 @@ def test_core_exposes_the_ten_ports() -> None:
         (lambda: FakeEventPublisher(), EventPublisher),
         (lambda: FakeTracer(), Tracer),
         (lambda: FakePdfReader(), ports.PdfReader),
+        (lambda: FakeImageProcessor(), ports.ImageProcessor),
     ],
     ids=lambda value: getattr(value, "__name__", ""),
 )

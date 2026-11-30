@@ -29,5 +29,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-023](ADR-023-vision-deepseek-v41-flash-vertex.md) | Vision par DeepSeek-V4.1-Flash géré sur Vertex AI | DEC-23 | Acceptée |
 | [ADR-024](ADR-024-port-pdfreader.md) | Port PdfReader et détection de langue heuristique | DEC-24 | Acceptée |
 | [ADR-025](ADR-025-pillow-tesseract-cli.md) | Images avec Pillow, OCR par le binaire Tesseract | DEC-25 | Acceptée |
+| [ADR-026](ADR-026-port-imageprocessor.md) | Port ImageProcessor | DEC-26 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

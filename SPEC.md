@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -202,6 +202,7 @@ Le noyau DOIT accéder aux services externes exclusivement par les ports suivant
 | ARCH-28 | `EventPublisher` | Publication d'événements | Journal local (no-op) | Pub/Sub |
 | ARCH-29 | `Tracer` | Traçage des appels aux modèles (sessions, traces, spans, générations) | `LangfuseTracer` si les clés sont configurées, sinon `NoopTracer` | `LangfuseTracer` |
 | ARCH-33 | `PdfReader` | Lecture des PDF : pages et dimensions, couche texte, rendu des pages en image, signets, métadonnées Info et XMP, détection du chiffrement | pypdfium2 | pypdfium2 (image Docker) |
+| ARCH-34 | `ImageProcessor` | Opérations d'image : dimensions, redimensionnement et encodage WebP, recadrage | Pillow | Pillow (image Docker) |
 
 | ID | Exigence |
 |----|----------|
@@ -1141,6 +1142,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-23 | Vision par DeepSeek-V4.1-Flash géré sur Vertex AI (région `global`, point d'accès compatible OpenAI), modèle configurable | Acceptée |
 | DEC-24 | Port `PdfReader` (adaptateur pypdfium2, XMP lu par recherche du paquet) et détection de langue heuristique, sans dépendance | Acceptée |
 | DEC-25 | Images avec Pillow (WebP, redimensionnement, recadrage) ; OCR par le binaire `tesseract` en sous-processus | Acceptée |
+| DEC-26 | Port `ImageProcessor` (adaptateur Pillow) pour les opérations d'image du noyau | Acceptée |
 
 ---
 
@@ -1176,3 +1178,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.6.0 | 2026-11-30 | H. AL SAIED | Ajout du port `PdfReader` (ARCH-33, §4.2) pour la lecture et le rendu des PDF hors du noyau ; DEC-24 et ADR-024 (pypdfium2, XMP par recherche du paquet, détection de langue heuristique pour P0-05) |
 | 1.6.1 | 2026-11-30 | H. AL SAIED | Décision DEC-25 et ADR-025 : Pillow pour les images des adaptateurs, Tesseract appelé par son binaire ; aucun changement de comportement |
 | 1.7.0 | 2026-11-30 | H. AL SAIED | P1-06 : deux appels au modèle léger au plus (premières pages, puis dernières pages si P1-02 l'exige), pour rendre P1-02 applicable d'après la classification |
+| 1.8.0 | 2026-11-30 | H. AL SAIED | Ajout du port `ImageProcessor` (ARCH-34, §4.2) pour les rendus et rectifications de couverture (P2) ; DEC-26 et ADR-026 |

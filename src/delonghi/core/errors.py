@@ -147,3 +147,27 @@ class OcrError(DelonghiError):
     """The OCR engine failed or is not installed (ARCH-24)."""
 
     code = "OCR_FAILED"
+
+
+class ImageInvalidError(DelonghiError):
+    """Unreadable image or invalid crop box (ARCH-34, P2-04)."""
+
+    code = "IMAGE_INVALID"
+
+
+class CoverNotFoundError(DelonghiError):
+    """No cover could be obtained for the requested rectification (P2-04)."""
+
+    code = "COVER_NOT_FOUND"
+
+
+class InvalidRectificationError(DelonghiError):
+    """A rectification lacks its parameter, or targets a page or file it may not use (P2-04)."""
+
+    code = "INVALID_RECTIFICATION"
+
+
+class DocumentNotFoundError(DelonghiError):
+    """No document with this slug."""
+
+    code = "DOCUMENT_NOT_FOUND"

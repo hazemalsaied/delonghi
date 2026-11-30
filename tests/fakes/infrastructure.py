@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from delonghi.core.errors import ArtifactNotFoundError, PdfEncryptedError
+from delonghi.core.errors import ArtifactNotFoundError, ImageInvalidError, PdfEncryptedError
 from delonghi.core.models import (
     Book,
     DocumentState,
@@ -202,9 +202,15 @@ class FakeOcrEngine:
 
 
 class FakeMetadataSource:
-    def __init__(self, name: str = "openlibrary", records: Sequence[ExternalRecord] = ()) -> None:
+    def __init__(
+        self,
+        name: str = "openlibrary",
+        records: Sequence[ExternalRecord] = (),
+        covers: dict[str, bytes] | None = None,
+    ) -> None:
         self._name = name
         self.records = list(records)
+        self.covers = dict(covers or {})
         self.queries: list[MetadataQuery] = []
 
     @property
@@ -214,6 +220,9 @@ class FakeMetadataSource:
     def lookup(self, query: MetadataQuery) -> list[ExternalRecord]:
         self.queries.append(query)
         return [_copy(r) for r in self.records]
+
+    def cover_image(self, isbn: str) -> bytes | None:
+        return self.covers.get(isbn)
 
 
 @dataclass
@@ -287,3 +296,28 @@ class FakePdfReader:
         if self.pdf.encrypted:
             raise PdfEncryptedError("encrypted PDF")
         return self.pdf
+
+
+class FakeImageProcessor:
+    """Records operations; images are opaque bytes tagged with their last operation (ARCH-34)."""
+
+    def __init__(self, size: tuple[int, int] = (600, 900)) -> None:
+        self._size = size
+        self.operations: list[tuple[str, object]] = []
+
+    def size(self, image: bytes) -> tuple[int, int]:
+        if not image:
+            raise ImageInvalidError("empty image")
+        return self._size
+
+    def to_webp(self, image: bytes, *, height: int) -> bytes:
+        self.size(image)
+        self.operations.append(("to_webp", height))
+        return b"RIFF\x00\x00\x00\x00WEBP" + b"h=%d;" % height + image[:24]
+
+    def crop(self, image: bytes, *, left: float, top: float, right: float, bottom: float) -> bytes:
+        self.size(image)
+        if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
+            raise ImageInvalidError("invalid crop box")
+        self.operations.append(("crop", (left, top, right, bottom)))
+        return b"\x89PNG cropped " + image[:24]

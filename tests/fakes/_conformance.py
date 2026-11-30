@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from delonghi.core.ports import (
         Clock,
         EventPublisher,
+        ImageProcessor,
         LLMProvider,
         MetadataSource,
         OcrEngine,
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
     from tests.fakes import (
         FakeClock,
         FakeEventPublisher,
+        FakeImageProcessor,
         FakeLLMProvider,
         FakeMetadataSource,
         FakeOcrEngine,
@@ -48,3 +50,4 @@ if TYPE_CHECKING:
         _events: EventPublisher = FakeEventPublisher()
         _tracer: Tracer = FakeTracer()
         _pdf: PdfReader = FakePdfReader()
+        _images: ImageProcessor = FakeImageProcessor()
