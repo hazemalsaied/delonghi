@@ -68,9 +68,9 @@ class Validation(CoreModel):
 class Book(PersistedModel):
     """A document and everything produced for it. Chunks are stored apart (P12-08)."""
 
-    slug: Slug
+    slug: Slug = PydanticField(frozen=True, description="Set at P0, never changed (NAM-05).")
     sha256: Sha256
-    original_filename: str
+    original_filename: str = PydanticField(description="Kept verbatim (NAM-06).")
     owner_id: str
     is_demo: bool = False
     rights_level: RightsLevel = RightsLevel.COPYRIGHTED

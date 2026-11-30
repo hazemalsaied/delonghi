@@ -1287,6 +1287,7 @@
       "default": null
     },
     "original_filename": {
+      "description": "Kept verbatim (NAM-06).",
       "title": "Original Filename",
       "type": "string"
     },
@@ -1329,6 +1330,7 @@
       "type": "string"
     },
     "slug": {
+      "description": "Set at P0, never changed (NAM-05).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
       "title": "Slug",
       "type": "string"
