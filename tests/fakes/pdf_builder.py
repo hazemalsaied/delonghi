@@ -75,6 +75,7 @@ def build_pdf(
     xmp_title: str | None = None,
     encrypted: bool = False,
     image_xmp_title: str | None = None,
+    full_page_image: bool = False,
     width: int = 595,
     height: int = 842,
 ) -> bytes:
@@ -83,8 +84,17 @@ def build_pdf(
     pages_obj = objs.add()
     font = objs.add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     page_ids: list[int] = []
+    image = (
+        objs.add(
+            b"<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray "
+            b"/BitsPerComponent 8 /Length 4 >>\nstream\n\x10\x80\x80\xf0\nendstream"
+        )
+        if full_page_image
+        else None
+    )
     for text in pages:
-        ops = ["BT", "/F1 11 Tf", "14 TL", f"50 {height - 60} Td"]
+        ops = [f"q {width} 0 0 {height} 0 0 cm /Im1 Do Q"] if image else []
+        ops += ["BT", "/F1 11 Tf", "14 TL", f"50 {height - 60} Td"]
         ops += [f"({_escape(line)}) '" for line in text.split("\n")]
         ops.append("ET")
         stream = "\n".join(ops).encode("latin-1", errors="replace")
@@ -92,8 +102,15 @@ def build_pdf(
         page_ids.append(
             objs.add(
                 b"<< /Type /Page /Parent %d 0 R /MediaBox [0 0 %d %d] "
-                b"/Resources << /Font << /F1 %d 0 R >> >> /Contents %d 0 R >>"
-                % (pages_obj, width, height, font, content)
+                b"/Resources << /Font << /F1 %d 0 R >>%s >> /Contents %d 0 R >>"
+                % (
+                    pages_obj,
+                    width,
+                    height,
+                    font,
+                    b" /XObject << /Im1 %d 0 R >>" % image if image else b"",
+                    content,
+                )
             )
         )
     kids = b" ".join(b"%d 0 R" % p for p in page_ids)

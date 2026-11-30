@@ -141,3 +141,9 @@ class DuplicateDocumentError(DelonghiError):
     def __init__(self, message: str, *, slug: str) -> None:
         super().__init__(message)
         self.slug = slug
+
+
+class OcrError(DelonghiError):
+    """The OCR engine failed or is not installed (ARCH-24)."""
+
+    code = "OCR_FAILED"

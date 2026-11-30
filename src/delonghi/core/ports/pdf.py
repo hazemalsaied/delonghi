@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 from pydantic import Field as PydanticField
 
@@ -32,8 +32,19 @@ class PdfDocument(Protocol):
 
     def page_text(self, index: int) -> str: ...
 
-    def render(self, index: int, dpi: int) -> bytes:
-        """PNG image of the page (P1 thumbnails and OCR, P4 visual TOC)."""
+    def render(
+        self,
+        index: int,
+        *,
+        dpi: int | None = None,
+        width: int | None = None,
+        image_format: Literal["png", "webp"] = "png",
+    ) -> bytes:
+        """Image of the page, at `dpi` or scaled to `width` pixels (P1-05, P1-07, P4-05)."""
+        ...
+
+    def image_coverage(self, index: int) -> float:
+        """Share of the page area covered by its largest image (0 to 1, P1-04)."""
         ...
 
     def outline(self) -> list[PdfOutlineItem]: ...

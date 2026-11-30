@@ -1,39 +1,23 @@
-"""`Pypdfium2Reader`: the `PdfReader` port on pypdfium2 (ARCH-33, ADR-024).
+"""`Pypdfium2Reader`: the `PdfReader` port on pypdfium2 (ARCH-33, ADR-024, ADR-025).
 
-Used locally and in the cloud image. The XMP packet is found by scanning the file
-bytes (pypdfium2 does not expose it). Pages are rendered to PNG without Pillow.
+Used locally and in the cloud image. The XMP packet is taken from the catalog's
+`/Metadata` stream (pypdfium2 does not expose it). Images are encoded with Pillow.
 """
 
 from __future__ import annotations
 
-import struct
-import zlib
+from io import BytesIO
+from typing import Literal
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 
 from delonghi.core.errors import PdfEncryptedError, PdfInvalidError
 from delonghi.core.pdf_metadata import find_xmp_packet
 from delonghi.core.ports import PdfOutlineItem, PdfPageInfo
 
-
-def encode_png(pixels: bytes, width: int, height: int, stride: int, channels: int) -> bytes:
-    """PNG (8-bit gray or RGB/RGBA) from raw rows, filter 0 (none)."""
-    color_type = {1: 0, 3: 2, 4: 6}[channels]
-    raw = b"".join(
-        b"\x00" + pixels[y * stride : y * stride + width * channels] for y in range(height)
-    )
-
-    def chunk(kind: bytes, payload: bytes) -> bytes:
-        crc = zlib.crc32(kind + payload) & 0xFFFFFFFF
-        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
-
-    header = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", header)
-        + chunk(b"IDAT", zlib.compress(raw, 6))
-        + chunk(b"IEND", b"")
-    )
+POINTS_PER_INCH = 72
+WEBP_QUALITY = 80
 
 
 class Pypdfium2Document:
@@ -56,14 +40,48 @@ class Pypdfium2Document:
         finally:
             textpage.close()
 
-    def render(self, index: int, dpi: int) -> bytes:
-        bitmap = self._document[index - 1].render(scale=dpi / 72, rev_byteorder=True)
+    def render(
+        self,
+        index: int,
+        *,
+        dpi: int | None = None,
+        width: int | None = None,
+        image_format: Literal["png", "webp"] = "png",
+    ) -> bytes:
+        page = self._document[index - 1]
+        if width is not None:
+            scale = width / page.get_width()
+        elif dpi is not None:
+            scale = dpi / POINTS_PER_INCH
+        else:
+            raise ValueError("render needs a dpi or a width")
+        bitmap = page.render(scale=scale, rev_byteorder=True)
         try:
-            return encode_png(
-                bytes(bitmap.buffer), bitmap.width, bitmap.height, bitmap.stride, bitmap.n_channels
-            )
+            image = bitmap.to_pil()
         finally:
             bitmap.close()
+        if width is not None and image.width != width:  # rounding of the scaled size
+            image = image.resize((width, round(image.height * width / image.width)))
+        buffer = BytesIO()
+        if image_format == "webp":
+            image.save(buffer, format="WEBP", quality=WEBP_QUALITY, method=4)
+        else:
+            image.save(buffer, format="PNG", optimize=False)
+        return buffer.getvalue()
+
+    def image_coverage(self, index: int) -> float:
+        page = self._document[index - 1]
+        box_left, box_bottom, box_right, box_top = page.get_bbox()  # crop box, any origin
+        area = (box_right - box_left) * (box_top - box_bottom)
+        if area <= 0:
+            return 0.0
+        largest = 0.0
+        for item in page.get_objects(filter=(pdfium_c.FPDF_PAGEOBJ_IMAGE,)):
+            left, bottom, right, top = item.get_pos()
+            covered_w = max(0.0, min(right, box_right) - max(left, box_left))
+            covered_h = max(0.0, min(top, box_top) - max(bottom, box_bottom))
+            largest = max(largest, covered_w * covered_h / area)
+        return round(min(largest, 1.0), 4)
 
     def outline(self) -> list[PdfOutlineItem]:
         return [

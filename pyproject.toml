@@ -12,6 +12,7 @@ dependencies = [
     "jinja2>=3.1,<4",
     "langfuse>=3,<4",
     "openai>=3.60,<4",
+    "pillow>=11,<13",
     "pydantic>=2.9",
     "pypdfium2>=4.30,<5",
     "pyyaml>=6.0",

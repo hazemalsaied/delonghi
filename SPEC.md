@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.6.0 |
+| Version | 1.6.1 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -1140,6 +1140,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-22 | Gabarits de prompts rendus avec Jinja2 (`StrictUndefined`) | Acceptée |
 | DEC-23 | Vision par DeepSeek-V4.1-Flash géré sur Vertex AI (région `global`, point d'accès compatible OpenAI), modèle configurable | Acceptée |
 | DEC-24 | Port `PdfReader` (adaptateur pypdfium2, XMP lu par recherche du paquet) et détection de langue heuristique, sans dépendance | Acceptée |
+| DEC-25 | Images avec Pillow (WebP, redimensionnement, recadrage) ; OCR par le binaire `tesseract` en sous-processus | Acceptée |
 
 ---
 
@@ -1173,3 +1174,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.4.0 | 2026-11-30 | H. AL SAIED | Tableau des transitions d'états du document (SEQ-12, §5.3) ; dossiers d'étape alignés sur l'arborescence de NAM-10 (STEP-02) ; langue principale indéterminée signalée au lieu d'être traduite (P11-03) ; définition d'un titre XMP exploitable (NAM-02) |
 | 1.5.0 | 2026-11-30 | H. AL SAIED | Vision : DeepSeek-OCR (`deepseek-ocr-maas`) ne figure plus parmi les modèles gérés de Vertex AI ; remplacement par DeepSeek-V4.1-Flash (`deepseek-v4.1-flash-maas`, région `global`) via le point d'accès compatible OpenAI (AI-02, ARCH-23, P5-08, OBS-10, INF-03, QA-08, §10, DEC-23 remplaçant DEC-04, ADR-023) |
 | 1.6.0 | 2026-11-30 | H. AL SAIED | Ajout du port `PdfReader` (ARCH-33, §4.2) pour la lecture et le rendu des PDF hors du noyau ; DEC-24 et ADR-024 (pypdfium2, XMP par recherche du paquet, détection de langue heuristique pour P0-05) |
+| 1.6.1 | 2026-11-30 | H. AL SAIED | Décision DEC-25 et ADR-025 : Pillow pour les images des adaptateurs, Tesseract appelé par son binaire ; aucun changement de comportement |

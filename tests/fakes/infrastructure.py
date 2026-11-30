@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -220,6 +221,7 @@ class FakePage:
     text: str = ""
     width: float = 595.0
     height: float = 842.0
+    image_coverage: float = 0.0
 
 
 @dataclass
@@ -232,6 +234,7 @@ class FakePdf:
     xmp_packet: str | None = None
     encrypted: bool = False
     closed: bool = False
+    renders: list[tuple[int, int | None, int | None, str]] = field(default_factory=list)
 
     @property
     def page_count(self) -> int:
@@ -244,8 +247,20 @@ class FakePdf:
     def page_text(self, index: int) -> str:
         return self.pages[index - 1].text
 
-    def render(self, index: int, dpi: int) -> bytes:
-        return b"\x89PNG fake page %d at %d dpi" % (index, dpi)
+    def render(
+        self,
+        index: int,
+        *,
+        dpi: int | None = None,
+        width: int | None = None,
+        image_format: Literal["png", "webp"] = "png",
+    ) -> bytes:
+        self.renders.append((index, dpi, width, image_format))
+        header = b"RIFF\x00\x00\x00\x00WEBP" if image_format == "webp" else b"\x89PNG\r\n\x1a\n"
+        return header + b"fake page %d" % index
+
+    def image_coverage(self, index: int) -> float:
+        return self.pages[index - 1].image_coverage
 
     def outline(self) -> list[PdfOutlineItem]:
         return list(self.bookmarks)

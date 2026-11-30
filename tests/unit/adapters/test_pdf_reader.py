@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import struct
-import zlib
 
 import pytest
 
-from delonghi.adapters.local.pdf_reader import Pypdfium2Reader, encode_png
+from delonghi.adapters.local.pdf_reader import Pypdfium2Reader
 from delonghi.core.errors import PdfEncryptedError, PdfInvalidError
 from delonghi.core.pdf_metadata import find_xmp_packet, xmp_title
 from delonghi.core.ports import PdfReader
@@ -83,14 +82,43 @@ def test_xmp_helpers() -> None:
     assert xmp_title(no_title) is None
 
 
-def test_encode_png_gray_and_rgba() -> None:
-    """Vérifie ARCH-33 : l'encodeur PNG gère les images en niveaux de gris et RGBA."""
-    gray = encode_png(bytes([0, 255, 128, 64]), 2, 2, 2, 1)
-    rgba = encode_png(bytes(16), 2, 2, 8, 4)
-    for png, color_type in ((gray, 0), (rgba, 6)):
-        assert png[25] == color_type
-        length = struct.unpack(">I", png[33:37])[0]
-        assert zlib.decompress(png[41 : 41 + length])
+def test_render_webp_at_width_and_image_coverage() -> None:
+    """Vérifie ARCH-33, P1-04, P1-07 : rendu WebP à une largeur donnée ; une page de texte n'a pas d'image."""
+    document = Pypdfium2Reader().open(build_pdf([TEXT], width=600, height=800))
+    try:
+        webp = document.render(1, width=300, image_format="webp")
+        coverage = document.image_coverage(1)
+    finally:
+        document.close()
+
+    assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP"
+    from io import BytesIO
+
+    from PIL import Image
+
+    assert Image.open(BytesIO(webp)).size == (300, 400)
+    assert coverage == 0.0
+
+
+def test_full_page_image_coverage() -> None:
+    """Vérifie P1-04, ARCH-33 : une image dessinée sur toute la page donne une couverture d'au moins 85 %."""
+    from delonghi.core.steps.p1_preanalysis.descriptors import FULL_PAGE_IMAGE
+
+    document = Pypdfium2Reader().open(build_pdf([""], full_page_image=True))
+    try:
+        assert document.image_coverage(1) >= FULL_PAGE_IMAGE
+    finally:
+        document.close()
+
+
+def test_render_needs_dpi_or_width() -> None:
+    """Vérifie ARCH-33 : le rendu exige une résolution ou une largeur."""
+    document = Pypdfium2Reader().open(build_pdf([TEXT]))
+    try:
+        with pytest.raises(ValueError):
+            document.render(1)
+    finally:
+        document.close()
 
 
 def test_image_xmp_is_never_taken_for_the_document_xmp() -> None:
