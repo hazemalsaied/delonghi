@@ -1,0 +1,168 @@
+"""Contrat du port `StateStore`, vérifié sur chaque implémentation (ARCH-21, ARCH-30)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from delonghi.core.models import (
+    Book,
+    DocumentState,
+    IngestionJob,
+    IngestionRequest,
+    JobMode,
+    JobStep,
+    LlmSchedule,
+    RequestStatus,
+    ReviewGate,
+    Role,
+    Sequence,
+    StepStatus,
+    User,
+)
+from delonghi.core.models.jobs import RightsDeclaration
+from delonghi.core.ports import StateStore
+
+NOW = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
+
+
+def _book(
+    slug: str, owner: str = "u1", state: DocumentState = DocumentState.ANALYSIS_PENDING
+) -> Book:
+    return Book(
+        slug=slug, sha256="a" * 64, original_filename=f"{slug}.pdf", owner_id=owner, state=state
+    )
+
+
+def _job(job_id: str, slug: str, status: StepStatus = StepStatus.PENDING) -> IngestionJob:
+    return IngestionJob(
+        id=job_id,
+        slug=slug,
+        version=1,
+        user_id="u1",
+        mode=JobMode.ONESHOT,
+        llm_schedule=LlmSchedule.NOW,
+        review_gate=ReviewGate.REQUIRED,
+        status=status,
+        sequence=Sequence.A,
+        steps=[JobStep(step="P0"), JobStep(step="P1")],
+        created_at=NOW,
+    )
+
+
+def _request(
+    request_id: str, user: str, status: RequestStatus = RequestStatus.PENDING
+) -> IngestionRequest:
+    return IngestionRequest(
+        id=request_id,
+        user_id=user,
+        upload_uri=f"uploads/{request_id}.pdf",
+        rights_declaration=RightsDeclaration(text="Je détiens les droits.", declared_at=NOW),
+        status=status,
+    )
+
+
+def test_book_create_get_update(state_store: StateStore) -> None:
+    """Vérifie GEN-10, ARCH-21 : création, lecture et mise à jour d'un document."""
+    book = _book("le-petit-prince-a71c0e94")
+    state_store.save_book(book)
+    assert state_store.get_book(book.slug) == book
+
+    updated = book.model_copy(
+        update={"state": DocumentState.AWAITING_VALIDATION, "languages": ["fra"], "page_count": 96}
+    )
+    state_store.save_book(updated)
+
+    assert state_store.get_book(book.slug) == updated
+    assert len(state_store.list_books()) == 1
+
+
+def test_missing_entities_are_none(state_store: StateStore) -> None:
+    """Vérifie ARCH-21 : une entité absente est lue comme `None`."""
+    assert state_store.get_book("absent-doc-00000000") is None
+    assert state_store.get_job("absent") is None
+    assert state_store.get_request("absent") is None
+    assert state_store.get_user("absent") is None
+
+
+def test_books_filtered_by_state_and_owner(state_store: StateStore) -> None:
+    """Vérifie GEN-10 : les documents se filtrent par état et par propriétaire, dans un ordre stable."""
+    state_store.save_book(_book("b-doc-00000001", "u1", DocumentState.COMPLETED))
+    state_store.save_book(_book("a-doc-00000002", "u1", DocumentState.AWAITING_VALIDATION))
+    state_store.save_book(_book("c-doc-00000003", "u2", DocumentState.AWAITING_VALIDATION))
+
+    assert [b.slug for b in state_store.list_books()] == [
+        "a-doc-00000002",
+        "b-doc-00000001",
+        "c-doc-00000003",
+    ]
+    assert [b.slug for b in state_store.list_books(state=DocumentState.AWAITING_VALIDATION)] == [
+        "a-doc-00000002",
+        "c-doc-00000003",
+    ]
+    assert [
+        b.slug
+        for b in state_store.list_books(state=DocumentState.AWAITING_VALIDATION, owner_id="u1")
+    ] == ["a-doc-00000002"]
+
+
+def test_job_with_steps_round_trip_and_update(state_store: StateStore) -> None:
+    """Vérifie GEN-10 : un job et ses étapes sont créés, mis à jour et relus."""
+    job = _job("job-1", "le-petit-prince-a71c0e94")
+    state_store.save_job(job)
+    assert state_store.get_job("job-1") == job
+
+    steps = [s.model_copy() for s in job.steps]
+    steps[0] = steps[0].model_copy(update={"status": StepStatus.DONE, "ended_at": NOW})
+    running = job.model_copy(update={"status": StepStatus.RUNNING, "steps": steps})
+    state_store.save_job(running)
+
+    stored = state_store.get_job("job-1")
+    assert stored == running
+    assert stored is not None
+    assert stored.steps[0].status is StepStatus.DONE
+
+
+def test_jobs_filtered_by_slug_and_status(state_store: StateStore) -> None:
+    """Vérifie GEN-10 : les jobs se filtrent par document et par statut."""
+    state_store.save_job(_job("job-2", "doc-a-00000001", StepStatus.RUNNING))
+    state_store.save_job(_job("job-1", "doc-a-00000001", StepStatus.DONE))
+    state_store.save_job(_job("job-3", "doc-b-00000002", StepStatus.RUNNING))
+
+    assert [j.id for j in state_store.list_jobs(slug="doc-a-00000001")] == ["job-1", "job-2"]
+    assert [j.id for j in state_store.list_jobs(status=StepStatus.RUNNING)] == ["job-2", "job-3"]
+    assert [
+        j.id for j in state_store.list_jobs(slug="doc-b-00000002", status=StepStatus.DONE)
+    ] == []
+
+
+def test_requests_filtered_by_status_and_user(state_store: StateStore) -> None:
+    """Vérifie ARCH-21 : les demandes d'ingestion se filtrent par statut et par utilisateur."""
+    state_store.save_request(_request("r1", "u1"))
+    state_store.save_request(_request("r2", "u2"))
+    state_store.save_request(_request("r3", "u1", RequestStatus.APPROVED))
+
+    assert [r.id for r in state_store.list_requests(status=RequestStatus.PENDING)] == ["r1", "r2"]
+    assert [r.id for r in state_store.list_requests(user_id="u1")] == ["r1", "r3"]
+    assert state_store.get_request("r3") == _request("r3", "u1", RequestStatus.APPROVED)
+
+
+def test_user_round_trip(state_store: StateStore) -> None:
+    """Vérifie ARCH-21 : un utilisateur est enregistré puis relu, y compris après changement de rôle."""
+    user = User(id="u1", email="tester@example.org", display_name="Testeur", created_at=NOW)
+    state_store.save_user(user)
+    promoted = user.model_copy(update={"role": Role.ADMIN})
+    state_store.save_user(promoted)
+
+    assert state_store.get_user("u1") == promoted
+
+
+def test_returned_entities_are_detached(state_store: StateStore) -> None:
+    """Vérifie ARCH-21 : modifier une entité lue ne modifie pas l'état stocké."""
+    state_store.save_book(_book("le-petit-prince-a71c0e94"))
+    book = state_store.get_book("le-petit-prince-a71c0e94")
+    assert book is not None
+    book.languages.append("fra")
+
+    stored = state_store.get_book("le-petit-prince-a71c0e94")
+    assert stored is not None
+    assert stored.languages == []
