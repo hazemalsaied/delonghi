@@ -23,7 +23,12 @@ class LLMRequest(CoreModel):
     prompt_name: NonEmptyStr
     prompt_version: NonEmptyStr
     messages: list[ChatMessage] = PydanticField(min_length=1)
-    temperature: float = PydanticField(default=0.0, ge=0.0, le=2.0)
+    temperature: float | None = PydanticField(
+        default=None,
+        ge=0.0,
+        le=2.0,
+        description="None: the model's configured temperature (STEP-03).",
+    )
     max_tokens: int | None = PydanticField(default=None, ge=1)
     output_schema: type[BaseModel] | None = None
 

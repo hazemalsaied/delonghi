@@ -10,7 +10,7 @@ Les prompts sont la seule source de vérité des instructions envoyées aux mod�
 
 1. En-tête YAML : `name`, `version`, `step`, `model_role` (`light`, `strong`, `vision`), `output_schema` (modèle Pydantic attendu), `variables`.
 2. Section `## System` : consignes permanentes.
-3. Section `## User` : gabarit rendu avec Jinja2 (`StrictUndefined` : une variable manquante est une erreur).
+3. Section `## User` : gabarit rendu avec Jinja2 (`StrictUndefined` : une variable manquante est une erreur, ADR-022).
 4. Section `## Output schema` : schéma JSON indicatif. Le schéma faisant foi est le modèle Pydantic `output_schema`, transmis au fournisseur pour la sortie structurée et validé (AI-04).
 
 Les consignes sont rédigées en anglais, langue la plus robuste pour les modèles. La **langue de sortie** est toujours imposée par une variable (`output_language`), conformément à GEN-18 et P11.
@@ -34,3 +34,4 @@ Pour bénéficier du cache de contexte de DeepSeek (P9-04), les éléments commu
 | `p10_thematic.v1.md` | P10 | strong |
 | `p11_translate.v1.md` | P11 | strong |
 | `eval_summary_judge.v1.md` | Évaluation (QA-09) | strong |
+| `ai04_invalid_output_retry.v1.md` | Toutes (nouvelle tentative AI-04) | — |

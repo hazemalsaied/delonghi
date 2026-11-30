@@ -1,0 +1,14 @@
+{
+  "provider": "deepseek",
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Invalid model",
+          "type": "invalid_request_error"
+        }
+      }
+    }
+  ]
+}

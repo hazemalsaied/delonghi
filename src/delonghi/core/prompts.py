@@ -33,7 +33,8 @@ class PromptHeader(CoreModel):
     name: str
     version: int = PydanticField(ge=1)
     step: str
-    model_role: Literal["light", "strong", "vision"]
+    model_role: Literal["light", "strong", "vision"] | None = None
+    """None for cross-cutting prompts (e.g. AI-04 retry)."""
     output_schema: str | None = None
     variables: list[str] = PydanticField(default_factory=list)
 

@@ -1,0 +1,24 @@
+{
+  "provider": "deepseek",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "chatcmpl-0001",
+        "object": "chat.completion",
+        "created": 1767614400,
+        "model": "deepseek-v4-pro",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Résumé du chapitre."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

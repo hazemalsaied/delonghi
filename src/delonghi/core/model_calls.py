@@ -8,7 +8,7 @@ same cost and the ledger record id (OBS-06, OBS-07, OBS-14).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime
 
@@ -64,6 +64,7 @@ class ModelCallRecorder:
         prompt_version: str,
         input: JsonValue,
         parameters: dict[str, JsonValue] | None = None,
+        metadata: Mapping[str, JsonValue] | None = None,
     ) -> Iterator[ModelCall]:
         start = GenerationStart(
             name=prompt_name,
@@ -71,7 +72,11 @@ class ModelCallRecorder:
             model=model,
             parameters=parameters or {},
             input=input,
-            metadata={"prompt_name": prompt_name, "prompt_version": prompt_version},
+            metadata={
+                "prompt_name": prompt_name,
+                "prompt_version": prompt_version,
+                **(metadata or {}),
+            },
         )
         started_at = self.clock.now()
         call = ModelCall()

@@ -13,7 +13,7 @@ paths:
   4. enregistrer un `UsageRecord` via `UsageLedger` (USE-01), y compris en cas d'erreur (USE-07) ;
   5. transmettre au `Tracer` le coût calculé par le ledger (OBS-07) et l'identifiant de l'enregistrement.
 - Une erreur de Langfuse ne fait jamais échouer un appel (OBS-13) : journaliser en `warning`.
-- DeepSeek : client OpenAI officiel avec `base_url` de l'API DeepSeek, via l'intégration Langfuse quand le traceur est actif (OBS-09).
+- DeepSeek : client OpenAI officiel avec `base_url` de l'API DeepSeek ; la génération Langfuse est créée explicitement par `ModelCallRecorder`, sans l'intégration `langfuse.openai` (OBS-09, spec 1.3.0).
 - Vertex AI : génération Langfuse créée explicitement (OBS-10). Région de DeepSeek-OCR : `us-central1`.
 - Secrets lus uniquement depuis l'environnement (local) ou Secret Manager (cloud) (CFG-06).
 - Chaque adaptateur a des tests d'intégration marqués `@pytest.mark.live`, et des tests unitaires qui rejouent des cassettes enregistrées.

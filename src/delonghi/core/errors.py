@@ -95,3 +95,15 @@ class PromptRenderError(DelonghiError):
     """A prompt template cannot be rendered: missing, undeclared or invalid variables (ADR-022)."""
 
     code = "PROMPT_RENDER_ERROR"
+
+
+class InvalidModelOutputError(DelonghiError):
+    """A structured model output still fails validation after one retry (AI-04)."""
+
+    code = "INVALID_MODEL_OUTPUT"
+
+
+class ProviderRequestError(DelonghiError):
+    """A model provider rejected the request (4xx other than rate limiting): not retried."""
+
+    code = "PROVIDER_REQUEST_ERROR"
