@@ -22,7 +22,11 @@ class CallContext(CoreModel):
 
 
 class TokenUsage(CoreModel):
-    """Tokens (and pages) consumed by one call. `estimated` follows AI-05."""
+    """Tokens (and pages) consumed by one call. `estimated` follows AI-05.
+
+    `input_tokens` are billed at the input price and exclude `cached_input_tokens`,
+    billed at the cached-input price (DeepSeek "cache miss" / "cache hit").
+    """
 
     input_tokens: int = PydanticField(default=0, ge=0)
     cached_input_tokens: int = PydanticField(default=0, ge=0)

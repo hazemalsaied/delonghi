@@ -5,6 +5,8 @@
 - STEP-07: an exception marks the step `failed` with code, message and trace;
   a batch carries on with its other documents.
 - STEP-09: re-running a step resets its direct and indirect dependents to `pending`.
+- USE-06: with a `QuotaGuard`, a model-calling step over the monthly cost quota fails
+  with `QUOTA_EXCEEDED`.
 
 Sequences A and B, scheduling (T2) and the review gate come with the next tickets.
 Retries (STEP-08) wrap provider calls inside adapters: see `delonghi.core.retry`.
@@ -28,7 +30,8 @@ from delonghi.core.errors import (
 from delonghi.core.models import IngestionJob, JobStep, StepError, StepStatus
 from delonghi.core.models.base import CoreModel
 from delonghi.core.prompts import PromptRegistry
-from delonghi.core.steps import Step, StepContext
+from delonghi.core.steps import MODEL_STEPS, Step, StepContext
+from delonghi.core.usage import QuotaGuard
 
 SATISFIED = frozenset({StepStatus.DONE, StepStatus.SKIPPED})
 NOT_STARTED = frozenset({StepStatus.PENDING, StepStatus.SCHEDULED})
@@ -50,8 +53,10 @@ class Orchestrator:
         config: PipelineConfig,
         steps: Iterable[Step],
         prompts: PromptRegistry | None = None,
+        quota_guard: QuotaGuard | None = None,
     ) -> None:
         self.ports = ports
+        self.quota_guard = quota_guard
         self.config = config
         self.prompts = prompts
         self.steps: dict[str, Step] = {}
@@ -107,6 +112,8 @@ class Orchestrator:
             prompts=self.prompts,
         )
         try:
+            if self.quota_guard is not None and step_id in MODEL_STEPS:
+                self.quota_guard.check_cost(job.user_id, now=self.ports.clock.now())
             result = step.run(context)
         except Exception as exc:
             error = StepError(

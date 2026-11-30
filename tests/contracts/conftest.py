@@ -9,8 +9,9 @@ import pytest
 
 from delonghi.adapters.local.state_store import SqliteStateStore
 from delonghi.adapters.local.storage import LocalStorage
-from delonghi.core.ports import StateStore, Storage
-from tests.fakes import FakeStateStore, FakeStorage
+from delonghi.adapters.local.usage_ledger import SqliteUsageLedger
+from delonghi.core.ports import StateStore, Storage, UsageLedger
+from tests.fakes import FakeStateStore, FakeStorage, FakeUsageLedger
 
 
 @pytest.fixture(params=["fake", "local"])
@@ -29,3 +30,14 @@ def state_store(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Stat
     store = SqliteStateStore(target)
     yield store
     store.close()
+
+
+@pytest.fixture(params=["fake", "sqlite-file", "sqlite-memory"])
+def usage_ledger(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[UsageLedger]:
+    if request.param == "fake":
+        yield FakeUsageLedger()
+        return
+    target = tmp_path / "usage.db" if request.param == "sqlite-file" else ":memory:"
+    ledger = SqliteUsageLedger(target)
+    yield ledger
+    ledger.close()

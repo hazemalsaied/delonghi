@@ -1,0 +1,28 @@
+# Grille tarifaire de test (T-009) : valeurs rondes, indépendantes de config/pricing.yaml.
+version: 1
+effective_from: 2026-01-01
+
+windows:
+  deepseek:
+    peak:
+      - { days: [mon, tue, wed, thu, fri], start: "01:00", end: "04:00" }
+      - { days: [mon, tue, wed, thu, fri], start: "06:00", end: "10:00" }
+  night:
+    peak:
+      - { days: [fri], start: "22:00", end: "02:00" }
+      - { days: [sat], start: "02:00", end: "03:00" }
+  vertex:
+    peak: []
+
+models:
+  deepseek/strong:
+    verified: true
+    peak:     { input: 2.0, cached_input: 0.5, output: 8.0 }
+    off_peak: { input: 1.0, cached_input: 0.25, output: 4.0 }
+  deepseek/unpriced:
+    verified: false
+    peak:     { input: null, cached_input: null, output: 1.0 }
+    off_peak: { input: null, cached_input: null, output: 0.5 }
+  vertex/ocr:
+    verified: true
+    flat: { input: 0.3, output: 1.2, per_page: 0.001 }

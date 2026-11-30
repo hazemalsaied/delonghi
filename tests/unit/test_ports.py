@@ -40,6 +40,7 @@ from delonghi.core.ports import (
     VisionProvider,
     VisionRequest,
 )
+from delonghi.core.usage import JsonlMirrorLedger
 from tests.fakes import (
     FakeClock,
     FakeEventPublisher,
@@ -447,9 +448,10 @@ def test_container_wires_providers_to_shared_ledger_and_tracer() -> None:
 
     strong.complete(_request())
 
-    assert isinstance(built.usage_ledger, FakeUsageLedger)
+    assert isinstance(built.usage_ledger, JsonlMirrorLedger)
+    assert isinstance(built.usage_ledger.inner, FakeUsageLedger)
     assert isinstance(built.tracer, FakeTracer)
-    assert len(built.usage_ledger.entries) == 1
+    assert len(built.usage_ledger.inner.entries) == 1
     assert len(built.tracer.generations) == 1
 
 

@@ -28,6 +28,8 @@ from delonghi.core.ports import (
     UsageLedger,
     VisionProvider,
 )
+from delonghi.core.pricing import PricingGrid, check_model_prices, pricing_function
+from delonghi.core.usage import JsonlMirrorLedger
 
 Runtime = Literal["local", "gcp"]
 PortName = Literal[
@@ -163,9 +165,18 @@ def build_ports(
     *,
     runtime: Runtime = "local",
     selection: AdapterSelection | None = None,
-    pricing: PricingFn = zero_pricing,
+    pricing: PricingFn | None = None,
+    pricing_grid: PricingGrid | None = None,
 ) -> Ports:
+    """Assemble the ports. With `pricing_grid`, every configured model must have known
+    input/output prices (checked before any call) and costs come from the grid (USE-02).
+    The usage ledger is always mirrored to `usage.jsonl` (USE-04).
+    """
     chosen = selection or adapter_selection(config, runtime)
+    if pricing_grid is not None:
+        for spec in [*chosen.llm.values(), chosen.vision]:
+            check_model_prices(pricing_grid, spec.provider, spec.model)
+        pricing = pricing or pricing_function(pricing_grid)
 
     def make(
         port: PortName,
@@ -178,8 +189,13 @@ def build_ports(
 
     clock = cast(Clock, make("clock", chosen.clock))
     tracer = cast(Tracer, make("tracer", chosen.tracer))
-    ledger = cast(UsageLedger, make("usage_ledger", chosen.usage_ledger))
-    recorder = ModelCallRecorder(ledger=ledger, tracer=tracer, clock=clock, pricing=pricing)
+    storage = cast(Storage, make("storage", chosen.storage))
+    ledger = JsonlMirrorLedger(
+        cast(UsageLedger, make("usage_ledger", chosen.usage_ledger)), storage
+    )
+    recorder = ModelCallRecorder(
+        ledger=ledger, tracer=tracer, clock=clock, pricing=pricing or zero_pricing
+    )
 
     llm = {
         role: cast(LLMProvider, make("llm", spec.provider, recorder=recorder, model=spec))
@@ -190,7 +206,7 @@ def build_ports(
         make("vision", chosen.vision.provider, recorder=recorder, model=chosen.vision),
     )
     return Ports(
-        storage=cast(Storage, make("storage", chosen.storage)),
+        storage=storage,
         state_store=cast(StateStore, make("state_store", chosen.state_store)),
         usage_ledger=ledger,
         clock=clock,

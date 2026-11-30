@@ -31,10 +31,10 @@ models:
     off_peak: { input: null, cached_input: null, output: 0.66 }
   vertex/deepseek-ocr-maas:
     verified: false
-    flat: { input: 0.30, output: 1.20, per_page: 0.0003 }
+    flat: { input: 0.30, cached_input: null, output: 1.20, per_page: 0.0003 }
   vertex/gemini-flash:
     verified: false
-    flat: { input: null, output: null }
+    flat: { input: null, cached_input: null, output: null }
   vertex/claude:
     verified: false
-    flat: { input: null, output: null }
+    flat: { input: null, cached_input: null, output: null }

@@ -94,8 +94,13 @@ class ModelCallRecorder:
         error: Exception | None,
     ) -> None:
         latency_ms = max(0, round((self.clock.now() - started_at).total_seconds() * 1000))
-        pricing = self.pricing(start.provider, start.model, call.usage, started_at)
-        status = CallStatus.OK if error is None else CallStatus.ERROR
+        pricing_error: Exception | None = None
+        try:
+            pricing = self.pricing(start.provider, start.model, call.usage, started_at)
+        except Exception as exc:  # the call happened: record it anyway (GEN-16, USE-07)
+            pricing_error = exc
+            pricing = zero_pricing(start.provider, start.model, call.usage, started_at)
+        status = CallStatus.OK if error is None and pricing_error is None else CallStatus.ERROR
         record = UsageRecord(
             slug=context.slug,
             version=context.version,
@@ -125,7 +130,11 @@ class ModelCallRecorder:
                 pricing_window=pricing.window,
                 latency_ms=latency_ms,
                 status=status,
-                error=None if error is None else str(error),
+                error=None
+                if error is None and pricing_error is None
+                else str(error or pricing_error),
                 usage_record_id=call.usage_record_id,
             )
         )
+        if pricing_error is not None and error is None:
+            raise pricing_error

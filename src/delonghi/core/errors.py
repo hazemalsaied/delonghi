@@ -77,3 +77,15 @@ class ValidationRequiredError(DelonghiError):
     """Sequence B cannot start before human validation (SEQ-02)."""
 
     code = "VALIDATION_REQUIRED"
+
+
+class PriceUnknownError(DelonghiError):
+    """No price in `pricing.yaml` for tokens or pages actually consumed (USE-02, OPEN-06)."""
+
+    code = "PRICE_UNKNOWN"
+
+
+class QuotaExceededError(DelonghiError):
+    """The action would exceed a quota (USE-06, ROLE-15)."""
+
+    code = "QUOTA_EXCEEDED"

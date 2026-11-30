@@ -127,12 +127,18 @@ class FakeUsageLedger:
         return record_id
 
     def list_records(
-        self, *, slug: str | None = None, version: int | None = None
+        self,
+        *,
+        slug: str | None = None,
+        version: int | None = None,
+        since: datetime | None = None,
     ) -> list[UsageRecord]:
         return [
             _copy(r)
             for _, r in self.entries
-            if (slug is None or r.slug == slug) and (version is None or r.version == version)
+            if (slug is None or r.slug == slug)
+            and (version is None or r.version == version)
+            and (since is None or r.timestamp >= since)
         ]
 
 
