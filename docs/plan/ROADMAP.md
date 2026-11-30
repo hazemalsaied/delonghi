@@ -30,7 +30,8 @@ Livrable : `delonghi --help`, CI verte, socle testé (ports, orchestrateur, regi
 | [T-009](../tasks/T-009.md) | Registre de consommation et grille tarifaire | T-004, T-003 | 4 h |
 | [T-010](../tasks/T-010.md) | Traceur : NoopTracer et LangfuseTracer | T-004, T-009 | 4 h |
 | [T-011](../tasks/T-011.md) | Fournisseur DeepSeek (LLMProvider) | T-009, T-010, T-007 | 5 h |
-| [T-012](../tasks/T-012.md) | Fournisseur Vertex AI (vision, Gemini et Claude en option) | T-011 | 4 h |
+| [T-012](../tasks/T-012.md) | Fournisseur Vertex AI (vision, Gemini en option) | T-011 | 4 h |
+| [T-052](../tasks/T-052.md) | Fournisseur Claude via Vertex AI (optionnel) | T-012 | 3 h |
 | [T-013](../tasks/T-013.md) | CLI : socle et commandes de consultation | T-006, T-009 | 4 h |
 | [T-014](../tasks/T-014.md) | Corpus de référence, cassettes, tests golden et traçabilité | T-001 | 4 h |
 

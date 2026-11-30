@@ -54,7 +54,7 @@ models:
     # Le 0.0003 $/page des sources secondaires n'est pas retenu, pour éviter
     # un double comptage tokens + pages.
     flat: { input: 0.30, cached_input: null, output: 1.20, per_page: null }
-  vertex/gemini-flash:
+  vertex/google/gemini-3.8-flash:   # clé = identifiant du modèle sur le point d'accès Vertex
     verified: true
     # Modèle retenu : Gemini 3.8 Flash, endpoint global, contexte <= 200K tokens.
     # ⚠ Prix de lancement valable jusqu'au 31/12/2026. À partir du 01/01/2027 :

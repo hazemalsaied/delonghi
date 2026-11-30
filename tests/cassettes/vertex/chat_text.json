@@ -1,0 +1,29 @@
+{
+  "provider": "vertex",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "chatcmpl-v1",
+        "object": "chat.completion",
+        "created": 1767614400,
+        "model": "google/gemini-3.8-flash",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Réponse."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 5,
+          "total_tokens": 45
+        }
+      }
+    }
+  ]
+}

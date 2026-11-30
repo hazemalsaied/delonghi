@@ -1,0 +1,32 @@
+{
+  "provider": "vertex",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "chatcmpl-v1",
+        "object": "chat.completion",
+        "created": 1767614400,
+        "model": "deepseek-v4.1-flash-maas",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "{\"entries\": [{\"title\": \"Chapitre I\", \"page\": \"7\"}]}"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1850,
+          "completion_tokens": 120,
+          "total_tokens": 1970,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

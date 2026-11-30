@@ -8,6 +8,7 @@ requires-python = ">=3.12,<3.13"
 classifiers = ["Private :: Do Not Upload"]
 dependencies = [
     "anyascii>=0.3.2",
+    "google-auth[requests]>=2.40,<3",
     "jinja2>=3.1,<4",
     "langfuse>=3,<4",
     "openai>=3.60,<4",

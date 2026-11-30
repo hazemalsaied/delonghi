@@ -1,0 +1,38 @@
+{
+  "provider": "vertex",
+  "responses": [
+    {
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "Resource exhausted",
+          "status": "RESOURCE_EXHAUSTED"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "c",
+        "object": "chat.completion",
+        "created": 1767614400,
+        "model": "deepseek-v4.1-flash-maas",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "ok"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1800,
+          "completion_tokens": 60,
+          "total_tokens": 1860
+        }
+      }
+    }
+  ]
+}
