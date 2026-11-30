@@ -14,7 +14,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | GEN-06 | T-001 | unit/test_scaffold.py::test_cli_entry_point_is_declared, unit/test_scaffold.py::test_project_cannot_be_uploaded_to_pypi | testée |
 | GEN-10 | T-006 | contracts/test_state_store_contract.py::test_book_create_get_update, contracts/test_state_store_contract.py::test_books_filtered_by_state_and_owner, contracts/test_state_store_contract.py::test_job_with_steps_round_trip_and_update, contracts/test_state_store_contract.py::test_jobs_filtered_by_slug_and_status, contracts/test_storage_contract.py::test_binary_round_trip, contracts/test_storage_contract.py::test_json_round_trip_is_deterministic, unit/adapters/test_local_adapters.py::test_local_storage_list_on_missing_root, unit/adapters/test_local_adapters.py::test_local_storage_maps_runs_prefix_to_runs_dir, unit/adapters/test_local_adapters.py::test_local_storage_rejects_paths_outside_runs, unit/adapters/test_local_adapters.py::test_sqlite_state_persists_across_connections, unit/cli/test_cli.py::test_missing_runs_dir_is_a_usage_error_without_side_effect | testée |
 | GEN-11 | T-011 | unit/adapters/test_deepseek.py::test_same_adapter_locally_and_in_the_cloud | testée |
-| GEN-12 | T-007 | unit/test_orchestrator.py::test_single_step_runs_from_existing_artifacts | testée |
+| GEN-12 | T-007 | unit/steps/test_p0_ingest.py::test_ingest_step_rediagnoses_stored_source, unit/test_orchestrator.py::test_single_step_runs_from_existing_artifacts | testée |
 | GEN-13 | T-006 | contracts/test_storage_contract.py::test_binary_round_trip, contracts/test_storage_contract.py::test_previous_version_stays_readable, unit/adapters/test_local_adapters.py::test_local_storage_cleans_up_on_failed_write | testée |
 | GEN-14 | T-002 | unit/models/test_provenance.py::test_field_accepts_confidence_within_unit_interval, unit/models/test_provenance.py::test_field_defaults_to_empty_confirmations_and_alternatives, unit/models/test_provenance.py::test_field_rejects_confidence_outside_unit_interval, unit/models/test_provenance.py::test_field_rejects_unknown_source, unit/models/test_provenance.py::test_field_source_maps_to_provenance, unit/models/test_provenance.py::test_generated_field_has_generated_provenance, unit/models/test_provenance.py::test_provenance_has_exactly_the_four_spec_values, unit/test_sequences.py::test_revised_entries_become_manual | testée |
 | GEN-15 | T-002 | unit/models/test_provenance.py::test_merge_keeps_manual_value_against_automatic_value, unit/models/test_provenance.py::test_merge_keeps_manual_value_against_generated_value, unit/models/test_provenance.py::test_merge_replaces_automatic_value_with_newer_automatic_value, unit/models/test_provenance.py::test_merge_replaces_manual_value_with_newer_manual_value, unit/models/test_provenance.py::test_merge_without_existing_value_returns_incoming | testée |
@@ -52,7 +52,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-27 | T-004 | unit/test_ports.py::test_core_exposes_the_ten_ports, unit/test_ports.py::test_fake_clock_is_controllable | testée |
 | ARCH-28 | T-004 | unit/test_ports.py::test_core_exposes_the_ten_ports, unit/test_ports.py::test_fake_event_publisher_keeps_events | testée |
 | ARCH-29 | T-004, T-010 | unit/adapters/test_tracers.py::test_noop_tracer_satisfies_port_and_does_nothing, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
-| ARCH-33 | T-016 | — | à faire |
+| ARCH-33 | T-016 | unit/adapters/test_pdf_reader.py::test_encode_png_gray_and_rgba, unit/adapters/test_pdf_reader.py::test_invalid_pdf_is_refused, unit/adapters/test_pdf_reader.py::test_pages_text_outline_info_and_xmp, unit/adapters/test_pdf_reader.py::test_reader_satisfies_port, unit/adapters/test_pdf_reader.py::test_render_produces_a_valid_png, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
 | ARCH-30 | T-004 | unit/test_ports.py::test_each_fake_satisfies_its_protocol, unit/test_ports.py::test_fake_llm_fails_when_script_is_exhausted, unit/test_ports.py::test_fake_llm_replays_scripted_replies_and_records_calls, unit/test_ports.py::test_fake_ocr_and_metadata_source_replay_scripts, unit/test_ports.py::test_fake_state_store_returns_copies, unit/test_ports.py::test_fake_state_store_saves_and_filters_books, unit/test_ports.py::test_fake_storage_round_trip_and_listing | testée |
 | ARCH-31 | T-004 | unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_custom_pricing_is_applied_to_ledger_and_trace, unit/test_ports.py::test_failed_llm_call_is_recorded_then_reraised, unit/test_ports.py::test_llm_call_feeds_usage_ledger_and_tracer, unit/test_ports.py::test_vision_call_feeds_ledger_and_tracer_without_image | testée |
 | ARCH-32 | T-004 | unit/adapters/test_vertex.py::test_container_wires_vertex_vision_from_configuration, unit/test_ports.py::test_adapter_selection_follows_configuration_and_runtime, unit/test_ports.py::test_container_builds_ports_from_configuration, unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_registry_entries_are_listed, unit/test_ports.py::test_registry_rejects_factory_returning_wrong_type, unit/test_ports.py::test_unknown_adapter_is_a_config_error | testée |
@@ -62,7 +62,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-43 | T-044 | — | à faire |
 | ARCH-44 | T-044 | — | à faire |
 | STEP-01 | T-007 | unit/test_orchestrator.py::test_fake_step_satisfies_step_protocol, unit/test_orchestrator.py::test_registry_rejects_inconsistent_steps | testée |
-| STEP-02 | T-007 | unit/test_orchestrator.py::test_step_context_builds_paths_under_step_folder | testée |
+| STEP-02 | T-007 | unit/steps/test_p0_ingest.py::test_ingest_step_rediagnoses_stored_source, unit/test_orchestrator.py::test_step_context_builds_paths_under_step_folder | testée |
 | STEP-03 | T-007 | unit/adapters/test_deepseek.py::test_temperature_comes_from_configuration_unless_overridden, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_step_is_idempotent | testée |
 | STEP-04 | T-007 | unit/adapters/test_deepseek.py::test_prompts_come_from_the_repository_not_langfuse, unit/test_orchestrator.py::test_every_repository_prompt_is_valid, unit/test_orchestrator.py::test_latest_prompt_version_and_unknown_name, unit/test_orchestrator.py::test_malformed_prompt_is_rejected, unit/test_orchestrator.py::test_prompt_registry_loads_by_name_and_version, unit/test_orchestrator.py::test_prompt_registry_rejects_unknown_prompt, unit/test_orchestrator.py::test_prompt_render_rejects_missing_or_undeclared_variables, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_prompt_structure_errors | testée |
 | STEP-05 | T-007 | unit/test_orchestrator.py::test_step_is_running_while_it_executes, unit/test_orchestrator.py::test_step_missing_from_job_is_reported, unit/test_orchestrator.py::test_step_result_may_request_review, unit/test_orchestrator.py::test_successful_step_is_done_with_artifacts_and_times, unit/test_orchestrator.py::test_unknown_job_or_step_is_reported | testée |
@@ -83,22 +83,22 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | SEQ-11 | T-008 | unit/test_sequences.py::test_stale_documents_are_reported | testée |
 | SEQ-12 | T-008 | unit/test_sequences.py::test_invalid_transitions_are_refused, unit/test_sequences.py::test_transition_table_covers_every_state, unit/test_sequences.py::test_valid_path_through_both_sequences | testée |
 | NAM-01 | T-005 | unit/test_naming_paths.py::test_hash_suffix_is_lowercase_first_eight_hex, unit/test_naming_paths.py::test_invalid_sha256_is_rejected, unit/test_naming_paths.py::test_normative_example_arabic, unit/test_naming_paths.py::test_normative_example_empty_base, unit/test_naming_paths.py::test_normative_example_latin, unit/test_naming_paths.py::test_slug_property | testée |
-| NAM-02 | T-005 | unit/test_naming_paths.py::test_only_pdf_extension_is_removed_from_filename, unit/test_naming_paths.py::test_unusable_xmp_title_falls_back_to_filename, unit/test_naming_paths.py::test_usable_xmp_title_is_stripped, unit/test_naming_paths.py::test_xmp_title_is_preferred_when_usable | testée |
+| NAM-02 | T-005 | unit/adapters/test_pdf_reader.py::test_image_xmp_is_never_taken_for_the_document_xmp, unit/adapters/test_pdf_reader.py::test_xmp_helpers, unit/steps/test_p0_ingest.py::test_ingest_falls_back_to_filename_without_xmp, unit/steps/test_p0_ingest.py::test_ingest_hashes_slugs_and_copies_source, unit/test_naming_paths.py::test_only_pdf_extension_is_removed_from_filename, unit/test_naming_paths.py::test_unusable_xmp_title_falls_back_to_filename, unit/test_naming_paths.py::test_usable_xmp_title_is_stripped, unit/test_naming_paths.py::test_xmp_title_is_preferred_when_usable | testée |
 | NAM-03 | T-005 | unit/test_naming_paths.py::test_base_normalisation_steps, unit/test_naming_paths.py::test_exact_boundary_is_kept, unit/test_naming_paths.py::test_normative_example_arabic, unit/test_naming_paths.py::test_normative_example_latin, unit/test_naming_paths.py::test_slug_property, unit/test_naming_paths.py::test_truncation_of_a_single_long_word, unit/test_naming_paths.py::test_truncation_on_hyphen_boundary | testée |
 | NAM-04 | T-005 | unit/test_naming_paths.py::test_normative_example_empty_base | testée |
-| NAM-05 | T-005 | unit/test_naming_paths.py::test_slug_cannot_be_reassigned | testée |
+| NAM-05 | T-005 | unit/adapters/test_pdf_reader.py::test_image_xmp_is_never_taken_for_the_document_xmp, unit/test_naming_paths.py::test_slug_cannot_be_reassigned | testée |
 | NAM-06 | T-005 | unit/test_naming_paths.py::test_original_filename_is_required_and_kept_verbatim | testée |
-| NAM-07 | T-005 | unit/test_naming_paths.py::test_duplicate_is_detected_for_same_user_only | testée |
+| NAM-07 | T-005 | unit/steps/test_p0_ingest.py::test_duplicate_is_reported, unit/test_naming_paths.py::test_duplicate_is_detected_for_same_user_only | testée |
 | NAM-10 | T-005 | unit/adapters/test_local_adapters.py::test_local_storage_maps_runs_prefix_to_runs_dir, unit/test_naming_paths.py::test_document_level_files, unit/test_naming_paths.py::test_every_step_dir_matches_tree, unit/test_naming_paths.py::test_invalid_path_inputs_are_rejected, unit/test_naming_paths.py::test_step_dir_example, unit/test_naming_paths.py::test_step_file_and_page_names | testée |
 | NAM-11 | T-005 | unit/test_naming_paths.py::test_every_step_dir_matches_tree, unit/test_naming_paths.py::test_step_dir_example | testée |
 | NAM-12 | T-005 | contracts/test_storage_contract.py::test_previous_version_stays_readable, unit/test_naming_paths.py::test_next_version_preserves_existing_versions, unit/test_naming_paths.py::test_next_version_starts_at_one | testée |
-| P0-01 | T-016 | — | à faire |
-| P0-02 | T-016 | — | à faire |
-| P0-03 | T-016 | — | à faire |
-| P0-04 | T-016 | — | à faire |
-| P0-05 | T-016 | — | à faire |
-| P0-06 | T-016 | — | à faire |
-| P0-07 | T-016 | — | à faire |
+| P0-01 | T-016 | unit/steps/test_p0_ingest.py::test_ingest_falls_back_to_filename_without_xmp, unit/steps/test_p0_ingest.py::test_ingest_hashes_slugs_and_copies_source | testée |
+| P0-02 | T-016 | unit/steps/test_p0_ingest.py::test_ingest_hashes_slugs_and_copies_source | testée |
+| P0-03 | T-016 | golden/test_p0_corpus.py::test_p0_diagnosis_matches_golden, unit/adapters/test_pdf_reader.py::test_pages_text_outline_info_and_xmp, unit/steps/test_p0_ingest.py::test_diagnosis_written_and_valid, unit/steps/test_p0_ingest.py::test_text_layer_needs_twenty_alphanumeric_characters | testée |
+| P0-04 | T-016 | golden/test_p0_corpus.py::test_p0_diagnosis_matches_golden, unit/adapters/test_pdf_reader.py::test_image_xmp_is_never_taken_for_the_document_xmp, unit/adapters/test_pdf_reader.py::test_pages_text_outline_info_and_xmp, unit/adapters/test_pdf_reader.py::test_xmp_helpers, unit/steps/test_p0_ingest.py::test_diagnosis_written_and_valid | testée |
+| P0-05 | T-016 | golden/test_p0_corpus.py::test_p0_type_and_language_on_corpus, unit/steps/test_p0_ingest.py::test_language_detection, unit/steps/test_p0_ingest.py::test_language_sampled_on_text_pages | testée |
+| P0-06 | T-016 | unit/adapters/test_pdf_reader.py::test_encrypted_pdf_is_refused, unit/steps/test_p0_ingest.py::test_encrypted_pdf_is_refused | testée |
+| P0-07 | T-016 | golden/test_p0_corpus.py::test_p0_type_and_language_on_corpus, unit/steps/test_p0_ingest.py::test_native_scanned_mixed_thresholds | testée |
 | P1-01 | T-018 | unit/test_config.py::test_head_pages_auto, unit/test_config.py::test_head_pages_explicit_value_wins | testée |
 | P1-02 | T-018 | — | à faire |
 | P1-03 | T-018 | — | à faire |
@@ -253,7 +253,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | NFR-ML-04 | T-046 | — | à faire |
 | DATA-01 | T-002 | unit/models/test_entities.py::test_book_fields_match_spec_14_2, unit/models/test_entities.py::test_entities_are_pydantic_models_in_core_models | testée |
 | DATA-02 | T-002 | unit/cli/test_cli.py::test_schema_writes_the_three_json_schemas, unit/models/test_entities.py::test_schema_version_is_semver_with_major_1, unit/models/test_schema_export.py::test_book_schema_excludes_chunks, unit/models/test_schema_export.py::test_committed_schemas_match_generated_schemas, unit/models/test_schema_export.py::test_rendered_schemas_are_book_chunk_and_config, unit/models/test_schema_export.py::test_rendered_schemas_are_valid_json_with_version, unit/models/test_schema_export.py::test_schema_rendering_is_deterministic | testée |
-| DATA-03 | T-002 | unit/models/test_entities.py::test_persisted_entity_declares_schema_version, unit/models/test_entities.py::test_persisted_entity_schema_lists_schema_version, unit/models/test_entities.py::test_schema_version_is_semver_with_major_1, unit/models/test_schema_export.py::test_rendered_schemas_are_valid_json_with_version | testée |
+| DATA-03 | T-002 | unit/models/test_entities.py::test_persisted_entity_declares_schema_version, unit/models/test_entities.py::test_persisted_entity_schema_lists_schema_version, unit/models/test_entities.py::test_schema_version_is_semver_with_major_1, unit/models/test_schema_export.py::test_rendered_schemas_are_valid_json_with_version, unit/steps/test_p0_ingest.py::test_diagnosis_written_and_valid | testée |
 | DATA-10 | T-041 | — | à faire |
 | DATA-11 | T-041 | — | à faire |
 | DATA-12 | T-041 | — | à faire |
@@ -318,7 +318,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | NFR-12 | T-038 | — | à faire |
 | NFR-20 | T-041 | — | à faire |
 | NFR-21 | T-041 | — | à faire |
-| NFR-22 | T-016 | — | à faire |
+| NFR-22 | T-016 | unit/steps/test_p0_ingest.py::test_file_above_max_upload_is_refused | testée |
 | NFR-30 | T-042 | — | à faire |
 | NFR-31 | T-042 | — | à faire |
 | NFR-32 | T-042 | — | à faire |
@@ -329,10 +329,10 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-02 | T-014 | unit/test_trace.py::test_check_reports_a_stale_matrix, unit/test_trace.py::test_clean_project_has_no_anomaly, unit/test_trace.py::test_done_ticket_requirement_without_test_is_reported, unit/test_trace.py::test_ids_are_read_before_the_colon, unit/test_trace.py::test_main_writes_matrix, unit/test_trace.py::test_matrix_format_is_stable, unit/test_trace.py::test_repository_is_traceable, unit/test_trace.py::test_requirement_without_ticket_is_reported, unit/test_trace.py::test_requirements_are_extracted_from_spec_tables, unit/test_trace.py::test_ticket_headers_and_test_docstrings_are_parsed, unit/test_trace.py::test_todo_ticket_without_test_is_not_an_anomaly, unit/test_trace.py::test_unknown_and_deleted_ids_are_reported | testée |
 | QA-03 | T-001 | unit/test_scaffold.py::test_ci_has_lint_type_and_test_jobs, unit/test_scaffold.py::test_core_coverage_threshold_is_85_percent | testée |
 | QA-04 | T-014 | unit/test_test_harness.py::test_missing_corpus_file_skips_with_explicit_message | testée |
-| QA-05 | T-014 | unit/test_test_harness.py::test_golden_mismatch_fails_and_update_rewrites, unit/test_test_harness.py::test_missing_golden_file_fails_with_hint | testée |
+| QA-05 | T-014 | golden/test_p0_corpus.py::test_p0_diagnosis_matches_golden, unit/test_test_harness.py::test_golden_mismatch_fails_and_update_rewrites, unit/test_test_harness.py::test_missing_golden_file_fails_with_hint | testée |
 | QA-06 | T-001, T-014 | integration/test_deepseek_live.py::test_live_structured_call, integration/test_vertex_live.py::test_live_vision_call, unit/adapters/test_tracers.py::test_factory_under_pytest_stays_noop_even_with_keys, unit/test_scaffold.py::test_live_marked_test_is_deselected_by_default, unit/test_scaffold.py::test_live_marker_is_declared_and_excluded_by_default, unit/test_test_harness.py::test_cassette_is_recorded_then_replayed, unit/test_test_harness.py::test_live_test_may_use_network_guard_free, unit/test_test_harness.py::test_local_unix_sockets_stay_allowed, unit/test_test_harness.py::test_network_call_outside_live_fails, unit/test_test_harness.py::test_recorder_keeps_non_json_bodies | testée |
 | QA-07 | T-001 | unit/test_scaffold.py::test_ci_has_lint_type_and_test_jobs, unit/test_scaffold.py::test_mypy_is_strict_on_core, unit/test_scaffold.py::test_ruff_lint_and_format_are_configured | testée |
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**327 exigences actives** : 124 testées, 1 exemptées, 202 à faire.
+**327 exigences actives** : 133 testées, 1 exemptées, 193 à faire.

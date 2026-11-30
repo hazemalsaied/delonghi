@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "corpus-00000000",
+  "sha256": "8fe3f010e48433f3e23aafdc02cb40ab8a115926832807f45251b9783e766b36",
+  "original_filename": "en-native-no-bookmarks.pdf",
+  "file_size": 2343650,
+  "page_count": 38,
+  "pages": [
+    {
+      "index": 1,
+      "width": 487.0,
+      "height": 707.0,
+      "char_count": 100,
+      "alnum_count": 95,
+      "has_text_layer": true
+    },
+    {
+      "index": 2,
+      "width": 508.0,
+      "height": 693.0,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 3,
+      "width": 536.0,
+      "height": 727.0,
+      "char_count": 82,
+      "alnum_count": 77,
+      "has_text_layer": true
+    },
+    {
+      "index": 4,
+      "width": 508.0,
+      "height": 693.0,
+      "char_count": 10,
+      "alnum_count": 4,
+      "has_text_layer": false
+    },
+    {
+      "index": 5,
+      "width": 508.0,
+      "height": 693.0,
+      "char_count": 854,
+      "alnum_count": 834,
+      "has_text_layer": true
+    },
+    {
+      "index": 6,
+      "width": 508.0,
+      "height": 693.0,
+      "char_count": 599,
+      "alnum_count": 591,
+      "has_text_layer": true
+    },
+    {
+      "index": 7,
+      "width": 516.0,
+      "height": 719.0,
+      "char_count": 3890,
+      "alnum_count": 3751,
+      "has_text_layer": true
+    },
+    {
+      "index": 8,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 75,
+      "alnum_count": 73,
+      "has_text_layer": true
+    },
+    {
+      "index": 9,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 1805,
+      "alnum_count": 1595,
+      "has_text_layer": true
+    },
+    {
+      "index": 10,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 4041,
+      "alnum_count": 3847,
+      "has_text_layer": true
+    },
+    {
+      "index": 11,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 890,
+      "alnum_count": 546,
+      "has_text_layer": true
+    },
+    {
+      "index": 12,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 1510,
+      "alnum_count": 1024,
+      "has_text_layer": true
+    },
+    {
+      "index": 13,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 4471,
+      "alnum_count": 4313,
+      "has_text_layer": true
+    },
+    {
+      "index": 14,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 448,
+      "alnum_count": 419,
+      "has_text_layer": true
+    },
+    {
+      "index": 15,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 3093,
+      "alnum_count": 2973,
+      "has_text_layer": true
+    },
+    {
+      "index": 16,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 1047,
+      "alnum_count": 692,
+      "has_text_layer": true
+    },
+    {
+      "index": 17,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 4354,
+      "alnum_count": 4193,
+      "has_text_layer": true
+    },
+    {
+      "index": 18,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 2,
+      "alnum_count": 2,
+      "has_text_layer": false
+    },
+    {
+      "index": 19,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 3492,
+      "alnum_count": 3336,
+      "has_text_layer": true
+    },
+    {
+      "index": 20,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 445,
+      "alnum_count": 424,
+      "has_text_layer": true
+    },
+    {
+      "index": 21,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 648,
+      "alnum_count": 621,
+      "has_text_layer": true
+    },
+    {
+      "index": 22,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 4442,
+      "alnum_count": 4286,
+      "has_text_layer": true
+    },
+    {
+      "index": 23,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 705,
+      "alnum_count": 692,
+      "has_text_layer": true
+    },
+    {
+      "index": 24,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 4639,
+      "alnum_count": 4490,
+      "has_text_layer": true
+    },
+    {
+      "index": 25,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 4489,
+      "alnum_count": 4328,
+      "has_text_layer": true
+    },
+    {
+      "index": 26,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 3411,
+      "alnum_count": 3254,
+      "has_text_layer": true
+    },
+    {
+      "index": 27,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 1669,
+      "alnum_count": 1486,
+      "has_text_layer": true
+    },
+    {
+      "index": 28,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 4472,
+      "alnum_count": 4311,
+      "has_text_layer": true
+    },
+    {
+      "index": 29,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 1010,
+      "alnum_count": 685,
+      "has_text_layer": true
+    },
+    {
+      "index": 30,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 4329,
+      "alnum_count": 4170,
+      "has_text_layer": true
+    },
+    {
+      "index": 31,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 3460,
+      "alnum_count": 3271,
+      "has_text_layer": true
+    },
+    {
+      "index": 32,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 1165,
+      "alnum_count": 1098,
+      "has_text_layer": true
+    },
+    {
+      "index": 33,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 4219,
+      "alnum_count": 4031,
+      "has_text_layer": true
+    },
+    {
+      "index": 34,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 1604,
+      "alnum_count": 1305,
+      "has_text_layer": true
+    },
+    {
+      "index": 35,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 631,
+      "alnum_count": 461,
+      "has_text_layer": true
+    },
+    {
+      "index": 36,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 37,
+      "width": 514.0,
+      "height": 710.0,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 38,
+      "width": 520.0,
+      "height": 710.0,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    }
+  ],
+  "text_page_ratio": 0.8421,
+  "doc_type": "mixed",
+  "main_language": "eng",
+  "language_sample_pages": [
+    1,
+    6,
+    9,
+    12,
+    15,
+    20,
+    23,
+    26,
+    29,
+    32
+  ],
+  "bookmarks": [],
+  "info": {
+    "Title": "Cotton in Syria",
+    "Author": "Evans, Robert B., 1912-",
+    "Keywords": "http://archive.org/details/cottoninsyria280evan",
+    "Creator": "Digitized by the Internet Archive",
+    "Producer": "Recoded by LuraDocument PDF v2.53",
+    "CreationDate": "D:20130805180901Z",
+    "ModDate": "D:20130805181209Z"
+  },
+  "xmp_present": true,
+  "xmp_title": "Cotton in Syria",
+  "xmp": {
+    "title": [
+      "Cotton in Syria"
+    ],
+    "creator": [
+      "Evans, Robert B., 1912-"
+    ]
+  }
+}

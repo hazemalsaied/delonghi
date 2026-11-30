@@ -15,6 +15,7 @@ if TYPE_CHECKING:
         LLMProvider,
         MetadataSource,
         OcrEngine,
+        PdfReader,
         StateStore,
         Storage,
         Tracer,
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
         FakeLLMProvider,
         FakeMetadataSource,
         FakeOcrEngine,
+        FakePdfReader,
         FakeStateStore,
         FakeStorage,
         FakeTracer,
@@ -45,3 +47,4 @@ if TYPE_CHECKING:
         _clock: Clock = FakeClock()
         _events: EventPublisher = FakeEventPublisher()
         _tracer: Tracer = FakeTracer()
+        _pdf: PdfReader = FakePdfReader()

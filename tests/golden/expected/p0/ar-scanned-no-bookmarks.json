@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "corpus-00000000",
+  "sha256": "2320d5f61f10eb66c2fd15e7f4fcff9fadaf95b4000483f3eceb8200c937b502",
+  "original_filename": "ar-scanned-no-bookmarks.pdf",
+  "file_size": 1581727,
+  "page_count": 50,
+  "pages": [
+    {
+      "index": 1,
+      "width": 380.88,
+      "height": 605.76,
+      "char_count": 102,
+      "alnum_count": 99,
+      "has_text_layer": true
+    },
+    {
+      "index": 2,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 36,
+      "alnum_count": 36,
+      "has_text_layer": true
+    },
+    {
+      "index": 3,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 4,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 141,
+      "alnum_count": 137,
+      "has_text_layer": true
+    },
+    {
+      "index": 5,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 556,
+      "alnum_count": 520,
+      "has_text_layer": true
+    },
+    {
+      "index": 6,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 157,
+      "alnum_count": 157,
+      "has_text_layer": true
+    },
+    {
+      "index": 7,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 8,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 9,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 10,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 11,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 12,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 13,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 14,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 15,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 16,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 17,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 18,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 19,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 20,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 21,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 22,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 23,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 24,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 25,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 26,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 27,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 28,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 29,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 30,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 31,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 32,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 33,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 34,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 35,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 36,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 37,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 38,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 39,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 40,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 41,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 42,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 43,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 44,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 45,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 46,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 47,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 48,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 49,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 50,
+      "width": 396.72,
+      "height": 609.3,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    }
+  ],
+  "text_page_ratio": 0.1,
+  "doc_type": "mixed",
+  "main_language": "ara",
+  "language_sample_pages": [
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "bookmarks": [],
+  "info": {
+    "Creator": "PDFium",
+    "Producer": "PDFium",
+    "CreationDate": "D:20261130114337"
+  },
+  "xmp_present": false,
+  "xmp_title": null,
+  "xmp": {}
+}

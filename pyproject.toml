@@ -13,6 +13,7 @@ dependencies = [
     "langfuse>=3,<4",
     "openai>=3.60,<4",
     "pydantic>=2.9",
+    "pypdfium2>=4.30,<5",
     "pyyaml>=6.0",
     "typer>=0.12",
 ]
@@ -101,3 +102,8 @@ branch = true
 fail_under = 85
 show_missing = true
 skip_empty = true
+
+# Bibliothèques sans annotations de type (adaptateurs uniquement).
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel
 
-from delonghi.core.errors import ArtifactNotFoundError
+from delonghi.core.errors import ArtifactNotFoundError, PdfEncryptedError
 from delonghi.core.models import (
     Book,
     DocumentState,
@@ -24,6 +25,8 @@ from delonghi.core.ports import (
     ExternalRecord,
     MetadataQuery,
     OcrResult,
+    PdfOutlineItem,
+    PdfPageInfo,
     check_logical_path,
 )
 
@@ -210,3 +213,62 @@ class FakeMetadataSource:
     def lookup(self, query: MetadataQuery) -> list[ExternalRecord]:
         self.queries.append(query)
         return [_copy(r) for r in self.records]
+
+
+@dataclass
+class FakePage:
+    text: str = ""
+    width: float = 595.0
+    height: float = 842.0
+
+
+@dataclass
+class FakePdf:
+    """In-memory PDF opened by `FakePdfReader` (ARCH-30, ARCH-33)."""
+
+    pages: list[FakePage] = field(default_factory=lambda: [FakePage()])
+    bookmarks: list[PdfOutlineItem] = field(default_factory=list)
+    info_dict: dict[str, str] = field(default_factory=dict)
+    xmp_packet: str | None = None
+    encrypted: bool = False
+    closed: bool = False
+
+    @property
+    def page_count(self) -> int:
+        return len(self.pages)
+
+    def page_info(self, index: int) -> PdfPageInfo:
+        page = self.pages[index - 1]
+        return PdfPageInfo(index=index, width=page.width, height=page.height)
+
+    def page_text(self, index: int) -> str:
+        return self.pages[index - 1].text
+
+    def render(self, index: int, dpi: int) -> bytes:
+        return b"\x89PNG fake page %d at %d dpi" % (index, dpi)
+
+    def outline(self) -> list[PdfOutlineItem]:
+        return list(self.bookmarks)
+
+    def info(self) -> dict[str, str]:
+        return dict(self.info_dict)
+
+    def xmp(self) -> str | None:
+        return self.xmp_packet
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class FakePdfReader:
+    """Returns the scripted `FakePdf` (by default a one-page blank PDF) for any bytes."""
+
+    def __init__(self, pdf: FakePdf | None = None) -> None:
+        self.pdf = pdf or FakePdf()
+        self.opened: list[bytes] = []
+
+    def open(self, data: bytes) -> FakePdf:
+        self.opened.append(data)
+        if self.pdf.encrypted:
+            raise PdfEncryptedError("encrypted PDF")
+        return self.pdf

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "corpus-00000000",
+  "sha256": "899e8b6b89a90fff6a1c8b0c742774c3abcbbedce27471e9737a72c6c07c392a",
+  "original_filename": "article-short.pdf",
+  "file_size": 485452,
+  "page_count": 15,
+  "pages": [
+    {
+      "index": 1,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1494,
+      "alnum_count": 27,
+      "has_text_layer": true
+    },
+    {
+      "index": 2,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1652,
+      "alnum_count": 48,
+      "has_text_layer": true
+    },
+    {
+      "index": 3,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1677,
+      "alnum_count": 62,
+      "has_text_layer": true
+    },
+    {
+      "index": 4,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1797,
+      "alnum_count": 84,
+      "has_text_layer": true
+    },
+    {
+      "index": 5,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1681,
+      "alnum_count": 73,
+      "has_text_layer": true
+    },
+    {
+      "index": 6,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1636,
+      "alnum_count": 62,
+      "has_text_layer": true
+    },
+    {
+      "index": 7,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1654,
+      "alnum_count": 49,
+      "has_text_layer": true
+    },
+    {
+      "index": 8,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1810,
+      "alnum_count": 69,
+      "has_text_layer": true
+    },
+    {
+      "index": 9,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1582,
+      "alnum_count": 60,
+      "has_text_layer": true
+    },
+    {
+      "index": 10,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1572,
+      "alnum_count": 44,
+      "has_text_layer": true
+    },
+    {
+      "index": 11,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1498,
+      "alnum_count": 86,
+      "has_text_layer": true
+    },
+    {
+      "index": 12,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1515,
+      "alnum_count": 78,
+      "has_text_layer": true
+    },
+    {
+      "index": 13,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1521,
+      "alnum_count": 80,
+      "has_text_layer": true
+    },
+    {
+      "index": 14,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1558,
+      "alnum_count": 64,
+      "has_text_layer": true
+    },
+    {
+      "index": 15,
+      "width": 481.89,
+      "height": 680.32,
+      "char_count": 1209,
+      "alnum_count": 61,
+      "has_text_layer": true
+    }
+  ],
+  "text_page_ratio": 1.0,
+  "doc_type": "native",
+  "main_language": "und",
+  "language_sample_pages": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14
+  ],
+  "bookmarks": [],
+  "info": {
+    "Title": "ghassan alhaj 1..15",
+    "Creator": "3B2 Total Publishing 6.69a/W BETA",
+    "Producer": "Acrobat Distiller 7.0 (Windows)",
+    "CreationDate": "D:20080513113825+03'00'",
+    "ModDate": "D:20080513113825+03'00'"
+  },
+  "xmp_present": true,
+  "xmp_title": "ghassan alhaj 1..15",
+  "xmp": {
+    "title": [
+      "ghassan alhaj 1..15"
+    ]
+  }
+}

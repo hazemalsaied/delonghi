@@ -22,6 +22,7 @@ from delonghi.core.ports import (
     LLMProvider,
     MetadataSource,
     OcrEngine,
+    PdfReader,
     StateStore,
     Storage,
     Tracer,
@@ -43,6 +44,7 @@ PortName = Literal[
     "metadata_source",
     "llm",
     "vision",
+    "pdf_reader",
 ]
 
 PORT_PROTOCOLS: dict[PortName, type] = {
@@ -56,6 +58,7 @@ PORT_PROTOCOLS: dict[PortName, type] = {
     "metadata_source": MetadataSource,
     "llm": LLMProvider,
     "vision": VisionProvider,
+    "pdf_reader": PdfReader,
 }
 
 # Infrastructure adapters per runtime (§4.2: local column / cloud column).
@@ -88,6 +91,7 @@ class AdapterSelection(CoreModel):
     metadata_sources: list[str]
     llm: dict[ModelRole, ModelSpec]
     vision: ModelSpec
+    pdf_reader: str = "pypdfium2"
 
 
 def adapter_selection(config: PipelineConfig, runtime: Runtime = "local") -> AdapterSelection:
@@ -157,6 +161,7 @@ class Ports:
     llm: dict[ModelRole, LLMProvider]
     vision: VisionProvider
     recorder: ModelCallRecorder
+    pdf_reader: PdfReader
 
 
 def build_ports(
@@ -219,4 +224,5 @@ def build_ports(
         llm=llm,
         vision=vision,
         recorder=recorder,
+        pdf_reader=cast(PdfReader, make("pdf_reader", chosen.pdf_reader)),
     )

@@ -47,6 +47,7 @@ from tests.fakes import (
     FakeLLMProvider,
     FakeMetadataSource,
     FakeOcrEngine,
+    FakePdfReader,
     FakeStateStore,
     FakeStorage,
     FakeTracer,
@@ -84,7 +85,7 @@ def _request(**overrides: object) -> LLMRequest:
 
 
 def test_core_exposes_the_ten_ports() -> None:
-    """Vérifie ARCH-20, ARCH-21, ARCH-22, ARCH-23, ARCH-24, ARCH-25, ARCH-26, ARCH-27, ARCH-28, ARCH-29 : le noyau expose les dix ports du §4.2."""
+    """Vérifie ARCH-20, ARCH-21, ARCH-22, ARCH-23, ARCH-24, ARCH-25, ARCH-26, ARCH-27, ARCH-28, ARCH-29, ARCH-33 : le noyau expose les onze ports du §4.2."""
     expected = {
         "Storage",
         "StateStore",
@@ -96,6 +97,7 @@ def test_core_exposes_the_ten_ports() -> None:
         "Clock",
         "EventPublisher",
         "Tracer",
+        "PdfReader",
     }
     assert expected <= set(ports.__all__)
 
@@ -113,6 +115,7 @@ def test_core_exposes_the_ten_ports() -> None:
         (lambda: FakeClock(), Clock),
         (lambda: FakeEventPublisher(), EventPublisher),
         (lambda: FakeTracer(), Tracer),
+        (lambda: FakePdfReader(), ports.PdfReader),
     ],
     ids=lambda value: getattr(value, "__name__", ""),
 )

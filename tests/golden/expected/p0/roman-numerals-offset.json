@@ -1,0 +1,3004 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "corpus-00000000",
+  "sha256": "43e831005a4a95d9d2dd52cbefdcb2e693b0cf74a716314b06126e74cf26a7db",
+  "original_filename": "roman-numerals-offset.pdf",
+  "file_size": 28632935,
+  "page_count": 262,
+  "pages": [
+    {
+      "index": 1,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 94,
+      "alnum_count": 92,
+      "has_text_layer": true
+    },
+    {
+      "index": 2,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 0,
+      "alnum_count": 0,
+      "has_text_layer": false
+    },
+    {
+      "index": 3,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 546,
+      "alnum_count": 505,
+      "has_text_layer": true
+    },
+    {
+      "index": 4,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2,
+      "alnum_count": 2,
+      "has_text_layer": false
+    },
+    {
+      "index": 5,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 98,
+      "alnum_count": 94,
+      "has_text_layer": true
+    },
+    {
+      "index": 6,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 307,
+      "alnum_count": 264,
+      "has_text_layer": true
+    },
+    {
+      "index": 7,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 3536,
+      "alnum_count": 698,
+      "has_text_layer": true
+    },
+    {
+      "index": 8,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 4647,
+      "alnum_count": 831,
+      "has_text_layer": true
+    },
+    {
+      "index": 9,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 4721,
+      "alnum_count": 731,
+      "has_text_layer": true
+    },
+    {
+      "index": 10,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 4004,
+      "alnum_count": 989,
+      "has_text_layer": true
+    },
+    {
+      "index": 11,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2213,
+      "alnum_count": 2162,
+      "has_text_layer": true
+    },
+    {
+      "index": 12,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2489,
+      "alnum_count": 2343,
+      "has_text_layer": true
+    },
+    {
+      "index": 13,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1963,
+      "alnum_count": 1895,
+      "has_text_layer": true
+    },
+    {
+      "index": 14,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2262,
+      "alnum_count": 2203,
+      "has_text_layer": true
+    },
+    {
+      "index": 15,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1792,
+      "alnum_count": 1753,
+      "has_text_layer": true
+    },
+    {
+      "index": 16,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2157,
+      "alnum_count": 2047,
+      "has_text_layer": true
+    },
+    {
+      "index": 17,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1374,
+      "alnum_count": 1297,
+      "has_text_layer": true
+    },
+    {
+      "index": 18,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1956,
+      "alnum_count": 1876,
+      "has_text_layer": true
+    },
+    {
+      "index": 19,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1608,
+      "alnum_count": 1559,
+      "has_text_layer": true
+    },
+    {
+      "index": 20,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1091,
+      "alnum_count": 1024,
+      "has_text_layer": true
+    },
+    {
+      "index": 21,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1364,
+      "alnum_count": 1309,
+      "has_text_layer": true
+    },
+    {
+      "index": 22,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1061,
+      "alnum_count": 1002,
+      "has_text_layer": true
+    },
+    {
+      "index": 23,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2564,
+      "alnum_count": 2479,
+      "has_text_layer": true
+    },
+    {
+      "index": 24,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2232,
+      "alnum_count": 2137,
+      "has_text_layer": true
+    },
+    {
+      "index": 25,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2153,
+      "alnum_count": 2024,
+      "has_text_layer": true
+    },
+    {
+      "index": 26,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2430,
+      "alnum_count": 2352,
+      "has_text_layer": true
+    },
+    {
+      "index": 27,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2448,
+      "alnum_count": 2396,
+      "has_text_layer": true
+    },
+    {
+      "index": 28,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2404,
+      "alnum_count": 2340,
+      "has_text_layer": true
+    },
+    {
+      "index": 29,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2293,
+      "alnum_count": 2242,
+      "has_text_layer": true
+    },
+    {
+      "index": 30,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2513,
+      "alnum_count": 2455,
+      "has_text_layer": true
+    },
+    {
+      "index": 31,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2623,
+      "alnum_count": 2551,
+      "has_text_layer": true
+    },
+    {
+      "index": 32,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2519,
+      "alnum_count": 2447,
+      "has_text_layer": true
+    },
+    {
+      "index": 33,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2545,
+      "alnum_count": 2479,
+      "has_text_layer": true
+    },
+    {
+      "index": 34,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 254,
+      "alnum_count": 242,
+      "has_text_layer": true
+    },
+    {
+      "index": 35,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 573,
+      "alnum_count": 549,
+      "has_text_layer": true
+    },
+    {
+      "index": 36,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2046,
+      "alnum_count": 1990,
+      "has_text_layer": true
+    },
+    {
+      "index": 37,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2123,
+      "alnum_count": 2020,
+      "has_text_layer": true
+    },
+    {
+      "index": 38,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2328,
+      "alnum_count": 2257,
+      "has_text_layer": true
+    },
+    {
+      "index": 39,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2109,
+      "alnum_count": 2046,
+      "has_text_layer": true
+    },
+    {
+      "index": 40,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2359,
+      "alnum_count": 2304,
+      "has_text_layer": true
+    },
+    {
+      "index": 41,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1495,
+      "alnum_count": 1453,
+      "has_text_layer": true
+    },
+    {
+      "index": 42,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2272,
+      "alnum_count": 2216,
+      "has_text_layer": true
+    },
+    {
+      "index": 43,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2330,
+      "alnum_count": 2262,
+      "has_text_layer": true
+    },
+    {
+      "index": 44,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2125,
+      "alnum_count": 2041,
+      "has_text_layer": true
+    },
+    {
+      "index": 45,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2364,
+      "alnum_count": 2278,
+      "has_text_layer": true
+    },
+    {
+      "index": 46,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2271,
+      "alnum_count": 2192,
+      "has_text_layer": true
+    },
+    {
+      "index": 47,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2243,
+      "alnum_count": 2159,
+      "has_text_layer": true
+    },
+    {
+      "index": 48,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2320,
+      "alnum_count": 2242,
+      "has_text_layer": true
+    },
+    {
+      "index": 49,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2120,
+      "alnum_count": 2043,
+      "has_text_layer": true
+    },
+    {
+      "index": 50,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2149,
+      "alnum_count": 2068,
+      "has_text_layer": true
+    },
+    {
+      "index": 51,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2175,
+      "alnum_count": 2075,
+      "has_text_layer": true
+    },
+    {
+      "index": 52,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1940,
+      "alnum_count": 1823,
+      "has_text_layer": true
+    },
+    {
+      "index": 53,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2326,
+      "alnum_count": 2252,
+      "has_text_layer": true
+    },
+    {
+      "index": 54,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2632,
+      "alnum_count": 2537,
+      "has_text_layer": true
+    },
+    {
+      "index": 55,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2023,
+      "alnum_count": 1966,
+      "has_text_layer": true
+    },
+    {
+      "index": 56,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2360,
+      "alnum_count": 2276,
+      "has_text_layer": true
+    },
+    {
+      "index": 57,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2428,
+      "alnum_count": 2346,
+      "has_text_layer": true
+    },
+    {
+      "index": 58,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2270,
+      "alnum_count": 2159,
+      "has_text_layer": true
+    },
+    {
+      "index": 59,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2602,
+      "alnum_count": 2500,
+      "has_text_layer": true
+    },
+    {
+      "index": 60,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2099,
+      "alnum_count": 2023,
+      "has_text_layer": true
+    },
+    {
+      "index": 61,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2335,
+      "alnum_count": 2263,
+      "has_text_layer": true
+    },
+    {
+      "index": 62,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2356,
+      "alnum_count": 2286,
+      "has_text_layer": true
+    },
+    {
+      "index": 63,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2302,
+      "alnum_count": 2223,
+      "has_text_layer": true
+    },
+    {
+      "index": 64,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2367,
+      "alnum_count": 2277,
+      "has_text_layer": true
+    },
+    {
+      "index": 65,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2536,
+      "alnum_count": 2444,
+      "has_text_layer": true
+    },
+    {
+      "index": 66,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2466,
+      "alnum_count": 2372,
+      "has_text_layer": true
+    },
+    {
+      "index": 67,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2276,
+      "alnum_count": 2214,
+      "has_text_layer": true
+    },
+    {
+      "index": 68,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2471,
+      "alnum_count": 2423,
+      "has_text_layer": true
+    },
+    {
+      "index": 69,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1956,
+      "alnum_count": 1886,
+      "has_text_layer": true
+    },
+    {
+      "index": 70,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2088,
+      "alnum_count": 1989,
+      "has_text_layer": true
+    },
+    {
+      "index": 71,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2576,
+      "alnum_count": 2511,
+      "has_text_layer": true
+    },
+    {
+      "index": 72,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2375,
+      "alnum_count": 2265,
+      "has_text_layer": true
+    },
+    {
+      "index": 73,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2347,
+      "alnum_count": 2267,
+      "has_text_layer": true
+    },
+    {
+      "index": 74,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2356,
+      "alnum_count": 2235,
+      "has_text_layer": true
+    },
+    {
+      "index": 75,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2307,
+      "alnum_count": 2193,
+      "has_text_layer": true
+    },
+    {
+      "index": 76,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2390,
+      "alnum_count": 2306,
+      "has_text_layer": true
+    },
+    {
+      "index": 77,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2592,
+      "alnum_count": 2489,
+      "has_text_layer": true
+    },
+    {
+      "index": 78,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2437,
+      "alnum_count": 2337,
+      "has_text_layer": true
+    },
+    {
+      "index": 79,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2612,
+      "alnum_count": 2488,
+      "has_text_layer": true
+    },
+    {
+      "index": 80,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2501,
+      "alnum_count": 2390,
+      "has_text_layer": true
+    },
+    {
+      "index": 81,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2061,
+      "alnum_count": 1963,
+      "has_text_layer": true
+    },
+    {
+      "index": 82,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2390,
+      "alnum_count": 2291,
+      "has_text_layer": true
+    },
+    {
+      "index": 83,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2281,
+      "alnum_count": 2178,
+      "has_text_layer": true
+    },
+    {
+      "index": 84,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2252,
+      "alnum_count": 2088,
+      "has_text_layer": true
+    },
+    {
+      "index": 85,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2397,
+      "alnum_count": 2292,
+      "has_text_layer": true
+    },
+    {
+      "index": 86,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2460,
+      "alnum_count": 2341,
+      "has_text_layer": true
+    },
+    {
+      "index": 87,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2380,
+      "alnum_count": 2285,
+      "has_text_layer": true
+    },
+    {
+      "index": 88,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2310,
+      "alnum_count": 2204,
+      "has_text_layer": true
+    },
+    {
+      "index": 89,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2290,
+      "alnum_count": 2196,
+      "has_text_layer": true
+    },
+    {
+      "index": 90,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2563,
+      "alnum_count": 2445,
+      "has_text_layer": true
+    },
+    {
+      "index": 91,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2556,
+      "alnum_count": 2457,
+      "has_text_layer": true
+    },
+    {
+      "index": 92,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2355,
+      "alnum_count": 2271,
+      "has_text_layer": true
+    },
+    {
+      "index": 93,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2141,
+      "alnum_count": 2054,
+      "has_text_layer": true
+    },
+    {
+      "index": 94,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2244,
+      "alnum_count": 2163,
+      "has_text_layer": true
+    },
+    {
+      "index": 95,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1991,
+      "alnum_count": 1904,
+      "has_text_layer": true
+    },
+    {
+      "index": 96,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2430,
+      "alnum_count": 2325,
+      "has_text_layer": true
+    },
+    {
+      "index": 97,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2036,
+      "alnum_count": 1951,
+      "has_text_layer": true
+    },
+    {
+      "index": 98,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2186,
+      "alnum_count": 2090,
+      "has_text_layer": true
+    },
+    {
+      "index": 99,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1742,
+      "alnum_count": 1664,
+      "has_text_layer": true
+    },
+    {
+      "index": 100,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2383,
+      "alnum_count": 2317,
+      "has_text_layer": true
+    },
+    {
+      "index": 101,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2421,
+      "alnum_count": 2357,
+      "has_text_layer": true
+    },
+    {
+      "index": 102,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2080,
+      "alnum_count": 2024,
+      "has_text_layer": true
+    },
+    {
+      "index": 103,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2494,
+      "alnum_count": 2417,
+      "has_text_layer": true
+    },
+    {
+      "index": 104,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2596,
+      "alnum_count": 2500,
+      "has_text_layer": true
+    },
+    {
+      "index": 105,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2205,
+      "alnum_count": 2139,
+      "has_text_layer": true
+    },
+    {
+      "index": 106,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2514,
+      "alnum_count": 2419,
+      "has_text_layer": true
+    },
+    {
+      "index": 107,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2650,
+      "alnum_count": 2573,
+      "has_text_layer": true
+    },
+    {
+      "index": 108,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2448,
+      "alnum_count": 2366,
+      "has_text_layer": true
+    },
+    {
+      "index": 109,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2463,
+      "alnum_count": 2371,
+      "has_text_layer": true
+    },
+    {
+      "index": 110,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2398,
+      "alnum_count": 2323,
+      "has_text_layer": true
+    },
+    {
+      "index": 111,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2450,
+      "alnum_count": 2376,
+      "has_text_layer": true
+    },
+    {
+      "index": 112,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2484,
+      "alnum_count": 2397,
+      "has_text_layer": true
+    },
+    {
+      "index": 113,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1871,
+      "alnum_count": 1792,
+      "has_text_layer": true
+    },
+    {
+      "index": 114,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2389,
+      "alnum_count": 2299,
+      "has_text_layer": true
+    },
+    {
+      "index": 115,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2444,
+      "alnum_count": 2375,
+      "has_text_layer": true
+    },
+    {
+      "index": 116,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1889,
+      "alnum_count": 1823,
+      "has_text_layer": true
+    },
+    {
+      "index": 117,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2484,
+      "alnum_count": 2400,
+      "has_text_layer": true
+    },
+    {
+      "index": 118,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2535,
+      "alnum_count": 2450,
+      "has_text_layer": true
+    },
+    {
+      "index": 119,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1969,
+      "alnum_count": 1892,
+      "has_text_layer": true
+    },
+    {
+      "index": 120,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2533,
+      "alnum_count": 2440,
+      "has_text_layer": true
+    },
+    {
+      "index": 121,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2611,
+      "alnum_count": 2526,
+      "has_text_layer": true
+    },
+    {
+      "index": 122,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1717,
+      "alnum_count": 1652,
+      "has_text_layer": true
+    },
+    {
+      "index": 123,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2072,
+      "alnum_count": 1992,
+      "has_text_layer": true
+    },
+    {
+      "index": 124,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2363,
+      "alnum_count": 2300,
+      "has_text_layer": true
+    },
+    {
+      "index": 125,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 995,
+      "alnum_count": 969,
+      "has_text_layer": true
+    },
+    {
+      "index": 126,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2310,
+      "alnum_count": 2250,
+      "has_text_layer": true
+    },
+    {
+      "index": 127,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2189,
+      "alnum_count": 2119,
+      "has_text_layer": true
+    },
+    {
+      "index": 128,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1929,
+      "alnum_count": 1846,
+      "has_text_layer": true
+    },
+    {
+      "index": 129,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1732,
+      "alnum_count": 1668,
+      "has_text_layer": true
+    },
+    {
+      "index": 130,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2571,
+      "alnum_count": 2480,
+      "has_text_layer": true
+    },
+    {
+      "index": 131,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1536,
+      "alnum_count": 1472,
+      "has_text_layer": true
+    },
+    {
+      "index": 132,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2471,
+      "alnum_count": 2376,
+      "has_text_layer": true
+    },
+    {
+      "index": 133,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1613,
+      "alnum_count": 1552,
+      "has_text_layer": true
+    },
+    {
+      "index": 134,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2101,
+      "alnum_count": 2033,
+      "has_text_layer": true
+    },
+    {
+      "index": 135,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1532,
+      "alnum_count": 1443,
+      "has_text_layer": true
+    },
+    {
+      "index": 136,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2195,
+      "alnum_count": 2105,
+      "has_text_layer": true
+    },
+    {
+      "index": 137,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2461,
+      "alnum_count": 2379,
+      "has_text_layer": true
+    },
+    {
+      "index": 138,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2089,
+      "alnum_count": 1999,
+      "has_text_layer": true
+    },
+    {
+      "index": 139,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1821,
+      "alnum_count": 1767,
+      "has_text_layer": true
+    },
+    {
+      "index": 140,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1601,
+      "alnum_count": 1518,
+      "has_text_layer": true
+    },
+    {
+      "index": 141,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2085,
+      "alnum_count": 2002,
+      "has_text_layer": true
+    },
+    {
+      "index": 142,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2156,
+      "alnum_count": 2070,
+      "has_text_layer": true
+    },
+    {
+      "index": 143,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2051,
+      "alnum_count": 1978,
+      "has_text_layer": true
+    },
+    {
+      "index": 144,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1412,
+      "alnum_count": 1333,
+      "has_text_layer": true
+    },
+    {
+      "index": 145,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1783,
+      "alnum_count": 1709,
+      "has_text_layer": true
+    },
+    {
+      "index": 146,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1981,
+      "alnum_count": 1918,
+      "has_text_layer": true
+    },
+    {
+      "index": 147,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1978,
+      "alnum_count": 1882,
+      "has_text_layer": true
+    },
+    {
+      "index": 148,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1496,
+      "alnum_count": 1453,
+      "has_text_layer": true
+    },
+    {
+      "index": 149,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1665,
+      "alnum_count": 1593,
+      "has_text_layer": true
+    },
+    {
+      "index": 150,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2252,
+      "alnum_count": 2161,
+      "has_text_layer": true
+    },
+    {
+      "index": 151,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2367,
+      "alnum_count": 2307,
+      "has_text_layer": true
+    },
+    {
+      "index": 152,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2170,
+      "alnum_count": 2085,
+      "has_text_layer": true
+    },
+    {
+      "index": 153,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1985,
+      "alnum_count": 1923,
+      "has_text_layer": true
+    },
+    {
+      "index": 154,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2243,
+      "alnum_count": 2162,
+      "has_text_layer": true
+    },
+    {
+      "index": 155,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1744,
+      "alnum_count": 1682,
+      "has_text_layer": true
+    },
+    {
+      "index": 156,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2575,
+      "alnum_count": 2469,
+      "has_text_layer": true
+    },
+    {
+      "index": 157,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2019,
+      "alnum_count": 1960,
+      "has_text_layer": true
+    },
+    {
+      "index": 158,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2290,
+      "alnum_count": 2191,
+      "has_text_layer": true
+    },
+    {
+      "index": 159,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2294,
+      "alnum_count": 2219,
+      "has_text_layer": true
+    },
+    {
+      "index": 160,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2564,
+      "alnum_count": 2486,
+      "has_text_layer": true
+    },
+    {
+      "index": 161,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2270,
+      "alnum_count": 2207,
+      "has_text_layer": true
+    },
+    {
+      "index": 162,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2238,
+      "alnum_count": 2147,
+      "has_text_layer": true
+    },
+    {
+      "index": 163,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1956,
+      "alnum_count": 1890,
+      "has_text_layer": true
+    },
+    {
+      "index": 164,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2036,
+      "alnum_count": 1962,
+      "has_text_layer": true
+    },
+    {
+      "index": 165,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2173,
+      "alnum_count": 2090,
+      "has_text_layer": true
+    },
+    {
+      "index": 166,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2254,
+      "alnum_count": 2171,
+      "has_text_layer": true
+    },
+    {
+      "index": 167,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2302,
+      "alnum_count": 2231,
+      "has_text_layer": true
+    },
+    {
+      "index": 168,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1762,
+      "alnum_count": 1729,
+      "has_text_layer": true
+    },
+    {
+      "index": 169,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2305,
+      "alnum_count": 2246,
+      "has_text_layer": true
+    },
+    {
+      "index": 170,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2251,
+      "alnum_count": 2168,
+      "has_text_layer": true
+    },
+    {
+      "index": 171,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2778,
+      "alnum_count": 2656,
+      "has_text_layer": true
+    },
+    {
+      "index": 172,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2302,
+      "alnum_count": 2217,
+      "has_text_layer": true
+    },
+    {
+      "index": 173,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2247,
+      "alnum_count": 2155,
+      "has_text_layer": true
+    },
+    {
+      "index": 174,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2352,
+      "alnum_count": 2233,
+      "has_text_layer": true
+    },
+    {
+      "index": 175,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1674,
+      "alnum_count": 1616,
+      "has_text_layer": true
+    },
+    {
+      "index": 176,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2205,
+      "alnum_count": 2114,
+      "has_text_layer": true
+    },
+    {
+      "index": 177,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2494,
+      "alnum_count": 2411,
+      "has_text_layer": true
+    },
+    {
+      "index": 178,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2411,
+      "alnum_count": 2323,
+      "has_text_layer": true
+    },
+    {
+      "index": 179,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2387,
+      "alnum_count": 2279,
+      "has_text_layer": true
+    },
+    {
+      "index": 180,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2257,
+      "alnum_count": 2158,
+      "has_text_layer": true
+    },
+    {
+      "index": 181,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2333,
+      "alnum_count": 2249,
+      "has_text_layer": true
+    },
+    {
+      "index": 182,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1774,
+      "alnum_count": 1698,
+      "has_text_layer": true
+    },
+    {
+      "index": 183,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2023,
+      "alnum_count": 1940,
+      "has_text_layer": true
+    },
+    {
+      "index": 184,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2003,
+      "alnum_count": 1903,
+      "has_text_layer": true
+    },
+    {
+      "index": 185,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2496,
+      "alnum_count": 2389,
+      "has_text_layer": true
+    },
+    {
+      "index": 186,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2307,
+      "alnum_count": 2238,
+      "has_text_layer": true
+    },
+    {
+      "index": 187,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2682,
+      "alnum_count": 2572,
+      "has_text_layer": true
+    },
+    {
+      "index": 188,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2136,
+      "alnum_count": 2076,
+      "has_text_layer": true
+    },
+    {
+      "index": 189,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2129,
+      "alnum_count": 2070,
+      "has_text_layer": true
+    },
+    {
+      "index": 190,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2356,
+      "alnum_count": 2274,
+      "has_text_layer": true
+    },
+    {
+      "index": 191,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1631,
+      "alnum_count": 1563,
+      "has_text_layer": true
+    },
+    {
+      "index": 192,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1772,
+      "alnum_count": 1693,
+      "has_text_layer": true
+    },
+    {
+      "index": 193,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 228,
+      "alnum_count": 196,
+      "has_text_layer": true
+    },
+    {
+      "index": 194,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1424,
+      "alnum_count": 1360,
+      "has_text_layer": true
+    },
+    {
+      "index": 195,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1302,
+      "alnum_count": 1245,
+      "has_text_layer": true
+    },
+    {
+      "index": 196,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1101,
+      "alnum_count": 1057,
+      "has_text_layer": true
+    },
+    {
+      "index": 197,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1356,
+      "alnum_count": 1283,
+      "has_text_layer": true
+    },
+    {
+      "index": 198,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 865,
+      "alnum_count": 826,
+      "has_text_layer": true
+    },
+    {
+      "index": 199,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1092,
+      "alnum_count": 1033,
+      "has_text_layer": true
+    },
+    {
+      "index": 200,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 109,
+      "alnum_count": 99,
+      "has_text_layer": true
+    },
+    {
+      "index": 201,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1459,
+      "alnum_count": 1379,
+      "has_text_layer": true
+    },
+    {
+      "index": 202,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1745,
+      "alnum_count": 1660,
+      "has_text_layer": true
+    },
+    {
+      "index": 203,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1271,
+      "alnum_count": 1215,
+      "has_text_layer": true
+    },
+    {
+      "index": 204,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 621,
+      "alnum_count": 587,
+      "has_text_layer": true
+    },
+    {
+      "index": 205,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1141,
+      "alnum_count": 1091,
+      "has_text_layer": true
+    },
+    {
+      "index": 206,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 207,
+      "alnum_count": 185,
+      "has_text_layer": true
+    },
+    {
+      "index": 207,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1100,
+      "alnum_count": 1058,
+      "has_text_layer": true
+    },
+    {
+      "index": 208,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1142,
+      "alnum_count": 1090,
+      "has_text_layer": true
+    },
+    {
+      "index": 209,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1650,
+      "alnum_count": 1571,
+      "has_text_layer": true
+    },
+    {
+      "index": 210,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1348,
+      "alnum_count": 1300,
+      "has_text_layer": true
+    },
+    {
+      "index": 211,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1521,
+      "alnum_count": 1454,
+      "has_text_layer": true
+    },
+    {
+      "index": 212,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1179,
+      "alnum_count": 1138,
+      "has_text_layer": true
+    },
+    {
+      "index": 213,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1499,
+      "alnum_count": 1459,
+      "has_text_layer": true
+    },
+    {
+      "index": 214,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1436,
+      "alnum_count": 1372,
+      "has_text_layer": true
+    },
+    {
+      "index": 215,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1536,
+      "alnum_count": 1447,
+      "has_text_layer": true
+    },
+    {
+      "index": 216,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1824,
+      "alnum_count": 1748,
+      "has_text_layer": true
+    },
+    {
+      "index": 217,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2398,
+      "alnum_count": 2310,
+      "has_text_layer": true
+    },
+    {
+      "index": 218,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1231,
+      "alnum_count": 1190,
+      "has_text_layer": true
+    },
+    {
+      "index": 219,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1470,
+      "alnum_count": 1427,
+      "has_text_layer": true
+    },
+    {
+      "index": 220,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1855,
+      "alnum_count": 1784,
+      "has_text_layer": true
+    },
+    {
+      "index": 221,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 556,
+      "alnum_count": 529,
+      "has_text_layer": true
+    },
+    {
+      "index": 222,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2352,
+      "alnum_count": 2287,
+      "has_text_layer": true
+    },
+    {
+      "index": 223,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2508,
+      "alnum_count": 2417,
+      "has_text_layer": true
+    },
+    {
+      "index": 224,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2246,
+      "alnum_count": 2150,
+      "has_text_layer": true
+    },
+    {
+      "index": 225,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2085,
+      "alnum_count": 2043,
+      "has_text_layer": true
+    },
+    {
+      "index": 226,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2497,
+      "alnum_count": 2434,
+      "has_text_layer": true
+    },
+    {
+      "index": 227,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2152,
+      "alnum_count": 2102,
+      "has_text_layer": true
+    },
+    {
+      "index": 228,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2181,
+      "alnum_count": 2125,
+      "has_text_layer": true
+    },
+    {
+      "index": 229,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1749,
+      "alnum_count": 1677,
+      "has_text_layer": true
+    },
+    {
+      "index": 230,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1919,
+      "alnum_count": 1857,
+      "has_text_layer": true
+    },
+    {
+      "index": 231,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1651,
+      "alnum_count": 1592,
+      "has_text_layer": true
+    },
+    {
+      "index": 232,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2229,
+      "alnum_count": 2162,
+      "has_text_layer": true
+    },
+    {
+      "index": 233,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2330,
+      "alnum_count": 2247,
+      "has_text_layer": true
+    },
+    {
+      "index": 234,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2145,
+      "alnum_count": 2079,
+      "has_text_layer": true
+    },
+    {
+      "index": 235,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2376,
+      "alnum_count": 2308,
+      "has_text_layer": true
+    },
+    {
+      "index": 236,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1575,
+      "alnum_count": 1523,
+      "has_text_layer": true
+    },
+    {
+      "index": 237,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2213,
+      "alnum_count": 2152,
+      "has_text_layer": true
+    },
+    {
+      "index": 238,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1010,
+      "alnum_count": 987,
+      "has_text_layer": true
+    },
+    {
+      "index": 239,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2375,
+      "alnum_count": 2328,
+      "has_text_layer": true
+    },
+    {
+      "index": 240,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2515,
+      "alnum_count": 2469,
+      "has_text_layer": true
+    },
+    {
+      "index": 241,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2632,
+      "alnum_count": 2570,
+      "has_text_layer": true
+    },
+    {
+      "index": 242,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2487,
+      "alnum_count": 2442,
+      "has_text_layer": true
+    },
+    {
+      "index": 243,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1203,
+      "alnum_count": 1171,
+      "has_text_layer": true
+    },
+    {
+      "index": 244,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1205,
+      "alnum_count": 1173,
+      "has_text_layer": true
+    },
+    {
+      "index": 245,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1797,
+      "alnum_count": 1376,
+      "has_text_layer": true
+    },
+    {
+      "index": 246,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 5660,
+      "alnum_count": 2357,
+      "has_text_layer": true
+    },
+    {
+      "index": 247,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 5334,
+      "alnum_count": 2753,
+      "has_text_layer": true
+    },
+    {
+      "index": 248,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2172,
+      "alnum_count": 1563,
+      "has_text_layer": true
+    },
+    {
+      "index": 249,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1550,
+      "alnum_count": 1372,
+      "has_text_layer": true
+    },
+    {
+      "index": 250,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1355,
+      "alnum_count": 1210,
+      "has_text_layer": true
+    },
+    {
+      "index": 251,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1638,
+      "alnum_count": 1460,
+      "has_text_layer": true
+    },
+    {
+      "index": 252,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2129,
+      "alnum_count": 1860,
+      "has_text_layer": true
+    },
+    {
+      "index": 253,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2096,
+      "alnum_count": 1949,
+      "has_text_layer": true
+    },
+    {
+      "index": 254,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2161,
+      "alnum_count": 1991,
+      "has_text_layer": true
+    },
+    {
+      "index": 255,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2107,
+      "alnum_count": 1951,
+      "has_text_layer": true
+    },
+    {
+      "index": 256,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2644,
+      "alnum_count": 2477,
+      "has_text_layer": true
+    },
+    {
+      "index": 257,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2302,
+      "alnum_count": 2142,
+      "has_text_layer": true
+    },
+    {
+      "index": 258,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2160,
+      "alnum_count": 2054,
+      "has_text_layer": true
+    },
+    {
+      "index": 259,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2466,
+      "alnum_count": 2283,
+      "has_text_layer": true
+    },
+    {
+      "index": 260,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2215,
+      "alnum_count": 2047,
+      "has_text_layer": true
+    },
+    {
+      "index": 261,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 1950,
+      "alnum_count": 1753,
+      "has_text_layer": true
+    },
+    {
+      "index": 262,
+      "width": 595.32,
+      "height": 841.92,
+      "char_count": 2384,
+      "alnum_count": 2022,
+      "has_text_layer": true
+    }
+  ],
+  "text_page_ratio": 0.9924,
+  "doc_type": "native",
+  "main_language": "eng",
+  "language_sample_pages": [
+    1,
+    29,
+    55,
+    81,
+    107,
+    133,
+    159,
+    185,
+    211,
+    237
+  ],
+  "bookmarks": [
+    {
+      "title": "Title Page",
+      "level": 1,
+      "page": 3
+    },
+    {
+      "title": "Contents",
+      "level": 1,
+      "page": 7
+    },
+    {
+      "title": "Abstract (German – English – Arabic – French)",
+      "level": 1,
+      "page": 11
+    },
+    {
+      "title": "Acknowledgments",
+      "level": 1,
+      "page": 14
+    },
+    {
+      "title": "Preliminary remarks",
+      "level": 1,
+      "page": 16
+    },
+    {
+      "title": "i. Language and transliteration system",
+      "level": 2,
+      "page": 16
+    },
+    {
+      "title": "ii. Dates",
+      "level": 2,
+      "page": 16
+    },
+    {
+      "title": "iii. Abbreviations",
+      "level": 2,
+      "page": 17
+    },
+    {
+      "title": "iv. Figures",
+      "level": 2,
+      "page": 17
+    },
+    {
+      "title": "v. Plans",
+      "level": 2,
+      "page": 18
+    },
+    {
+      "title": "vi. Method of citation",
+      "level": 2,
+      "page": 18
+    },
+    {
+      "title": "1. Introduction",
+      "level": 1,
+      "page": 19
+    },
+    {
+      "title": "1.1. Geographical and administrative setting",
+      "level": 2,
+      "page": 19
+    },
+    {
+      "title": "1.2. Climate and natural environment",
+      "level": 2,
+      "page": 21
+    },
+    {
+      "title": "1.3. Toponym of Maṣyāf",
+      "level": 2,
+      "page": 24
+    },
+    {
+      "title": "1.4. Historical overview",
+      "level": 2,
+      "page": 25
+    },
+    {
+      "title": "1.5. Purpose of research",
+      "level": 2,
+      "page": 27
+    },
+    {
+      "title": "1.6. Methodology",
+      "level": 2,
+      "page": 28
+    },
+    {
+      "title": "1.6.1. Field research",
+      "level": 3,
+      "page": 28
+    },
+    {
+      "title": "1.6.2. Archives",
+      "level": 3,
+      "page": 30
+    },
+    {
+      "title": "1.6.3. Creating plans and mapping",
+      "level": 3,
+      "page": 32
+    },
+    {
+      "title": "1.6.4. Dating of buildings",
+      "level": 3,
+      "page": 36
+    },
+    {
+      "title": "2. State of research",
+      "level": 1,
+      "page": 37
+    },
+    {
+      "title": "2.1. Sources and research about Maṣyāf",
+      "level": 2,
+      "page": 37
+    },
+    {
+      "title": "2.2. Research with relevance to the dissertation",
+      "level": 2,
+      "page": 40
+    },
+    {
+      "title": "3. Historic structures (volume II: Catalogue)",
+      "level": 1,
+      "page": 42
+    },
+    {
+      "title": "3.1. Maṣyāf Castle",
+      "level": 2,
+      "page": 42
+    },
+    {
+      "title": "3.1.1. Rock-cut structures",
+      "level": 3,
+      "page": 44
+    },
+    {
+      "title": "3.1.2. Barbican",
+      "level": 3,
+      "page": 45
+    },
+    {
+      "title": "3.1.3. Entrances",
+      "level": 3,
+      "page": 47
+    },
+    {
+      "title": "3.1.4. Towers and curtain walls",
+      "level": 3,
+      "page": 47
+    },
+    {
+      "title": "3.1.5. Residential and civil spaces",
+      "level": 3,
+      "page": 49
+    },
+    {
+      "title": "3.1.6. Palace complex",
+      "level": 3,
+      "page": 51
+    },
+    {
+      "title": "3.1.7. Eastern residential complex",
+      "level": 3,
+      "page": 52
+    },
+    {
+      "title": "3.1.8. Western residential complex",
+      "level": 3,
+      "page": 54
+    },
+    {
+      "title": "3.1.9. Maṣyāf Castle, summary",
+      "level": 3,
+      "page": 55
+    },
+    {
+      "title": "3.2. Town Wall (pl. 2)",
+      "level": 2,
+      "page": 56
+    },
+    {
+      "title": "3.2.1. Bāb Qiblī (southern gate)",
+      "level": 3,
+      "page": 56
+    },
+    {
+      "title": "3.2.2. Southwestern section",
+      "level": 3,
+      "page": 58
+    },
+    {
+      "title": "3.2.3. Bāb Gharbī (western gate)",
+      "level": 3,
+      "page": 60
+    },
+    {
+      "title": "3.2.4. Northwestern section",
+      "level": 3,
+      "page": 61
+    },
+    {
+      "title": "3.2.5. Bāb Shamālī (northern gate)",
+      "level": 3,
+      "page": 62
+    },
+    {
+      "title": "3.2.6. Northeastern section",
+      "level": 3,
+      "page": 63
+    },
+    {
+      "title": "3.2.7. Bāb Sharqī (eastern gate)",
+      "level": 3,
+      "page": 64
+    },
+    {
+      "title": "3.2.8. Southeastern section",
+      "level": 3,
+      "page": 66
+    },
+    {
+      "title": "3.2.9. Town Wall, summary",
+      "level": 3,
+      "page": 67
+    },
+    {
+      "title": "3.3. Public buildings (pl. 3)",
+      "level": 2,
+      "page": 69
+    },
+    {
+      "title": "3.3.1. Mosques",
+      "level": 3,
+      "page": 69
+    },
+    {
+      "title": "3.3.1.1. Jāmiʿ al-Nūrī",
+      "level": 4,
+      "page": 70
+    },
+    {
+      "title": "3.3.1.2. Masjid al-Rafni",
+      "level": 4,
+      "page": 73
+    },
+    {
+      "title": "3.3.1.3. Masjid al-Nabī Dāoud",
+      "level": 4,
+      "page": 75
+    },
+    {
+      "title": "3.3.2. Islamic schools",
+      "level": 3,
+      "page": 76
+    },
+    {
+      "title": "3.3.3. Shrines",
+      "level": 3,
+      "page": 78
+    },
+    {
+      "title": "3.3.3.1. Maqām al-Hāj Ghānim",
+      "level": 4,
+      "page": 79
+    },
+    {
+      "title": "3.3.3.2. Maqām al-Sitt Raḥmi",
+      "level": 4,
+      "page": 79
+    },
+    {
+      "title": "3.3.3.3. Maqām Nūr al-Dīn Aḥmad",
+      "level": 4,
+      "page": 80
+    },
+    {
+      "title": "3.3.3.4. Maqām ʿAfīf al-Dīn",
+      "level": 4,
+      "page": 81
+    },
+    {
+      "title": "3.3.3.5. Maqām al-Nabī Zakarīya",
+      "level": 4,
+      "page": 82
+    },
+    {
+      "title": "3.3.3.6. Maqām Muḥammad al-Qaṣīr",
+      "level": 4,
+      "page": 82
+    },
+    {
+      "title": "3.3.3.7. Sawjaq Ṣalāḥ al-Dīn",
+      "level": 4,
+      "page": 83
+    },
+    {
+      "title": "3.3.4. Bathhouses",
+      "level": 3,
+      "page": 83
+    },
+    {
+      "title": "3.3.5. Caravanserais",
+      "level": 3,
+      "page": 85
+    },
+    {
+      "title": "3.3.5.1. Khān al-Mīr",
+      "level": 4,
+      "page": 86
+    },
+    {
+      "title": "3.3.5.2. Khān al-Ḥirik",
+      "level": 4,
+      "page": 87
+    },
+    {
+      "title": "3.3.6. Bazaars",
+      "level": 3,
+      "page": 88
+    },
+    {
+      "title": "3.3.6.1. Sūq al-Ṭawīl",
+      "level": 4,
+      "page": 88
+    },
+    {
+      "title": "3.3.6.2. Sūq al-Ṣaghīr",
+      "level": 4,
+      "page": 90
+    },
+    {
+      "title": "3.3.7. Administrative buildings",
+      "level": 3,
+      "page": 91
+    },
+    {
+      "title": "3.3.7.1. Al-Sarāyā al-Qadīma",
+      "level": 4,
+      "page": 91
+    },
+    {
+      "title": "3.3.7.2. Al-Sarāyā",
+      "level": 4,
+      "page": 92
+    },
+    {
+      "title": "3.3.8. Schools",
+      "level": 3,
+      "page": 95
+    },
+    {
+      "title": "3.3.8.1. Madrasat al-Maʾmūn",
+      "level": 4,
+      "page": 95
+    },
+    {
+      "title": "3.3.8.2. Madrasat Sayf al-Dawlā",
+      "level": 4,
+      "page": 96
+    },
+    {
+      "title": "3.3.9. Water mills",
+      "level": 3,
+      "page": 96
+    },
+    {
+      "title": "3.3.10. Entertainment facilities",
+      "level": 3,
+      "page": 97
+    },
+    {
+      "title": "3.3.10.1. Mutanazzah al-Warrāqā",
+      "level": 4,
+      "page": 98
+    },
+    {
+      "title": "3.3.10.2. Hotels",
+      "level": 4,
+      "page": 99
+    },
+    {
+      "title": "3.3.11. Public buildings, summary",
+      "level": 3,
+      "page": 100
+    },
+    {
+      "title": "3.4. Residential buildings (pl. 4)",
+      "level": 2,
+      "page": 100
+    },
+    {
+      "title": "3.4.1. Simple houses",
+      "level": 3,
+      "page": 102
+    },
+    {
+      "title": "3.4.2. Courtyard houses",
+      "level": 3,
+      "page": 105
+    },
+    {
+      "title": "3.4.3. Iwan houses",
+      "level": 3,
+      "page": 110
+    },
+    {
+      "title": "3.4.4. Gallery houses",
+      "level": 3,
+      "page": 113
+    },
+    {
+      "title": "3.4.5. Central-hall houses",
+      "level": 3,
+      "page": 115
+    },
+    {
+      "title": "3.4.6. Mixed-type houses",
+      "level": 3,
+      "page": 119
+    },
+    {
+      "title": "3.4.7. Residential buildings, summary",
+      "level": 3,
+      "page": 124
+    },
+    {
+      "title": "4. Building construction",
+      "level": 1,
+      "page": 126
+    },
+    {
+      "title": "4.1. Building materials",
+      "level": 2,
+      "page": 126
+    },
+    {
+      "title": "4.1.1. Stone",
+      "level": 3,
+      "page": 126
+    },
+    {
+      "title": "4.1.2. Timber",
+      "level": 3,
+      "page": 127
+    },
+    {
+      "title": "4.1.3. Clay",
+      "level": 3,
+      "page": 128
+    },
+    {
+      "title": "4.1.4. Metal",
+      "level": 3,
+      "page": 128
+    },
+    {
+      "title": "4.1.5. Lime",
+      "level": 3,
+      "page": 129
+    },
+    {
+      "title": "4.1.6. Cement",
+      "level": 3,
+      "page": 129
+    },
+    {
+      "title": "4.2. Foundations",
+      "level": 2,
+      "page": 130
+    },
+    {
+      "title": "4.3. Walls",
+      "level": 2,
+      "page": 131
+    },
+    {
+      "title": "4.3.1. Stone masonry walls",
+      "level": 3,
+      "page": 131
+    },
+    {
+      "title": "4.3.1.1. Stone masonry techniques",
+      "level": 4,
+      "page": 131
+    },
+    {
+      "title": "4.3.1.2. Wall thickness",
+      "level": 4,
+      "page": 132
+    },
+    {
+      "title": "4.3.1.3. Processing of visible stone surfaces",
+      "level": 4,
+      "page": 134
+    },
+    {
+      "title": "4.3.1.4. Elements of façade decoration",
+      "level": 4,
+      "page": 135
+    },
+    {
+      "title": "4.3.2. Baghdādī walls",
+      "level": 3,
+      "page": 136
+    },
+    {
+      "title": "4.3.3. Concrete and hybrid walls",
+      "level": 3,
+      "page": 138
+    },
+    {
+      "title": "4.4. Apertures",
+      "level": 2,
+      "page": 139
+    },
+    {
+      "title": "4.4.1. Window openings and doorways",
+      "level": 3,
+      "page": 139
+    },
+    {
+      "title": "4.4.2. Vents",
+      "level": 3,
+      "page": 142
+    },
+    {
+      "title": "4.5. Niches",
+      "level": 2,
+      "page": 143
+    },
+    {
+      "title": "4.5.1. Interior niches",
+      "level": 3,
+      "page": 143
+    },
+    {
+      "title": "4.5.2. Exterior niches",
+      "level": 3,
+      "page": 145
+    },
+    {
+      "title": "4.6. Stairs",
+      "level": 2,
+      "page": 145
+    },
+    {
+      "title": "4.7. Balconies",
+      "level": 2,
+      "page": 147
+    },
+    {
+      "title": "4.8. Ceilings",
+      "level": 2,
+      "page": 148
+    },
+    {
+      "title": "4.8.1. Local timber ceilings",
+      "level": 3,
+      "page": 148
+    },
+    {
+      "title": "4.8.2. Timber and I-beam ceilings",
+      "level": 3,
+      "page": 150
+    },
+    {
+      "title": "4.8.3. Stone ceilings",
+      "level": 3,
+      "page": 150
+    },
+    {
+      "title": "4.8.4. Vaults",
+      "level": 3,
+      "page": 151
+    },
+    {
+      "title": "4.8.5. Panel ceilings",
+      "level": 3,
+      "page": 153
+    },
+    {
+      "title": "4.8.6. Prussian vaults",
+      "level": 3,
+      "page": 154
+    },
+    {
+      "title": "4.8.7. Concrete slabs",
+      "level": 3,
+      "page": 155
+    },
+    {
+      "title": "4.9. Roofs",
+      "level": 2,
+      "page": 156
+    },
+    {
+      "title": "4.9.1. Flat roofs",
+      "level": 3,
+      "page": 156
+    },
+    {
+      "title": "4.9.2. Domes",
+      "level": 3,
+      "page": 158
+    },
+    {
+      "title": "4.9.3. Hip roofs",
+      "level": 3,
+      "page": 159
+    },
+    {
+      "title": "4.10. Finishing elements",
+      "level": 2,
+      "page": 163
+    },
+    {
+      "title": "4.10.1. Floor coverings",
+      "level": 3,
+      "page": 163
+    },
+    {
+      "title": "4.10.2. Stone cabinets",
+      "level": 3,
+      "page": 165
+    },
+    {
+      "title": "4.10.3. Doors",
+      "level": 3,
+      "page": 165
+    },
+    {
+      "title": "4.10.4. Windows",
+      "level": 3,
+      "page": 165
+    },
+    {
+      "title": "4.10.5. Grilles",
+      "level": 3,
+      "page": 166
+    },
+    {
+      "title": "4.10.6. Shutters",
+      "level": 3,
+      "page": 166
+    },
+    {
+      "title": "4.10.7. Balustrades",
+      "level": 3,
+      "page": 167
+    },
+    {
+      "title": "4.11. Building construction, summary",
+      "level": 2,
+      "page": 167
+    },
+    {
+      "title": "5. Historical and urban development of Maṣyāf",
+      "level": 1,
+      "page": 169
+    },
+    {
+      "title": "5.1. Roman and Byzantine period (64 BC–15/636) (pl. 5)",
+      "level": 2,
+      "page": 170
+    },
+    {
+      "title": "5.2. Pre-Nizārī Ismāʿīlī period (15/636–535/1141) (pl. 6)",
+      "level": 2,
+      "page": 171
+    },
+    {
+      "title": "5.3. Nizārī Ismāʿīlī period I (535/1141–609/1212) (pl. 7)",
+      "level": 2,
+      "page": 174
+    },
+    {
+      "title": "5.4. Nizārī Ismāʿīlī period II (609/1212–668/1270) (pl. 8)",
+      "level": 2,
+      "page": 177
+    },
+    {
+      "title": "5.5. Mamlūk period (668/1270–922/1516) (pl. 9)",
+      "level": 2,
+      "page": 179
+    },
+    {
+      "title": "5.6. Ottoman period I (922/1516–1807) (pl. 10)",
+      "level": 2,
+      "page": 182
+    },
+    {
+      "title": "5.7. Ottoman period II (1807–1893) (pl. 11)",
+      "level": 2,
+      "page": 187
+    },
+    {
+      "title": "5.8. Ottoman period III (1893–1918) (pl. 12)",
+      "level": 2,
+      "page": 190
+    },
+    {
+      "title": "5.9. French Mandate period (1920–1946) (pl. 13)",
+      "level": 2,
+      "page": 195
+    },
+    {
+      "title": "5.10. Republic period I (1946–1970) (pl. 14)",
+      "level": 2,
+      "page": 207
+    },
+    {
+      "title": "5.11. Republic period II (1970–early 2020s) (pl. 15)",
+      "level": 2,
+      "page": 211
+    },
+    {
+      "title": "5.12. Town of Maṣyāf today",
+      "level": 2,
+      "page": 214
+    },
+    {
+      "title": "5.12.1. Urban layout intra muros",
+      "level": 3,
+      "page": 215
+    },
+    {
+      "title": "5.12.2. Urban layout extra muros",
+      "level": 3,
+      "page": 219
+    },
+    {
+      "title": "5.12.3. Functional and social structure",
+      "level": 3,
+      "page": 221
+    },
+    {
+      "title": "5.12.4. Districts and quarters",
+      "level": 3,
+      "page": 222
+    },
+    {
+      "title": "6. Preservation of built heritage",
+      "level": 1,
+      "page": 225
+    },
+    {
+      "title": "6.1. Current state of architectural preservation in Maṣyāf",
+      "level": 2,
+      "page": 226
+    },
+    {
+      "title": "6.2. Previous practical measures",
+      "level": 2,
+      "page": 228
+    },
+    {
+      "title": "6.3. Critical review for the registration order in 2019",
+      "level": 2,
+      "page": 231
+    },
+    {
+      "title": "6.4. Heritage values",
+      "level": 2,
+      "page": 233
+    },
+    {
+      "title": "6.4.1. Age value",
+      "level": 3,
+      "page": 233
+    },
+    {
+      "title": "6.4.2. Historic value",
+      "level": 3,
+      "page": 234
+    },
+    {
+      "title": "6.4.3. Social value",
+      "level": 3,
+      "page": 234
+    },
+    {
+      "title": "6.4.4. Religious value",
+      "level": 3,
+      "page": 234
+    },
+    {
+      "title": "6.4.5. Artistic value",
+      "level": 3,
+      "page": 235
+    },
+    {
+      "title": "6.4.6. Scientific value",
+      "level": 3,
+      "page": 235
+    },
+    {
+      "title": "6.4.7. Urban value",
+      "level": 3,
+      "page": 236
+    },
+    {
+      "title": "6.5. Recommendations for dealing with the built heritage in the future (pl. 19)",
+      "level": 2,
+      "page": 236
+    },
+    {
+      "title": "7. Conclusion",
+      "level": 1,
+      "page": 239
+    },
+    {
+      "title": "i. Glossary of Arabic terms",
+      "level": 2,
+      "page": 243
+    },
+    {
+      "title": "ii. Sources of figures, photos and plans",
+      "level": 2,
+      "page": 245
+    },
+    {
+      "title": "iii. References",
+      "level": 2,
+      "page": 251
+    },
+    {
+      "title": "Archives",
+      "level": 3,
+      "page": 251
+    },
+    {
+      "title": "Sources",
+      "level": 3,
+      "page": 252
+    },
+    {
+      "title": "Bibliography",
+      "level": 3,
+      "page": 253
+    },
+    {
+      "title": "Internet sources",
+      "level": 3,
+      "page": 261
+    }
+  ],
+  "info": {
+    "Title": "Maṣyāf, a Historic Town in Syria. Urban and Architectural Development. Vol. I",
+    "Author": "Hossen Alkhash",
+    "Keywords": "Masyaf, Syria, construction, history, urban development, preservation, building archaeology",
+    "Creator": "Acrobat PDFMaker 15 für Word",
+    "Producer": "Adobe PDF Library 15.0",
+    "CreationDate": "D:20241212220607+01'00'",
+    "ModDate": "D:20241213101417+01'00'"
+  },
+  "xmp_present": true,
+  "xmp_title": "Maṣyāf, a Historic Town in Syria. Urban and Architectural Development. Vol. I",
+  "xmp": {
+    "title": [
+      "Maṣyāf, a Historic Town in Syria. Urban and Architectural Development. Vol. I"
+    ],
+    "creator": [
+      "Hossen Alkhash"
+    ],
+    "subject": [
+      "Masyaf",
+      "Syria",
+      "construction",
+      "history",
+      "urban development",
+      "preservation",
+      "building archaeology"
+    ],
+    "rights": [
+      "In Copyright"
+    ]
+  }
+}

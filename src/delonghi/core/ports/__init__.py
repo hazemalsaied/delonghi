@@ -11,6 +11,7 @@ from delonghi.core.ports.events import Event, EventPublisher
 from delonghi.core.ports.llm import ChatMessage, LLMProvider, LLMRequest, LLMResponse
 from delonghi.core.ports.metadata_source import ExternalRecord, MetadataQuery, MetadataSource
 from delonghi.core.ports.ocr import OcrEngine, OcrResult, OcrWord
+from delonghi.core.ports.pdf import PdfDocument, PdfOutlineItem, PdfPageInfo, PdfReader
 from delonghi.core.ports.state_store import StateStore
 from delonghi.core.ports.storage import ArtifactInfo, Storage, check_logical_path
 from delonghi.core.ports.tracer import GenerationEnd, GenerationHandle, GenerationStart, Tracer
@@ -36,6 +37,10 @@ __all__ = [
     "OcrEngine",
     "OcrResult",
     "OcrWord",
+    "PdfDocument",
+    "PdfOutlineItem",
+    "PdfPageInfo",
+    "PdfReader",
     "Pricing",
     "StateStore",
     "Storage",

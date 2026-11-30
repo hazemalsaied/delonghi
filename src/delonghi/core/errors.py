@@ -113,3 +113,31 @@ class UnsupportedLanguageError(DelonghiError, ValueError):
     """A language outside `fra`, `eng`, `ara` (and `und`) (NFR-ML-01)."""
 
     code = "UNSUPPORTED_LANGUAGE"
+
+
+class PdfEncryptedError(DelonghiError):
+    """The PDF is encrypted and no password is available (P0-06)."""
+
+    code = "PDF_ENCRYPTED"
+
+
+class PdfInvalidError(DelonghiError):
+    """The file cannot be read as a PDF, or has no page."""
+
+    code = "PDF_INVALID"
+
+
+class PdfTooLargeError(DelonghiError):
+    """The PDF exceeds `limits.max_upload_mb` (NFR-22)."""
+
+    code = "PDF_TOO_LARGE"
+
+
+class DuplicateDocumentError(DelonghiError):
+    """A document with the same content already exists (NAM-07); the user chooses what to do."""
+
+    code = "DUPLICATE_DOCUMENT"
+
+    def __init__(self, message: str, *, slug: str) -> None:
+        super().__init__(message)
+        self.slug = slug

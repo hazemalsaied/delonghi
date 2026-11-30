@@ -10,6 +10,7 @@ from delonghi.core.models.book import (
     Validation,
 )
 from delonghi.core.models.chunk import Chunk
+from delonghi.core.models.diagnosis import Bookmark, Diagnosis, PageDiagnosis
 from delonghi.core.models.enums import (
     CallStatus,
     CoverOperation,
@@ -65,6 +66,7 @@ from delonghi.core.models.user import Quotas, User
 __all__ = [
     "SCHEMA_VERSION",
     "Book",
+    "Bookmark",
     "CallStatus",
     "Chunk",
     "CoreModel",
@@ -72,6 +74,7 @@ __all__ = [
     "CoverOperation",
     "CoverRectification",
     "CropBox",
+    "Diagnosis",
     "DocType",
     "DocumentKind",
     "DocumentState",
@@ -91,6 +94,7 @@ __all__ = [
     "NodeKind",
     "NumberingSystem",
     "OffsetSegment",
+    "PageDiagnosis",
     "PersistedModel",
     "PricingWindow",
     "Provenance",

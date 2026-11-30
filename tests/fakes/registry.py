@@ -9,6 +9,7 @@ from tests.fakes.infrastructure import (
     FakeEventPublisher,
     FakeMetadataSource,
     FakeOcrEngine,
+    FakePdfReader,
     FakeStateStore,
     FakeStorage,
     FakeUsageLedger,
@@ -41,6 +42,7 @@ def fake_registry() -> AdapterRegistry:
         registry.register("event_publisher", name, lambda ctx: FakeEventPublisher())
     registry.register("clock", "system", lambda ctx: FakeClock())
     registry.register("ocr_engine", "tesseract", lambda ctx: FakeOcrEngine())
+    registry.register("pdf_reader", "pypdfium2", lambda ctx: FakePdfReader())
     for name in ("langfuse", "noop"):
         registry.register("tracer", name, lambda ctx: FakeTracer())
     for name in ("openlibrary", "googlebooks"):

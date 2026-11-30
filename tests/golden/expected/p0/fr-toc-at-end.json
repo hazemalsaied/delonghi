@@ -1,0 +1,482 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "corpus-00000000",
+  "sha256": "37c863f201ed704fef9aa4ff257a3cf3e4ae41470ce68ad3128e87de22c6672a",
+  "original_filename": "fr-toc-at-end.pdf",
+  "file_size": 672954,
+  "page_count": 56,
+  "pages": [
+    {
+      "index": 1,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 30,
+      "alnum_count": 30,
+      "has_text_layer": true
+    },
+    {
+      "index": 2,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 49,
+      "alnum_count": 46,
+      "has_text_layer": true
+    },
+    {
+      "index": 3,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 428,
+      "alnum_count": 394,
+      "has_text_layer": true
+    },
+    {
+      "index": 4,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1445,
+      "alnum_count": 1387,
+      "has_text_layer": true
+    },
+    {
+      "index": 5,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2174,
+      "alnum_count": 2101,
+      "has_text_layer": true
+    },
+    {
+      "index": 6,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2409,
+      "alnum_count": 2344,
+      "has_text_layer": true
+    },
+    {
+      "index": 7,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 722,
+      "alnum_count": 692,
+      "has_text_layer": true
+    },
+    {
+      "index": 8,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1433,
+      "alnum_count": 1369,
+      "has_text_layer": true
+    },
+    {
+      "index": 9,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2354,
+      "alnum_count": 2266,
+      "has_text_layer": true
+    },
+    {
+      "index": 10,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1032,
+      "alnum_count": 996,
+      "has_text_layer": true
+    },
+    {
+      "index": 11,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 378,
+      "alnum_count": 361,
+      "has_text_layer": true
+    },
+    {
+      "index": 12,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2035,
+      "alnum_count": 1963,
+      "has_text_layer": true
+    },
+    {
+      "index": 13,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2080,
+      "alnum_count": 2013,
+      "has_text_layer": true
+    },
+    {
+      "index": 14,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2115,
+      "alnum_count": 2043,
+      "has_text_layer": true
+    },
+    {
+      "index": 15,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 304,
+      "alnum_count": 299,
+      "has_text_layer": true
+    },
+    {
+      "index": 16,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1855,
+      "alnum_count": 1787,
+      "has_text_layer": true
+    },
+    {
+      "index": 17,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2138,
+      "alnum_count": 2075,
+      "has_text_layer": true
+    },
+    {
+      "index": 18,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2156,
+      "alnum_count": 2069,
+      "has_text_layer": true
+    },
+    {
+      "index": 19,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1655,
+      "alnum_count": 1599,
+      "has_text_layer": true
+    },
+    {
+      "index": 20,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1922,
+      "alnum_count": 1851,
+      "has_text_layer": true
+    },
+    {
+      "index": 21,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2052,
+      "alnum_count": 1985,
+      "has_text_layer": true
+    },
+    {
+      "index": 22,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2142,
+      "alnum_count": 2071,
+      "has_text_layer": true
+    },
+    {
+      "index": 23,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2162,
+      "alnum_count": 2086,
+      "has_text_layer": true
+    },
+    {
+      "index": 24,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2136,
+      "alnum_count": 2058,
+      "has_text_layer": true
+    },
+    {
+      "index": 25,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1464,
+      "alnum_count": 1421,
+      "has_text_layer": true
+    },
+    {
+      "index": 26,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1916,
+      "alnum_count": 1862,
+      "has_text_layer": true
+    },
+    {
+      "index": 27,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2133,
+      "alnum_count": 2069,
+      "has_text_layer": true
+    },
+    {
+      "index": 28,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2195,
+      "alnum_count": 2134,
+      "has_text_layer": true
+    },
+    {
+      "index": 29,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2198,
+      "alnum_count": 2135,
+      "has_text_layer": true
+    },
+    {
+      "index": 30,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 641,
+      "alnum_count": 621,
+      "has_text_layer": true
+    },
+    {
+      "index": 31,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1889,
+      "alnum_count": 1826,
+      "has_text_layer": true
+    },
+    {
+      "index": 32,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2135,
+      "alnum_count": 2059,
+      "has_text_layer": true
+    },
+    {
+      "index": 33,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2193,
+      "alnum_count": 2116,
+      "has_text_layer": true
+    },
+    {
+      "index": 34,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1628,
+      "alnum_count": 1572,
+      "has_text_layer": true
+    },
+    {
+      "index": 35,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1912,
+      "alnum_count": 1840,
+      "has_text_layer": true
+    },
+    {
+      "index": 36,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1548,
+      "alnum_count": 1406,
+      "has_text_layer": true
+    },
+    {
+      "index": 37,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1650,
+      "alnum_count": 1511,
+      "has_text_layer": true
+    },
+    {
+      "index": 38,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1539,
+      "alnum_count": 1428,
+      "has_text_layer": true
+    },
+    {
+      "index": 39,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1532,
+      "alnum_count": 1390,
+      "has_text_layer": true
+    },
+    {
+      "index": 40,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 87,
+      "alnum_count": 83,
+      "has_text_layer": true
+    },
+    {
+      "index": 41,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1783,
+      "alnum_count": 1702,
+      "has_text_layer": true
+    },
+    {
+      "index": 42,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 2250,
+      "alnum_count": 2163,
+      "has_text_layer": true
+    },
+    {
+      "index": 43,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 1277,
+      "alnum_count": 1211,
+      "has_text_layer": true
+    },
+    {
+      "index": 44,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 386,
+      "alnum_count": 310,
+      "has_text_layer": true
+    },
+    {
+      "index": 45,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 703,
+      "alnum_count": 543,
+      "has_text_layer": true
+    },
+    {
+      "index": 46,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 461,
+      "alnum_count": 399,
+      "has_text_layer": true
+    },
+    {
+      "index": 47,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 456,
+      "alnum_count": 389,
+      "has_text_layer": true
+    },
+    {
+      "index": 48,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 559,
+      "alnum_count": 478,
+      "has_text_layer": true
+    },
+    {
+      "index": 49,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 501,
+      "alnum_count": 420,
+      "has_text_layer": true
+    },
+    {
+      "index": 50,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 492,
+      "alnum_count": 432,
+      "has_text_layer": true
+    },
+    {
+      "index": 51,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 504,
+      "alnum_count": 425,
+      "has_text_layer": true
+    },
+    {
+      "index": 52,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 525,
+      "alnum_count": 455,
+      "has_text_layer": true
+    },
+    {
+      "index": 53,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 240,
+      "alnum_count": 205,
+      "has_text_layer": true
+    },
+    {
+      "index": 54,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 617,
+      "alnum_count": 594,
+      "has_text_layer": true
+    },
+    {
+      "index": 55,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 821,
+      "alnum_count": 787,
+      "has_text_layer": true
+    },
+    {
+      "index": 56,
+      "width": 612.0,
+      "height": 792.0,
+      "char_count": 18,
+      "alnum_count": 18,
+      "has_text_layer": false
+    }
+  ],
+  "text_page_ratio": 0.9821,
+  "doc_type": "native",
+  "main_language": "fra",
+  "language_sample_pages": [
+    1,
+    6,
+    12,
+    17,
+    23,
+    28,
+    34,
+    39,
+    45,
+    50
+  ],
+  "bookmarks": [],
+  "info": {
+    "Creator": "PDFium",
+    "Producer": "PDFium",
+    "CreationDate": "D:20261130114505"
+  },
+  "xmp_present": false,
+  "xmp_title": null,
+  "xmp": {}
+}
