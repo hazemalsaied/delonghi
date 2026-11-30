@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "RightsLevel": {
+      "enum": [
+        "public_domain",
+        "licensed",
+        "copyrighted"
+      ],
+      "title": "RightsLevel",
+      "type": "string"
+    }
+  },
+  "$id": "urn:delonghi:schemas/v1/chunk.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A chunk, stored one per line in JSONL (P12-04, P12-05).",
+  "properties": {
+    "char_end": {
+      "minimum": 0,
+      "title": "Char End",
+      "type": "integer"
+    },
+    "char_start": {
+      "minimum": 0,
+      "title": "Char Start",
+      "type": "integer"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{3}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "node_id": {
+      "title": "Node Id",
+      "type": "string"
+    },
+    "node_path": {
+      "description": "Titles from the root to the node.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Node Path",
+      "type": "array"
+    },
+    "oversized": {
+      "default": false,
+      "description": "Table longer than the max size.",
+      "title": "Oversized",
+      "type": "boolean"
+    },
+    "page_end": {
+      "minimum": 1,
+      "title": "Page End",
+      "type": "integer"
+    },
+    "page_start": {
+      "minimum": 1,
+      "title": "Page Start",
+      "type": "integer"
+    },
+    "rights_level": {
+      "$ref": "#/$defs/RightsLevel"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slug": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+      "title": "Slug",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "text_hash": {
+      "description": "SHA-256 of the normalised raw text.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Text Hash",
+      "type": "string"
+    },
+    "text_with_titles": {
+      "title": "Text With Titles",
+      "type": "string"
+    },
+    "tokens": {
+      "minimum": 0,
+      "title": "Tokens",
+      "type": "integer"
+    },
+    "unit_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unit Id"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "slug",
+    "version",
+    "node_id",
+    "node_path",
+    "page_start",
+    "page_end",
+    "char_start",
+    "char_end",
+    "tokens",
+    "language",
+    "text",
+    "text_with_titles",
+    "text_hash",
+    "rights_level"
+  ],
+  "title": "Chunk",
+  "type": "object",
+  "x-schema-version": "1.0.0"
+}

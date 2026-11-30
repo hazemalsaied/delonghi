@@ -1,0 +1,1399 @@
+{
+  "$defs": {
+    "Cover": {
+      "additionalProperties": false,
+      "properties": {
+        "rectification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoverRectification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
+        },
+        "thumb_uri": {
+          "title": "Thumb Uri",
+          "type": "string"
+        },
+        "uri": {
+          "title": "Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri",
+        "thumb_uri",
+        "source"
+      ],
+      "title": "Cover",
+      "type": "object"
+    },
+    "CoverOperation": {
+      "description": "Cover rectifications (P2-04).",
+      "enum": [
+        "select_page",
+        "crop",
+        "upload",
+        "isbn"
+      ],
+      "title": "CoverOperation",
+      "type": "string"
+    },
+    "CoverRectification": {
+      "additionalProperties": false,
+      "description": "Manual cover rectification and its parameters (P2-04, P2-05).",
+      "properties": {
+        "crop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CropBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "isbn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Isbn"
+        },
+        "operation": {
+          "$ref": "#/$defs/CoverOperation"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "upload_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upload Uri"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "title": "CoverRectification",
+      "type": "object"
+    },
+    "CropBox": {
+      "additionalProperties": false,
+      "description": "Crop rectangle, as fractions of the page width and height.",
+      "properties": {
+        "bottom": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Bottom",
+          "type": "number"
+        },
+        "left": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Left",
+          "type": "number"
+        },
+        "right": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Right",
+          "type": "number"
+        },
+        "top": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Top",
+          "type": "number"
+        }
+      },
+      "required": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "title": "CropBox",
+      "type": "object"
+    },
+    "DocType": {
+      "description": "Native, scanned or mixed document (P0-07).",
+      "enum": [
+        "native",
+        "scanned",
+        "mixed"
+      ],
+      "title": "DocType",
+      "type": "string"
+    },
+    "DocumentKind": {
+      "description": "Book or article (P3-08).",
+      "enum": [
+        "book",
+        "article"
+      ],
+      "title": "DocumentKind",
+      "type": "string"
+    },
+    "DocumentState": {
+      "description": "State of a document across sequences A and B (§5.3).",
+      "enum": [
+        "analysis_pending",
+        "analysis_running",
+        "awaiting_validation",
+        "generation_scheduled",
+        "generation_running",
+        "completed",
+        "failed"
+      ],
+      "title": "DocumentState",
+      "type": "string"
+    },
+    "Field": {
+      "additionalProperties": false,
+      "description": "A metadata value with its provenance (P3-07, GEN-14).",
+      "properties": {
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/FieldAlternative"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "confirmed_by": {
+          "items": {
+            "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+            "type": "string"
+          },
+          "title": "Confirmed By",
+          "type": "array"
+        },
+        "generated_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeneratedBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+          "title": "Source",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "value",
+        "source",
+        "updated_at"
+      ],
+      "title": "Field",
+      "type": "object"
+    },
+    "FieldAlternative": {
+      "additionalProperties": false,
+      "description": "A competing value kept aside, e.g. an external value that disagrees (P3-06).",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "source": {
+          "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+          "title": "Source",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ],
+      "title": "FieldAlternative",
+      "type": "object"
+    },
+    "GeneratedBy": {
+      "additionalProperties": false,
+      "description": "Label carried by every model-generated content (GEN-17).",
+      "properties": {
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "prompt_version": {
+          "minLength": 1,
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "prompt_version"
+      ],
+      "title": "GeneratedBy",
+      "type": "object"
+    },
+    "ImplicitEntity": {
+      "additionalProperties": false,
+      "description": "A theme, subject, keyword or named entity (P10-01, P10-03).",
+      "properties": {
+        "generated_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeneratedBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "description": "Form used in the document.",
+          "title": "Name",
+          "type": "string"
+        },
+        "original_form": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Form"
+        },
+        "original_language": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Language"
+        },
+        "source": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        }
+      },
+      "required": [
+        "name",
+        "source"
+      ],
+      "title": "ImplicitEntity",
+      "type": "object"
+    },
+    "ImplicitMetadata": {
+      "additionalProperties": false,
+      "description": "Implicit metadata of a document (P10-01).",
+      "properties": {
+        "disciplines": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Disciplines",
+          "type": "array"
+        },
+        "keywords": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "organizations": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Organizations",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Periods",
+          "type": "array"
+        },
+        "persons": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Persons",
+          "type": "array"
+        },
+        "places": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Places",
+          "type": "array"
+        },
+        "subjects": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Subjects",
+          "type": "array"
+        },
+        "themes": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "works": {
+          "items": {
+            "$ref": "#/$defs/ImplicitEntity"
+          },
+          "title": "Works",
+          "type": "array"
+        }
+      },
+      "title": "ImplicitMetadata",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Node": {
+      "additionalProperties": false,
+      "description": "A node of the structure tree. Its id is `{slug}/n01/n03/...` (P7-04).",
+      "properties": {
+        "char_end": {
+          "minimum": 0,
+          "title": "Char End",
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "title": "Char Start",
+          "type": "integer"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "level": {
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "page_end": {
+          "minimum": 1,
+          "title": "Page End",
+          "type": "integer"
+        },
+        "page_start": {
+          "minimum": 1,
+          "title": "Page Start",
+          "type": "integer"
+        },
+        "summarizable": {
+          "default": true,
+          "title": "Summarizable",
+          "type": "boolean"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "toc_entry_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Toc Entry Id"
+        },
+        "tokens_own": {
+          "minimum": 0,
+          "title": "Tokens Own",
+          "type": "integer"
+        },
+        "tokens_total": {
+          "minimum": 0,
+          "title": "Tokens Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "level",
+        "page_start",
+        "page_end",
+        "char_start",
+        "char_end",
+        "tokens_own",
+        "tokens_total"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "NodeKind": {
+      "description": "Structure node types (P7-03).",
+      "enum": [
+        "front_matter",
+        "preface",
+        "introduction",
+        "part",
+        "chapter",
+        "section",
+        "subsection",
+        "conclusion",
+        "appendix",
+        "notes",
+        "bibliography",
+        "index",
+        "other"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "NumberingSystem": {
+      "description": "Page numbering systems (P4-06, P6-03).",
+      "enum": [
+        "arabic",
+        "roman",
+        "arabic_indic",
+        "persian",
+        "none"
+      ],
+      "title": "NumberingSystem",
+      "type": "string"
+    },
+    "OffsetSegment": {
+      "additionalProperties": false,
+      "description": "A run of PDF pages sharing a constant offset `pdf_page - declared_page_value` (P6-04).",
+      "properties": {
+        "from_pdf_page": {
+          "minimum": 1,
+          "title": "From Pdf Page",
+          "type": "integer"
+        },
+        "offset": {
+          "title": "Offset",
+          "type": "integer"
+        },
+        "system": {
+          "$ref": "#/$defs/NumberingSystem"
+        },
+        "to_pdf_page": {
+          "minimum": 1,
+          "title": "To Pdf Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "system",
+        "from_pdf_page",
+        "to_pdf_page",
+        "offset"
+      ],
+      "title": "OffsetSegment",
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "Origin of a value (GEN-14).",
+      "enum": [
+        "extracted",
+        "external",
+        "generated",
+        "manual"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "QualityAlert": {
+      "additionalProperties": false,
+      "description": "Quality alert making the review mandatory (SEQ-09).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "QualityAlert",
+      "type": "object"
+    },
+    "RightsLevel": {
+      "enum": [
+        "public_domain",
+        "licensed",
+        "copyrighted"
+      ],
+      "title": "RightsLevel",
+      "type": "string"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "description": "A generated summary (P9-05). Always labelled with its generator (GEN-17).",
+      "properties": {
+        "generated_by": {
+          "$ref": "#/$defs/GeneratedBy"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "language": {
+          "pattern": "^[a-z]{3}$",
+          "title": "Language",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/SummaryLevel"
+        },
+        "target_id": {
+          "description": "Unit id or level id.",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "target_id",
+        "level",
+        "language",
+        "text",
+        "generated_by"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "SummaryLevel": {
+      "description": "Reduction levels (P8-07).",
+      "enum": [
+        "unit",
+        "part",
+        "book"
+      ],
+      "title": "SummaryLevel",
+      "type": "string"
+    },
+    "SummaryPlan": {
+      "additionalProperties": false,
+      "description": "Summary plan proposed by a model or edited by a user (P8).",
+      "properties": {
+        "generated_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeneratedBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "levels": {
+          "items": {
+            "$ref": "#/$defs/SummaryLevel"
+          },
+          "title": "Levels",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "strategy": {
+          "$ref": "#/$defs/SummaryStrategy"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/SummaryUnit"
+          },
+          "title": "Units",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strategy",
+        "rationale",
+        "source"
+      ],
+      "title": "SummaryPlan",
+      "type": "object"
+    },
+    "SummaryStrategy": {
+      "description": "Summary plan strategies (P8-02, and `single` for articles, P8-09).",
+      "enum": [
+        "chapters",
+        "aggregate_small_chapters",
+        "aggregate_sections",
+        "split_large_chapters",
+        "mixed",
+        "single"
+      ],
+      "title": "SummaryStrategy",
+      "type": "string"
+    },
+    "SummaryUnit": {
+      "additionalProperties": false,
+      "description": "A unit of the summary plan (P8-03).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/UnitKind"
+        },
+        "nodes": {
+          "description": "Ids of the covered structure nodes.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "parent_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Unit"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "tokens": {
+          "minimum": 0,
+          "title": "Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "nodes",
+        "tokens",
+        "rationale"
+      ],
+      "title": "SummaryUnit",
+      "type": "object"
+    },
+    "TocEntry": {
+      "additionalProperties": false,
+      "description": "A table of contents entry, drafted by P4 and verified by P6.",
+      "properties": {
+        "declared_page_raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Page as printed.",
+          "title": "Declared Page Raw"
+        },
+        "declared_page_system": {
+          "$ref": "#/$defs/NumberingSystem",
+          "default": "none"
+        },
+        "declared_page_value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Declared Page Value"
+        },
+        "generated_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeneratedBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Suggested node kind."
+        },
+        "level": {
+          "description": "1 is the highest level (P4-06).",
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "match_score": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Match Score"
+        },
+        "matched_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matched Text"
+        },
+        "pdf_page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pdf Page"
+        },
+        "source": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TocEntryStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set by P6."
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "level",
+        "source"
+      ],
+      "title": "TocEntry",
+      "type": "object"
+    },
+    "TocEntryStatus": {
+      "description": "Verification status of a table of contents entry (P6-06).",
+      "enum": [
+        "verified",
+        "shifted",
+        "fuzzy",
+        "missing"
+      ],
+      "title": "TocEntryStatus",
+      "type": "string"
+    },
+    "Translation": {
+      "additionalProperties": false,
+      "description": "A translated element, referencing its source (P11-08).",
+      "properties": {
+        "generated_by": {
+          "$ref": "#/$defs/GeneratedBy"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/TranslationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "source_lang": {
+          "pattern": "^[a-z]{3}$",
+          "title": "Source Lang",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_lang": {
+          "pattern": "^[a-z]{3}$",
+          "title": "Target Lang",
+          "type": "string"
+        },
+        "target_type": {
+          "$ref": "#/$defs/TranslationTargetType"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "target_type",
+        "target_id",
+        "source_lang",
+        "target_lang",
+        "text",
+        "profile_id",
+        "generated_by"
+      ],
+      "title": "Translation",
+      "type": "object"
+    },
+    "TranslationIssue": {
+      "additionalProperties": false,
+      "description": "A deviation found after translation: glossary or original form (P11-06).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "TranslationIssue",
+      "type": "object"
+    },
+    "TranslationTargetType": {
+      "description": "Elements that can be translated (P11-01).",
+      "enum": [
+        "title",
+        "toc_entry",
+        "summary",
+        "theme",
+        "subject"
+      ],
+      "title": "TranslationTargetType",
+      "type": "string"
+    },
+    "UnitKind": {
+      "description": "Summary unit types (P8-03).",
+      "enum": [
+        "node",
+        "aggregate",
+        "synthetic_part",
+        "split"
+      ],
+      "title": "UnitKind",
+      "type": "string"
+    },
+    "UsageSummary": {
+      "additionalProperties": false,
+      "description": "Totals of a document, per step and per model.",
+      "properties": {
+        "by_model": {
+          "additionalProperties": {
+            "$ref": "#/$defs/UsageTotals"
+          },
+          "title": "By Model",
+          "type": "object"
+        },
+        "by_step": {
+          "additionalProperties": {
+            "$ref": "#/$defs/UsageTotals"
+          },
+          "title": "By Step",
+          "type": "object"
+        },
+        "total": {
+          "$ref": "#/$defs/UsageTotals"
+        }
+      },
+      "title": "UsageSummary",
+      "type": "object"
+    },
+    "UsageTotals": {
+      "additionalProperties": false,
+      "properties": {
+        "cached_input_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cached Input Tokens",
+          "type": "integer"
+        },
+        "calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "input_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "pages": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Pages",
+          "type": "integer"
+        }
+      },
+      "title": "UsageTotals",
+      "type": "object"
+    },
+    "Validation": {
+      "additionalProperties": false,
+      "description": "Human validation between sequences A and B (SEQ-05).",
+      "properties": {
+        "alerts": {
+          "items": {
+            "$ref": "#/$defs/QualityAlert"
+          },
+          "title": "Alerts",
+          "type": "array"
+        },
+        "changed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Changed",
+          "type": "array"
+        },
+        "validated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validated At"
+        },
+        "validated_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validated By"
+        }
+      },
+      "title": "Validation",
+      "type": "object"
+    }
+  },
+  "$id": "urn:delonghi:schemas/v1/book.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A document and everything produced for it. Chunks are stored apart (P12-08).",
+  "properties": {
+    "chunk_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Chunk Count",
+      "type": "integer"
+    },
+    "chunks_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chunks Uri"
+    },
+    "cover": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cover"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "current_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Current Version",
+      "type": "integer"
+    },
+    "doc_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "document_kind": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocumentKind"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "is_demo": {
+      "default": false,
+      "title": "Is Demo",
+      "type": "boolean"
+    },
+    "languages": {
+      "items": {
+        "pattern": "^[a-z]{3}$",
+        "type": "string"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "main_language": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z]{3}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Main Language"
+    },
+    "metadata_explicit": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Field"
+      },
+      "title": "Metadata Explicit",
+      "type": "object"
+    },
+    "metadata_implicit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImplicitMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "original_filename": {
+      "title": "Original Filename",
+      "type": "string"
+    },
+    "owner_id": {
+      "title": "Owner Id",
+      "type": "string"
+    },
+    "page_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page Count"
+    },
+    "page_offsets": {
+      "items": {
+        "$ref": "#/$defs/OffsetSegment"
+      },
+      "title": "Page Offsets",
+      "type": "array"
+    },
+    "rights_level": {
+      "$ref": "#/$defs/RightsLevel",
+      "default": "copyrighted"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "slug": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+      "title": "Slug",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/DocumentState",
+      "default": "analysis_pending"
+    },
+    "structure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Node"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "summaries": {
+      "items": {
+        "$ref": "#/$defs/Summary"
+      },
+      "title": "Summaries",
+      "type": "array"
+    },
+    "summary_plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SummaryPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "toc": {
+      "items": {
+        "$ref": "#/$defs/TocEntry"
+      },
+      "title": "Toc",
+      "type": "array"
+    },
+    "translations": {
+      "items": {
+        "$ref": "#/$defs/Translation"
+      },
+      "title": "Translations",
+      "type": "array"
+    },
+    "usage_summary": {
+      "$ref": "#/$defs/UsageSummary"
+    },
+    "validation": {
+      "$ref": "#/$defs/Validation"
+    }
+  },
+  "required": [
+    "slug",
+    "sha256",
+    "original_filename",
+    "owner_id"
+  ],
+  "title": "Book",
+  "type": "object",
+  "x-schema-version": "1.0.0"
+}

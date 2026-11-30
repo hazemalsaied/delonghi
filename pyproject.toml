@@ -60,6 +60,12 @@ files = ["src"]
 mypy_path = "src"
 strict = true
 warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
 
 # Mode plus souple hors du noyau : seul `delonghi.core` reste strict.
 [[tool.mypy.overrides]]
