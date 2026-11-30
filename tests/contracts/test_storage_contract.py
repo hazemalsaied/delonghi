@@ -100,3 +100,16 @@ def test_previous_version_stays_readable(storage: Storage) -> None:
     assert version == 2
     assert storage.read(v1) == b'{"page": 1}\n'
     assert paths.next_version(storage, SLUG) == 3
+
+
+def test_info_gives_size_and_aware_date(storage: Storage) -> None:
+    """Vérifie ARCH-20, CLI-05 : la taille et la date d'écriture d'un artefact sont disponibles."""
+    path = paths.step_file(SLUG, 1, "P0", "diagnosis.json")
+    storage.write(path, b"12345")
+
+    info = storage.info(path)
+
+    assert (info.path, info.size) == (path, 5)
+    assert info.updated_at.tzinfo is not None
+    with pytest.raises(ArtifactNotFoundError):
+        storage.info(paths.book_json(SLUG))

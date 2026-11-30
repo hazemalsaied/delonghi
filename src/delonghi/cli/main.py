@@ -34,3 +34,13 @@ def main(
     ] = False,
 ) -> None:
     """Delonghi: PDF book and document ingestion pipeline (French, English, Arabic)."""
+
+
+def _register_commands() -> None:
+    from delonghi.cli.commands import artifacts, schema, status, usage
+
+    for module in (status, artifacts, usage, schema):
+        module.register(app)
+
+
+_register_commands()

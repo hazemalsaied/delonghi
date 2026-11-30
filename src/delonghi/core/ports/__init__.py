@@ -12,12 +12,13 @@ from delonghi.core.ports.llm import ChatMessage, LLMProvider, LLMRequest, LLMRes
 from delonghi.core.ports.metadata_source import ExternalRecord, MetadataQuery, MetadataSource
 from delonghi.core.ports.ocr import OcrEngine, OcrResult, OcrWord
 from delonghi.core.ports.state_store import StateStore
-from delonghi.core.ports.storage import Storage, check_logical_path
+from delonghi.core.ports.storage import ArtifactInfo, Storage, check_logical_path
 from delonghi.core.ports.tracer import GenerationEnd, GenerationHandle, GenerationStart, Tracer
 from delonghi.core.ports.usage_ledger import UsageLedger
 from delonghi.core.ports.vision import VisionProvider, VisionRequest, VisionResponse
 
 __all__ = [
+    "ArtifactInfo",
     "CallContext",
     "ChatMessage",
     "Clock",

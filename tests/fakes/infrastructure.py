@@ -19,6 +19,7 @@ from delonghi.core.models import (
     User,
 )
 from delonghi.core.ports import (
+    ArtifactInfo,
     Event,
     ExternalRecord,
     MetadataQuery,
@@ -35,8 +36,10 @@ def _copy[M: BaseModel](model: M) -> M:
 
 
 class FakeStorage:
-    def __init__(self) -> None:
+    def __init__(self, clock: FakeClock | None = None) -> None:
         self.files: dict[str, bytes] = {}
+        self.written_at: dict[str, datetime] = {}
+        self._clock = clock
 
     def read(self, path: str) -> bytes:
         try:
@@ -45,13 +48,19 @@ class FakeStorage:
             raise ArtifactNotFoundError(f"no artifact at {path}") from None
 
     def write(self, path: str, data: bytes) -> None:
-        self.files[check_logical_path(path)] = bytes(data)
+        key = check_logical_path(path)
+        self.files[key] = bytes(data)
+        self.written_at[key] = self._clock.now() if self._clock else DEFAULT_NOW
 
     def exists(self, path: str) -> bool:
         return check_logical_path(path) in self.files
 
     def list(self, prefix: str) -> list[str]:
         return sorted(p for p in self.files if p.startswith(prefix))
+
+    def info(self, path: str) -> ArtifactInfo:
+        data = self.read(path)
+        return ArtifactInfo(path=path, size=len(data), updated_at=self.written_at[path])
 
 
 class FakeStateStore:

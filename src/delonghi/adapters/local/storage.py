@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import os
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 from delonghi.core.errors import ArtifactNotFoundError
 from delonghi.core.paths import RUNS_ROOT
-from delonghi.core.ports import check_logical_path
+from delonghi.core.ports import ArtifactInfo, check_logical_path
 
 _PREFIX = f"{RUNS_ROOT}/"
 
@@ -68,3 +69,14 @@ class LocalStorage:
             if file.is_file() and not file.name.startswith(".")
         )
         return sorted(path for path in found if path.startswith(prefix))
+
+    def info(self, path: str) -> ArtifactInfo:
+        target = self._resolve(path)
+        if not target.is_file():
+            raise ArtifactNotFoundError(f"no artifact at {path}")
+        stat = target.stat()
+        return ArtifactInfo(
+            path=path,
+            size=stat.st_size,
+            updated_at=datetime.fromtimestamp(stat.st_mtime, tz=UTC),
+        )
