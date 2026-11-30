@@ -1,0 +1,3 @@
+# Exigences non vérifiables par un test automatisé (QA-02 : « chaque exigence testable »).
+# Format : IDENTIFIANT : raison. Toute ligne ajoutée se justifie en revue.
+QA-01 : démarche TDD, règle de travail vérifiée par la revue (tests écrits avant le code)

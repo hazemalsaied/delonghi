@@ -20,7 +20,7 @@ models:
     peak:     { input: 2.0, cached_input: 0.5, output: 8.0 }
     off_peak: { input: 1.0, cached_input: 0.25, output: 4.0 }
   deepseek/unpriced:
-    verified: false
+    verified: true
     peak:     { input: null, cached_input: null, output: 1.0 }
     off_peak: { input: null, cached_input: null, output: 0.5 }
   vertex/ocr:

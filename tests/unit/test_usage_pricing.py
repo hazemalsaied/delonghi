@@ -515,7 +515,7 @@ def test_unknown_cached_price_falls_back_to_input_price(grid: PricingGrid) -> No
 
 
 def test_model_prices_are_checked_before_any_call(grid: PricingGrid) -> None:
-    """Vérifie USE-02, OPEN-06 : un modèle sans prix d'entrée ou de sortie est refusé avant tout appel."""
+    """Vérifie USE-02 : (OPEN-06) un modèle sans prix d'entrée ou de sortie est refusé avant tout appel."""
     from delonghi.core.pricing import check_model_prices
 
     check_model_prices(grid, "deepseek", "strong")
@@ -526,7 +526,7 @@ def test_model_prices_are_checked_before_any_call(grid: PricingGrid) -> None:
 
 
 def test_container_refuses_unpriced_configured_models(grid: PricingGrid) -> None:
-    """Vérifie USE-02, OPEN-06 : un modèle configuré sans prix d'entrée ou de sortie est refusé au démarrage."""
+    """Vérifie USE-02 : (OPEN-06) un modèle configuré sans prix d'entrée ou de sortie est refusé au démarrage."""
     from delonghi.core.config import load_config
     from delonghi.core.container import build_ports
     from tests.fakes import fake_registry
@@ -539,7 +539,7 @@ def test_container_refuses_unpriced_configured_models(grid: PricingGrid) -> None
 
 
 def test_repository_grid_prices_the_default_models() -> None:
-    """Vérifie USE-03, OPEN-06 : la grille du dépôt tarifie les modèles de la configuration par défaut, ou les refuse explicitement."""
+    """Vérifie USE-03 : (OPEN-06) la grille du dépôt tarifie les modèles de la configuration par défaut, ou les refuse explicitement."""
     from delonghi.core.config import load_config
     from delonghi.core.pricing import check_model_prices
 

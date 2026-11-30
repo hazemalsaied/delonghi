@@ -363,3 +363,16 @@ def test_factory_without_model_is_a_config_error() -> None:
 
     with pytest.raises(ConfigError, match="model spec"):
         factory(BuildContext(config=load_config(), runtime="local", name="deepseek"))
+
+
+def test_prompts_come_from_the_repository_not_langfuse() -> None:
+    """Vérifie OBS-08, STEP-04 : aucune gestion de prompts Langfuse ; seuls le nom et la version du prompt du dépôt sont transmis."""
+    root = Path(__file__).resolve().parents[3] / "src"
+    sources = "\n".join(p.read_text(encoding="utf-8") for p in root.rglob("*.py"))
+    for forbidden in ("get_prompt(", "create_prompt(", "update_prompt("):
+        assert forbidden not in sources
+
+    provider, _, _, tracer = _provider("structured_valid.json")
+    provider.complete(_request(output_schema=Metadata))
+    [(start, _)] = tracer.generations
+    assert {"prompt_name", "prompt_version"} <= set(start.metadata)
