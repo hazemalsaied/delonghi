@@ -10,6 +10,7 @@
    since a record lists every edition of the work. On disagreement the page value wins and the external one is kept in
    `alternatives` (P3-06); an agreeing source is added to `confirmed_by`.
 5. Each field is a `Field` (P3-07); a `manual` value is never overwritten (GEN-15).
+6. The document kind, book or article, is then determined (P3-08, P3-09).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from pydantic import JsonValue
 from delonghi.core import isbn as isbn_codes
 from delonghi.core import paths
 from delonghi.core.artifacts import read_model, write_json
+from delonghi.core.document_kind import classify_document
 from delonghi.core.errors import (
     InvalidModelOutputError,
     ProviderRequestError,
@@ -130,7 +132,15 @@ class MetadataStep:
         path = ctx.artifact(EXPLICIT_FILE)
         write_json(ctx.storage, path, result)
         if book is not None:
-            ctx.ports.state_store.save_book(book.model_copy(update={"metadata_explicit": fields}))
+            kind = classify_document(  # P3-08, P3-09
+                page_count=diagnosis.page_count,
+                bookmarks=diagnosis.bookmarks,
+                toc_pages=pages.pages_with(PageClass.TOC),
+                article_max_pages=ctx.config.steps.metadata.article_max_pages,
+            )
+            ctx.ports.state_store.save_book(
+                book.model_copy(update={"metadata_explicit": fields, "document_kind": kind})
+            )
         return StepResult(artifacts=[path])
 
     # --- sources -------------------------------------------------------------------------------

@@ -431,3 +431,15 @@ def test_info_title_is_filtered_and_xmp_language_normalized() -> None:
     fields = _fields(ports)
     assert "title" not in fields
     assert fields["language"].confirmed_by == ["xmp"]
+
+
+def test_document_kind_is_set_after_extraction() -> None:
+    """Vérifie P3-08, P3-09 : à l'issue de P3, le type du document est déterminé (3 pages : article)."""
+    from delonghi.core.models import DocumentKind
+
+    ctx, ports, *_ = _setup(llm=_llm_output())
+
+    MetadataStep().run(ctx)
+
+    book = ports.state_store.get_book(SLUG)
+    assert book is not None and book.document_kind is DocumentKind.ARTICLE

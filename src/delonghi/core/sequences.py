@@ -19,11 +19,14 @@ from pydantic import Field as PydanticField
 
 from delonghi.core import paths
 from delonghi.core.artifacts import write_json
+from delonghi.core.document_kind import ARTICLE_SKIPPED_STEPS, review_scope
 from delonghi.core.errors import InvalidStateTransitionError, ValidationRequiredError
 from delonghi.core.models import (
     Book,
+    DocumentKind,
     DocumentState,
     IngestionJob,
+    JobStep,
     LlmSchedule,
     Provenance,
     QualityAlert,
@@ -44,6 +47,7 @@ __all__ = ["SEQUENCE_A", "SEQUENCE_B", "SequenceReport", "SequenceRunner"]
 
 FindingsFn = Callable[[IngestionJob, Book], AnalysisFindings]
 TOC_RERUN_STEPS = ("P7", "P8")
+KIND_RERUN_BOOK = ("P4", "P5", "P6", "P7", "P8")  # P3-10: article → book
 VERIFIED_TOC_FILE = "verified.json"
 
 
@@ -80,6 +84,10 @@ class SequenceRunner:
             raise InvalidStateTransitionError(
                 f"TOC can only be revised during review, not {book.state}"
             )
+        if "toc" not in review_scope(book.document_kind):
+            raise InvalidStateTransitionError(
+                "an article has no table of contents to revise (SEQ-03)"
+            )
         ports = self.orchestrator.ports
         previous = {entry.id: entry for entry in book.toc}
         revised = [
@@ -97,6 +105,43 @@ class SequenceRunner:
         )
         book = self._move(book, DocumentState.ANALYSIS_RUNNING)
         outcomes = self._run(job_id, list(TOC_RERUN_STEPS), book)
+        if _failed(outcomes):
+            _, book = self._load(job_id)
+            return self._fail(book, outcomes)
+        return self._after_analysis(job_id, outcomes, allow_auto=False)
+
+    def change_document_kind(self, job_id: str, kind: DocumentKind) -> SequenceReport:
+        """Change `document_kind` during review and re-run the affected steps (P3-10).
+
+        article → book: P4 to P8 run again. book → article: P4 and P6 become `skipped`,
+        P7 and P8 run again. The document then waits for validation again.
+        """
+        job, book = self._load(job_id)
+        if book.state is not DocumentState.AWAITING_VALIDATION:
+            raise InvalidStateTransitionError(
+                f"document kind can only change during review, not {book.state}"
+            )
+        if book.document_kind is kind:
+            return SequenceReport(state=book.state, alerts=book.validation.alerts)
+        if kind is DocumentKind.BOOK:
+            rerun = [s for s in KIND_RERUN_BOOK if any(j.step == s for j in job.steps)]
+            job.steps = [JobStep(step=s.step) if s.step in rerun else s for s in job.steps]
+        else:
+            rerun = list(TOC_RERUN_STEPS)
+            job.steps = [
+                JobStep(step=s.step, status=StepStatus.SKIPPED)
+                if s.step in ARTICLE_SKIPPED_STEPS
+                else s
+                for s in job.steps
+            ]
+        self.store.save_job(job)
+        book.document_kind = kind
+        book.validation = Validation(
+            changed=_merge(book.validation.changed, ["document_kind"]),
+            alerts=book.validation.alerts,
+        )
+        book = self._move(book, DocumentState.ANALYSIS_RUNNING)
+        outcomes = self._run(job_id, rerun, book)
         if _failed(outcomes):
             _, book = self._load(job_id)
             return self._fail(book, outcomes)

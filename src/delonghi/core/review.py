@@ -37,12 +37,14 @@ class AnalysisFindings(CoreModel):
 def findings_from_book(book: Book) -> AnalysisFindings:
     """Verified ratio and empty TOC from `book.toc`; `plan_corrected` needs P8 (unknown here)."""
     toc = book.toc
-    ratio = sum(entry.status in VERIFIED_STATUSES for entry in toc) / len(toc) if toc else None
-    return AnalysisFindings(
-        verified_ratio=ratio,
-        toc_empty=not toc,
-        is_article=book.document_kind is DocumentKind.ARTICLE,
+    is_article = book.document_kind is DocumentKind.ARTICLE
+    # An article has no TOC (§5.2): a TOC left from a former `book` classification is ignored.
+    ratio = (
+        sum(entry.status in VERIFIED_STATUSES for entry in toc) / len(toc)
+        if toc and not is_article
+        else None
     )
+    return AnalysisFindings(verified_ratio=ratio, toc_empty=not toc, is_article=is_article)
 
 
 def quality_alerts(findings: AnalysisFindings, min_verified_ratio: float) -> list[QualityAlert]:

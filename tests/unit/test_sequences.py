@@ -546,3 +546,95 @@ def test_article_skips_p4_and_p6() -> None:
 
     assert world.log == ["P0", "P1", "P2", "P3", "P5", "P7", "P8"]
     assert report.state is DocumentState.AWAITING_VALIDATION
+
+
+# --- P3-10, SEQ-03 : type de document pendant la revue ---------------------------------------------
+
+
+def _with_kind(world: World, kind: DocumentKind) -> None:
+    book = _book(world)
+    world.ports.state_store.save_book(book.model_copy(update={"document_kind": kind}))
+
+
+def test_article_to_book_reruns_p4_to_p8() -> None:
+    """Vérifie P3-10 : passer d'`article` à `book` pendant la revue relance P4 à P8, puis attend la validation."""
+    world = _world()
+    job = world.ports.state_store.get_job("job-1")
+    assert job is not None
+    job.steps = [
+        JobStep(step=s.step, status=StepStatus.SKIPPED) if s.step in {"P4", "P6"} else s
+        for s in job.steps
+    ]
+    world.ports.state_store.save_job(job)
+    world.runner.run_analysis("job-1")
+    _with_kind(world, DocumentKind.ARTICLE)
+    world.log.clear()
+
+    report = world.runner.change_document_kind("job-1", DocumentKind.BOOK)
+
+    assert world.log == ["P4", "P5", "P6", "P7", "P8"]
+    assert report.state is DocumentState.AWAITING_VALIDATION
+    book = _book(world)
+    assert book.document_kind is DocumentKind.BOOK
+    assert "document_kind" in book.validation.changed
+
+
+def test_book_to_article_skips_p4_p6_and_reruns_p7_p8() -> None:
+    """Vérifie P3-10 : passer de `book` à `article` met P4 et P6 à `skipped` et relance P7 et P8."""
+    world = _world()
+    world.runner.run_analysis("job-1")
+    _with_kind(world, DocumentKind.BOOK)
+    world.log.clear()
+
+    world.runner.change_document_kind("job-1", DocumentKind.ARTICLE)
+
+    assert world.log == ["P7", "P8"]
+    job = world.ports.state_store.get_job("job-1")
+    assert job is not None
+    statuses = {s.step: s.status for s in job.steps}
+    assert (statuses["P4"], statuses["P6"]) == (StepStatus.SKIPPED, StepStatus.SKIPPED)
+    assert _book(world).document_kind is DocumentKind.ARTICLE
+
+
+def test_kind_change_outside_review_is_refused() -> None:
+    """Vérifie P3-10 : le type ne se change que pendant la revue."""
+    world = _world()
+
+    with pytest.raises(InvalidStateTransitionError):
+        world.runner.change_document_kind("job-1", DocumentKind.ARTICLE)
+
+
+def test_same_kind_changes_nothing() -> None:
+    """Vérifie P3-10 : choisir le type déjà en place ne relance rien."""
+    world = _world()
+    world.runner.run_analysis("job-1")
+    _with_kind(world, DocumentKind.BOOK)
+    world.log.clear()
+
+    world.runner.change_document_kind("job-1", DocumentKind.BOOK)
+
+    assert world.log == []
+
+
+def test_article_toc_cannot_be_revised() -> None:
+    """Vérifie SEQ-03 : la revue d'un article ne porte pas sur une TDM."""
+    world = _world()
+    world.runner.run_analysis("job-1")
+    _with_kind(world, DocumentKind.ARTICLE)
+
+    with pytest.raises(InvalidStateTransitionError, match="article"):
+        world.runner.revise_toc("job-1", _toc(TocEntryStatus.VERIFIED))
+
+
+def test_article_ignores_a_leftover_toc_ratio() -> None:
+    """Vérifie SEQ-09, P3-10 : pour un article, une TDM restée d'un ancien classement `book` ne lève pas d'alerte de ratio."""
+    book = Book(
+        slug=SLUG,
+        sha256="a" * 64,
+        original_filename="x.pdf",
+        owner_id="u1",
+        toc=_toc(TocEntryStatus.MISSING, TocEntryStatus.FUZZY),
+        document_kind=DocumentKind.ARTICLE,
+    )
+
+    assert findings_from_book(book).verified_ratio is None

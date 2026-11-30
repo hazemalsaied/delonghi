@@ -73,13 +73,13 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | STEP-09 | T-007 | unit/test_orchestrator.py::test_first_run_does_not_touch_other_steps, unit/test_orchestrator.py::test_rerun_ignores_dependents_absent_from_job, unit/test_orchestrator.py::test_rerun_keeps_skipped_dependents, unit/test_orchestrator.py::test_rerunning_a_step_invalidates_its_dependents | testée |
 | SEQ-01 | T-008 | unit/test_sequences.py::test_article_skips_p4_and_p6, unit/test_sequences.py::test_failed_step_marks_document_failed, unit/test_sequences.py::test_failure_in_sequence_b_marks_document_failed, unit/test_sequences.py::test_job_without_document_is_reported, unit/test_sequences.py::test_sequence_a_stops_after_p8_awaiting_validation, unit/test_sequences.py::test_sequences_split_the_pipeline, unit/test_sequences.py::test_step_that_cannot_start_fails_the_document, unit/test_sequences.py::test_valid_path_through_both_sequences | testée |
 | SEQ-02 | T-008 | unit/test_sequences.py::test_failed_generation_can_be_relaunched, unit/test_sequences.py::test_generation_refused_after_failed_analysis, unit/test_sequences.py::test_required_gate_stores_alerts_for_review, unit/test_sequences.py::test_sequence_a_stops_after_p8_awaiting_validation, unit/test_sequences.py::test_sequence_b_refuses_to_start_without_validation, unit/test_sequences.py::test_valid_path_through_both_sequences | testée |
-| SEQ-03 | T-021 | — | à faire |
+| SEQ-03 | T-021 | unit/test_document_kind.py::test_article_review_covers_plan_and_metadata_only, unit/test_sequences.py::test_article_toc_cannot_be_revised | testée |
 | SEQ-04 | T-030 | — | à faire |
 | SEQ-05 | T-008 | unit/test_sequences.py::test_validate_records_author_time_and_changes_then_runs_b, unit/test_sequences.py::test_validate_requires_awaiting_validation_state | testée |
 | SEQ-06 | T-008 | unit/test_sequences.py::test_failure_during_toc_revision_marks_document_failed, unit/test_sequences.py::test_revised_entries_become_manual, unit/test_sequences.py::test_toc_edit_during_review_reruns_p7_p8_and_waits_again, unit/test_sequences.py::test_toc_edit_outside_review_is_refused | testée |
 | SEQ-07 | T-030 | unit/test_sequences.py::test_validate_records_author_time_and_changes_then_runs_b, unit/test_sequences.py::test_validation_with_off_peak_schedule_plans_b | testée |
 | SEQ-08 | T-008 | unit/test_sequences.py::test_auto_gate_with_alert_requires_review, unit/test_sequences.py::test_auto_gate_without_alert_starts_b, unit/test_sequences.py::test_review_gate_value_is_read_from_job | testée |
-| SEQ-09 | T-008 | unit/test_sequences.py::test_alert_empty_toc_for_book_only, unit/test_sequences.py::test_alert_low_verified_ratio, unit/test_sequences.py::test_alert_plan_corrected, unit/test_sequences.py::test_auto_gate_with_alert_requires_review, unit/test_sequences.py::test_default_findings_come_from_the_book, unit/test_sequences.py::test_findings_from_book, unit/test_sequences.py::test_required_gate_stores_alerts_for_review | testée |
+| SEQ-09 | T-008 | unit/test_sequences.py::test_alert_empty_toc_for_book_only, unit/test_sequences.py::test_alert_low_verified_ratio, unit/test_sequences.py::test_alert_plan_corrected, unit/test_sequences.py::test_article_ignores_a_leftover_toc_ratio, unit/test_sequences.py::test_auto_gate_with_alert_requires_review, unit/test_sequences.py::test_default_findings_come_from_the_book, unit/test_sequences.py::test_findings_from_book, unit/test_sequences.py::test_required_gate_stores_alerts_for_review | testée |
 | SEQ-10 | T-030 | — | à faire |
 | SEQ-11 | T-008 | unit/test_sequences.py::test_stale_documents_are_reported | testée |
 | SEQ-12 | T-008 | unit/test_sequences.py::test_invalid_transitions_are_refused, unit/test_sequences.py::test_transition_table_covers_every_state, unit/test_sequences.py::test_valid_path_through_both_sequences | testée |
@@ -122,11 +122,11 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P3-05 | T-020 | unit/adapters/test_openlibrary.py::test_lookup_by_isbn, unit/adapters/test_openlibrary.py::test_lookup_by_title_and_author, unit/steps/test_p3_metadata.py::test_disabled_source_is_not_queried, unit/steps/test_p3_metadata.py::test_external_fills_missing_fields, unit/steps/test_p3_metadata.py::test_external_never_fills_isbn, unit/steps/test_p3_metadata.py::test_failing_source_does_not_block_the_step, unit/steps/test_p3_metadata.py::test_openlibrary_queried_by_isbn, unit/steps/test_p3_metadata.py::test_openlibrary_queried_by_title_and_author_without_isbn, unit/steps/test_p3_metadata.py::test_title_search_after_empty_isbn_search | testée |
 | P3-06 | T-020 | unit/steps/test_p3_metadata.py::test_external_isbns_of_other_editions_only_confirm, unit/steps/test_p3_metadata.py::test_page_value_wins_over_external | testée |
 | P3-07 | T-020 | unit/steps/test_p3_metadata.py::test_external_fills_missing_fields, unit/steps/test_p3_metadata.py::test_field_structure_and_provenance | testée |
-| P3-08 | T-021 | — | à faire |
-| P3-09 | T-021 | — | à faire |
-| P3-10 | T-021 | — | à faire |
+| P3-08 | T-021 | unit/steps/test_p3_metadata.py::test_document_kind_is_set_after_extraction | testée |
+| P3-09 | T-021 | unit/steps/test_p3_metadata.py::test_document_kind_is_set_after_extraction, unit/test_document_kind.py::test_no_bookmarks_nor_toc_is_an_article_whatever_the_length, unit/test_document_kind.py::test_page_threshold, unit/test_document_kind.py::test_threshold_is_configurable, unit/test_document_kind.py::test_usable_bookmarks_make_a_book | testée |
+| P3-10 | T-021 | unit/test_sequences.py::test_article_ignores_a_leftover_toc_ratio, unit/test_sequences.py::test_article_to_book_reruns_p4_to_p8, unit/test_sequences.py::test_book_to_article_skips_p4_p6_and_reruns_p7_p8, unit/test_sequences.py::test_kind_change_outside_review_is_refused, unit/test_sequences.py::test_same_kind_changes_nothing | testée |
 | P4-01 | T-022 | — | à faire |
-| P4-02 | T-022 | unit/steps/test_p1_step.py::test_bookmarks_usable, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks | testée |
+| P4-02 | T-022 | unit/steps/test_p1_step.py::test_bookmarks_usable, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks, unit/test_document_kind.py::test_usable_bookmarks_make_a_book | testée |
 | P4-03 | T-023 | — | à faire |
 | P4-04 | T-022 | — | à faire |
 | P4-05 | T-023 | unit/adapters/test_vertex.py::test_structured_vision_output_is_validated | testée |
@@ -336,4 +336,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**328 exigences actives** : 155 testées, 1 exemptées, 172 à faire.
+**328 exigences actives** : 159 testées, 1 exemptées, 168 à faire.
