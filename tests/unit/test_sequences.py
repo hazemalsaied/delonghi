@@ -396,21 +396,21 @@ def test_stale_documents_are_reported() -> None:
     ],
 )
 def test_invalid_transitions_are_refused(source: DocumentState, target: DocumentState) -> None:
-    """Vérifie SEQ-02 : les transitions hors du tableau d'états sont refusées."""
+    """Vérifie SEQ-12 : les transitions hors du tableau du §5.3 sont refusées."""
     with pytest.raises(InvalidStateTransitionError) as excinfo:
         check_transition(source, target)
     assert excinfo.value.code == "INVALID_STATE_TRANSITION"
 
 
 def test_transition_table_covers_every_state() -> None:
-    """Vérifie SEQ-01 : chaque état du §5.3 figure dans le tableau des transitions."""
+    """Vérifie SEQ-12 : chaque état du §5.3 figure dans le tableau des transitions."""
     assert set(TRANSITIONS) == set(DocumentState)
     for targets in TRANSITIONS.values():
         assert targets <= set(DocumentState)
 
 
 def test_valid_path_through_both_sequences() -> None:
-    """Vérifie SEQ-01, SEQ-02 : le parcours nominal est autorisé."""
+    """Vérifie SEQ-01, SEQ-02, SEQ-12 : le parcours nominal est autorisé."""
     path = [
         DocumentState.ANALYSIS_PENDING,
         DocumentState.ANALYSIS_RUNNING,

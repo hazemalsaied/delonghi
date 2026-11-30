@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -225,7 +225,7 @@ Le noyau DOIT accéder aux services externes exclusivement par les ports suivant
 | ID | Exigence |
 |----|----------|
 | STEP-01 | Chaque étape DOIT être implémentée comme une unité indépendante exposant : un identifiant (`P0` … `P13`), un nom court, ses dépendances, une fonction d'exécution prenant un contexte (document, version, configuration, ports) et retournant un résultat typé. |
-| STEP-02 | Chaque étape DOIT lire ses entrées et écrire ses sorties exclusivement via `Storage`, sous `runs/{slug}/v{n}/{NN}_{nom}/`. |
+| STEP-02 | Chaque étape DOIT lire ses entrées et écrire ses sorties exclusivement via `Storage`, sous `runs/{slug}/v{n}/{NN}_{dossier}/`, où `{NN}_{dossier}` est le dossier de l'étape dans l'arborescence de NAM-10 (par exemple `04_toc`, `06_toc`, `09_summaries`, `11_translations`, `12_chunks`), qui peut différer de son nom court (§5.2). |
 | STEP-03 | Chaque étape DOIT être idempotente : même entrée et même configuration produisent le même résultat. Pour les étapes appelant un modèle, la température DOIT être fixée par configuration (0 par défaut) et la version du prompt enregistrée. |
 | STEP-04 | Les prompts DOIVENT être versionnés dans le dépôt, dans `prompts/{étape}_{nom}.v{n}.md`. Le dépôt est la seule source de vérité des prompts (voir OBS-08). |
 | STEP-05 | Chaque étape DOIT mettre à jour son statut dans `StateStore`. |
@@ -296,6 +296,22 @@ Pour un article, la dépendance de P7 envers P6 et celle de P10 et P11 envers P6
 | `completed` | Séquences A et B terminées |
 | `failed` | Échec d'une étape bloquante |
 
+| ID | Exigence |
+|----|----------|
+| SEQ-12 | Les changements d'état d'un document DOIVENT suivre le tableau des transitions ci-dessous. Toute autre transition DOIT être refusée (code `INVALID_STATE_TRANSITION`). |
+
+**Transitions autorisées** :
+
+| État de départ | États d'arrivée possibles | Motif |
+|----------------|---------------------------|-------|
+| `analysis_pending` | `analysis_running` | Démarrage de la séquence A |
+| `analysis_running` | `awaiting_validation`, `generation_scheduled`, `generation_running`, `failed` | Fin de A ; passage direct à B avec `review_gate: auto` sans alerte (SEQ-08) ; échec |
+| `awaiting_validation` | `analysis_running`, `generation_scheduled`, `generation_running` | Modification de la TDM en revue (SEQ-06) ; validation (SEQ-07) |
+| `generation_scheduled` | `generation_running`, `failed` | Ouverture de la fenêtre creuse |
+| `generation_running` | `completed`, `failed` | Fin de B |
+| `completed` | `analysis_pending` | Nouvelle version (NAM-12) |
+| `failed` | `analysis_pending`, `analysis_running`, `generation_running` | Relance (B seulement si elle avait déjà démarré, SEQ-02) |
+
 ---
 
 ## 6. Nommage et stockage des artefacts
@@ -305,7 +321,7 @@ Pour un article, la dépendance de P7 envers P6 et celle de P10 et P11 envers P6
 | ID | Exigence |
 |----|----------|
 | NAM-01 | Chaque document DOIT recevoir à l'étape P0 un slug de la forme `{base}-{h8}`, où `h8` est constitué des 8 premiers caractères hexadécimaux du SHA-256 du fichier. |
-| NAM-02 | `base` DOIT être dérivé du titre des métadonnées XMP s'il est exploitable, sinon du nom de fichier sans extension. |
+| NAM-02 | `base` DOIT être dérivé du titre des métadonnées XMP s'il est exploitable, sinon du nom de fichier sans son extension `.pdf`. Un titre XMP est exploitable s'il n'est pas vide après la transformation de NAM-03, s'il n'est pas un titre générique (`Untitled`, `Sans titre`, `Document`, `Title`…) et s'il n'a pas la forme d'un nom de fichier (`Microsoft Word - …`, extension `.pdf`, `.docx`, `.odt`…). |
 | NAM-03 | `base` DOIT être obtenu par : translittération ASCII (`anyascii`) ; passage en minuscules ; remplacement de toute suite de caractères hors `[a-z0-9]` par un tiret ; suppression des tirets en début et en fin ; troncature à 60 caractères sur une frontière de tiret. |
 | NAM-04 | Si `base` est vide après transformation, il DOIT valoir `document`. |
 | NAM-05 | Le slug NE DOIT PAS changer après sa création, même si le titre est corrigé. |
@@ -581,7 +597,7 @@ runs/{slug}/
 |----|----------|
 | P11-01 | L'étape DOIT traduire : le titre, les titres de la TDM, tous les résumés, ainsi que `themes` et `subjects`. |
 | P11-02 | L'étape NE DOIT PAS traduire le texte intégral du document (GEN-02). |
-| P11-03 | Les langues cibles par défaut DOIVENT être les langues de l'ensemble {`fra`, `eng`, `ara`} différentes de la langue principale. Elles DOIVENT être configurables (voir OPEN-01). |
+| P11-03 | Les langues cibles par défaut DOIVENT être les langues de l'ensemble {`fra`, `eng`, `ara`} différentes de la langue principale. Elles DOIVENT être configurables (voir OPEN-01). Si la langue principale est indéterminée (`und`) et que les cibles valent `auto`, l'étape NE DOIT PAS traduire : elle DOIT signaler le document (code `UNDETERMINED_LANGUAGE`). Des cibles explicites restent appliquées. |
 | P11-04 | Un profil de traduction DOIT comporter : `id`, `name`, `owner`, `shared`, `instructions` (texte libre), `glossary[]` (entrées `{source_term, source_lang, target_term, target_lang, note}`), `model`. |
 | P11-05 | Dans chaque texte traduit, la première occurrence d'une entité nommée de P10 DOIT être suivie de sa `original_form` entre parenthèses, si celle-ci diffère de la forme traduite. Les occurrences suivantes NE DOIVENT PAS la répéter. |
 | P11-06 | Après traduction, le code DOIT vérifier le respect du glossaire et de P11-05, et consigner les écarts dans `issues[]`, sans bloquer l'étape. |
@@ -1151,3 +1167,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.1.1 | 2026-11-29 | H. AL SAIED | Clarification : clé `limits.max_upload_mb` dans la configuration de référence (NFR-22) ; réordonnancement des lignes P5 et P9 |
 | 1.2.0 | 2026-11-30 | H. AL SAIED | Suppression de la découpe d'une page double parmi les rectifications de couverture (P2-04, UI-15) et du PDF à couverture en page double dans le corpus de référence (QA-04) ; le recadrage reste disponible |
 | 1.3.0 | 2026-11-30 | H. AL SAIED | Nouvelles tentatives : 3 reprises après l'appel initial (STEP-08, `retries.max_attempts: 4`) ; estimation approximative des tokens admise (AI-05) ; génération Langfuse explicite pour DeepSeek, sans l'intégration du client OpenAI (OBS-09) ; gabarits de prompts en Jinja2 (DEC-22, ADR-022) |
+| 1.4.0 | 2026-11-30 | H. AL SAIED | Tableau des transitions d'états du document (SEQ-12, §5.3) ; dossiers d'étape alignés sur l'arborescence de NAM-10 (STEP-02) ; langue principale indéterminée signalée au lieu d'être traduite (P11-03) ; définition d'un titre XMP exploitable (NAM-02) |
