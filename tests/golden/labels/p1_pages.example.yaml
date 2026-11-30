@@ -1,0 +1,11 @@
+# Vérité de référence pour le critère d'acceptation de P1 (précision ≥ 90 %).
+# Copier ce fichier en p1_pages.yaml et indiquer, pour chaque PDF du corpus,
+# les index de pages (à partir de 1) de chaque classe parmi les pages analysées.
+fr-native-bookmarks.pdf:
+  cover: []
+  toc: []
+  metadata: []
+en-native-no-bookmarks.pdf:
+  cover: []
+  toc: []
+  metadata: []

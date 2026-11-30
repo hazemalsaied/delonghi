@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.6.1 |
+| Version | 1.7.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -413,7 +413,7 @@ runs/{slug}/
 | P1-03 | L'étape DOIT attribuer à chaque page analysée une ou plusieurs classes parmi : `cover`, `blank`, `title`, `metadata`, `toc`, `front_matter`, `body`, `back_matter`. Chaque classe DOIT être accompagnée d'une confiance et d'une justification courte. |
 | P1-04 | Pour chaque page, l'étape DOIT construire un descripteur textuel : texte tronqué (800 caractères), nombre de mots, présence d'image pleine page, proportion de lignes se terminant par un numéro, mots-clés détectés. |
 | P1-05 | Pour une page sans couche texte, l'étape DOIT produire le descripteur à partir d'un OCR Tesseract en basse résolution (150 dpi). Si la confiance moyenne de cet OCR est inférieure au seuil configuré, la page DOIT être classée par le `VisionProvider` à partir de sa vignette. |
-| P1-06 | La classification à partir des descripteurs DOIT être réalisée par le modèle `light`, en un appel par document au plus (hors pages traitées par vision). |
+| P1-06 | La classification à partir des descripteurs DOIT être réalisée par le modèle `light`, en deux appels par document au plus (hors pages traitées par vision) : un pour les `n` premières pages, puis un pour les `m` dernières pages lorsque P1-02 l'exige. |
 | P1-07 | L'étape DOIT produire une vignette WebP (largeur 300 px) de chaque page analysée. |
 | P1-08 | Les mots-clés détectés DOIVENT inclure au minimum : `isbn`, `table des matières`, `sommaire`, `contents`, `table of contents`, `الفهرس`, `المحتويات`, `فهرس المحتويات`, `©`, `dépôt légal`. |
 
@@ -1175,3 +1175,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.5.0 | 2026-11-30 | H. AL SAIED | Vision : DeepSeek-OCR (`deepseek-ocr-maas`) ne figure plus parmi les modèles gérés de Vertex AI ; remplacement par DeepSeek-V4.1-Flash (`deepseek-v4.1-flash-maas`, région `global`) via le point d'accès compatible OpenAI (AI-02, ARCH-23, P5-08, OBS-10, INF-03, QA-08, §10, DEC-23 remplaçant DEC-04, ADR-023) |
 | 1.6.0 | 2026-11-30 | H. AL SAIED | Ajout du port `PdfReader` (ARCH-33, §4.2) pour la lecture et le rendu des PDF hors du noyau ; DEC-24 et ADR-024 (pypdfium2, XMP par recherche du paquet, détection de langue heuristique pour P0-05) |
 | 1.6.1 | 2026-11-30 | H. AL SAIED | Décision DEC-25 et ADR-025 : Pillow pour les images des adaptateurs, Tesseract appelé par son binaire ; aucun changement de comportement |
+| 1.7.0 | 2026-11-30 | H. AL SAIED | P1-06 : deux appels au modèle léger au plus (premières pages, puis dernières pages si P1-02 l'exige), pour rendre P1-02 applicable d'après la classification |

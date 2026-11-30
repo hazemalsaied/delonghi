@@ -99,13 +99,13 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P0-05 | T-016 | golden/test_p0_corpus.py::test_p0_type_and_language_on_corpus, unit/steps/test_p0_ingest.py::test_language_detection, unit/steps/test_p0_ingest.py::test_language_sampled_on_text_pages | testée |
 | P0-06 | T-016 | unit/adapters/test_pdf_reader.py::test_encrypted_pdf_is_refused, unit/steps/test_p0_ingest.py::test_encrypted_pdf_is_refused | testée |
 | P0-07 | T-016, T-053 | golden/test_p0_corpus.py::test_p0_type_and_language_on_corpus, unit/steps/test_p0_ingest.py::test_native_scanned_mixed_thresholds | testée |
-| P1-01 | T-018 | unit/test_config.py::test_head_pages_auto, unit/test_config.py::test_head_pages_explicit_value_wins | testée |
-| P1-02 | T-018 | — | à faire |
-| P1-03 | T-018 | — | à faire |
+| P1-01 | T-018 | unit/steps/test_p1_step.py::test_head_pages_can_be_overridden, unit/steps/test_p1_step.py::test_head_pages_depend_on_document_length, unit/test_config.py::test_head_pages_auto, unit/test_config.py::test_head_pages_explicit_value_wins | testée |
+| P1-02 | T-018 | unit/steps/test_p1_step.py::test_tail_analyzed_without_toc_nor_usable_bookmarks, unit/steps/test_p1_step.py::test_tail_not_analyzed_when_head_has_a_toc, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks, unit/steps/test_p1_step.py::test_toc_found_by_vision_in_head_skips_the_tail, unit/steps/test_p1_step.py::test_toc_keyword_in_running_text_does_not_block_the_tail | testée |
+| P1-03 | T-018 | golden/test_p1_corpus.py::test_p1_precision_on_corpus, unit/steps/test_p1_step.py::test_each_class_has_confidence_and_justification, unit/steps/test_p1_step.py::test_missing_page_in_model_output_is_invalid | testée |
 | P1-04 | T-017 | unit/adapters/test_pdf_reader.py::test_full_page_image_coverage, unit/adapters/test_pdf_reader.py::test_render_webp_at_width_and_image_coverage, unit/steps/test_p1_descriptors.py::test_descriptor_from_text_layer, unit/steps/test_p1_descriptors.py::test_full_page_image_is_detected, unit/steps/test_p1_descriptors.py::test_numbered_line_ratio_counts_every_numeral_system, unit/steps/test_p1_descriptors.py::test_roman_numerals_need_leaders | testée |
-| P1-05 | T-017 | unit/adapters/test_tesseract.py::test_empty_page_has_zero_confidence, unit/adapters/test_tesseract.py::test_live_tesseract_on_corpus_page, unit/adapters/test_tesseract.py::test_tsv_is_parsed_into_text_words_and_confidence, unit/steps/test_p1_descriptors.py::test_low_confidence_ocr_requests_vision, unit/steps/test_p1_descriptors.py::test_page_without_text_layer_uses_low_resolution_ocr | testée |
-| P1-06 | T-018 | — | à faire |
-| P1-07 | T-017 | unit/adapters/test_pdf_reader.py::test_render_webp_at_width_and_image_coverage, unit/steps/test_p1_descriptors.py::test_thumbnails_are_webp_300px_wide | testée |
+| P1-05 | T-017, T-018 | unit/adapters/test_tesseract.py::test_empty_page_has_zero_confidence, unit/adapters/test_tesseract.py::test_live_tesseract_on_corpus_page, unit/adapters/test_tesseract.py::test_tsv_is_parsed_into_text_words_and_confidence, unit/steps/test_p1_descriptors.py::test_low_confidence_ocr_requests_vision, unit/steps/test_p1_descriptors.py::test_page_without_text_layer_uses_low_resolution_ocr, unit/steps/test_p1_step.py::test_single_light_call_and_vision_for_unreadable_pages, unit/steps/test_p1_step.py::test_toc_found_by_vision_in_head_skips_the_tail | testée |
+| P1-06 | T-018 | golden/test_p1_corpus.py::test_p1_precision_on_corpus, unit/steps/test_p1_step.py::test_single_light_call_and_vision_for_unreadable_pages, unit/steps/test_p1_step.py::test_tail_analyzed_without_toc_nor_usable_bookmarks | testée |
+| P1-07 | T-017, T-018 | unit/adapters/test_pdf_reader.py::test_render_webp_at_width_and_image_coverage, unit/steps/test_p1_descriptors.py::test_thumbnails_are_webp_300px_wide, unit/steps/test_p1_step.py::test_thumbnails_written_for_every_analyzed_page | testée |
 | P1-08 | T-017 | unit/steps/test_p1_descriptors.py::test_each_keyword_is_detected, unit/steps/test_p1_descriptors.py::test_keywords_list_covers_p1_08, unit/steps/test_p1_descriptors.py::test_keywords_need_word_boundaries | testée |
 | P2-01 | T-019 | — | à faire |
 | P2-02 | T-019 | — | à faire |
@@ -125,7 +125,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P3-09 | T-021 | — | à faire |
 | P3-10 | T-021 | — | à faire |
 | P4-01 | T-022 | — | à faire |
-| P4-02 | T-022 | — | à faire |
+| P4-02 | T-022 | unit/steps/test_p1_step.py::test_bookmarks_usable, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks | testée |
 | P4-03 | T-023 | — | à faire |
 | P4-04 | T-022 | — | à faire |
 | P4-05 | T-023 | unit/adapters/test_vertex.py::test_structured_vision_output_is_validated | testée |
@@ -280,7 +280,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | AI-01 | T-011 | integration/test_deepseek_live.py::test_live_structured_call, unit/adapters/test_deepseek.py::test_text_request_is_not_in_json_mode, unit/adapters/test_deepseek.py::test_valid_response_is_parsed_into_schema | testée |
 | AI-02 | T-012, T-052 | integration/test_vertex_live.py::test_live_vision_call, unit/adapters/test_vertex.py::test_base_url_global_and_regional, unit/adapters/test_vertex.py::test_container_wires_vertex_vision_from_configuration, unit/adapters/test_vertex.py::test_factory_without_model_is_a_config_error, unit/adapters/test_vertex.py::test_ledger_records_tokens_and_one_page, unit/adapters/test_vertex.py::test_page_png_is_sent_and_text_returned, unit/adapters/test_vertex.py::test_vision_role_can_be_reassigned_to_gemini | testée |
 | AI-03 | T-011, T-052 | unit/adapters/test_deepseek.py::test_factory_without_model_is_a_config_error, unit/adapters/test_deepseek.py::test_roles_resolve_to_configured_models, unit/adapters/test_deepseek.py::test_temperature_comes_from_configuration_unless_overridden, unit/adapters/test_vertex.py::test_vertex_text_provider_for_optional_roles, unit/adapters/test_vertex.py::test_vision_role_can_be_reassigned_to_gemini, unit/test_ports.py::test_container_builds_ports_from_configuration | testée |
-| AI-04 | T-011 | integration/test_deepseek_live.py::test_live_structured_call, unit/adapters/test_deepseek.py::test_invalid_response_is_retried_once_with_validation_error, unit/adapters/test_deepseek.py::test_second_invalid_response_raises_invalid_model_output, unit/adapters/test_deepseek.py::test_valid_response_is_parsed_into_schema, unit/adapters/test_vertex.py::test_structured_vision_output_is_validated, unit/adapters/test_vertex.py::test_vision_invalid_output_retry_resends_image_but_never_traces_it | testée |
+| AI-04 | T-011 | integration/test_deepseek_live.py::test_live_structured_call, unit/adapters/test_deepseek.py::test_invalid_response_is_retried_once_with_validation_error, unit/adapters/test_deepseek.py::test_second_invalid_response_raises_invalid_model_output, unit/adapters/test_deepseek.py::test_valid_response_is_parsed_into_schema, unit/adapters/test_vertex.py::test_structured_vision_output_is_validated, unit/adapters/test_vertex.py::test_vision_invalid_output_retry_resends_image_but_never_traces_it, unit/steps/test_p1_step.py::test_missing_page_in_model_output_is_invalid | testée |
 | AI-05 | T-011 | integration/test_deepseek_live.py::test_live_structured_call, unit/adapters/test_deepseek.py::test_cached_tokens_from_openai_style_details, unit/adapters/test_deepseek.py::test_estimate_tokens_is_conservative, unit/adapters/test_deepseek.py::test_tokens_estimated_when_usage_is_missing, unit/adapters/test_deepseek.py::test_tokens_read_from_response_including_cache | testée |
 | AI-06 | T-010 | unit/adapters/test_deepseek.py::test_tracer_receives_ledger_cost_and_explicit_generation, unit/adapters/test_tracers.py::test_hierarchy_of_a_step_with_two_suboperations_and_three_calls | testée |
 | OBS-01 | T-010 | unit/test_scaffold.py::test_core_does_not_import_forbidden_libraries | testée |
@@ -335,4 +335,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**327 exigences actives** : 137 testées, 1 exemptées, 189 à faire.
+**327 exigences actives** : 141 testées, 1 exemptées, 185 à faire.
