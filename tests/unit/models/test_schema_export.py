@@ -12,9 +12,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCHEMAS_DIR = REPO_ROOT / "schemas" / "v1"
 
 
-def test_rendered_schemas_are_book_and_chunk() -> None:
-    """Vérifie DATA-02 : les schémas `book` et `chunk` sont générés (`config` relève de T-003)."""
-    assert set(render_schemas()) == {"book.schema.json", "chunk.schema.json"}
+def test_rendered_schemas_are_book_chunk_and_config() -> None:
+    """Vérifie DATA-02, CFG-03 : les schémas `book`, `chunk` et `config` sont générés."""
+    assert set(render_schemas()) == {"book.schema.json", "chunk.schema.json", "config.schema.json"}
 
 
 def test_schema_rendering_is_deterministic() -> None:
@@ -29,7 +29,8 @@ def test_rendered_schemas_are_valid_json_with_version() -> None:
         assert schema["$schema"].startswith("https://json-schema.org/"), name
         assert schema["$id"].endswith(f"/v1/{name}"), name
         assert schema["x-schema-version"] == SCHEMA_VERSION, name
-        assert "schema_version" in schema["properties"], name
+        version_field = "version" if name == "config.schema.json" else "schema_version"
+        assert version_field in schema["properties"], name
         assert content.endswith("\n"), name
 
 

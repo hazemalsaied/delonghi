@@ -1,0 +1,1006 @@
+{
+  "$defs": {
+    "ChunkConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "inject_titles": {
+          "default": true,
+          "title": "Inject Titles",
+          "type": "boolean"
+        },
+        "max_tokens": {
+          "default": 512,
+          "exclusiveMinimum": 0,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "overlap_tokens": {
+          "default": 64,
+          "minimum": 0,
+          "title": "Overlap Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "ChunkConfig",
+      "type": "object"
+    },
+    "CoverConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Page"
+        }
+      },
+      "title": "CoverConfig",
+      "type": "object"
+    },
+    "Environment": {
+      "description": "Execution environment tagged on traces (OBS-05).",
+      "enum": [
+        "local",
+        "test",
+        "prod"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "ExportConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "default": [
+            "json",
+            "jsonl",
+            "markdown",
+            "tei"
+          ],
+          "items": {
+            "enum": [
+              "json",
+              "jsonl",
+              "markdown",
+              "tei"
+            ],
+            "type": "string"
+          },
+          "title": "Formats",
+          "type": "array"
+        }
+      },
+      "title": "ExportConfig",
+      "type": "object"
+    },
+    "ExtractConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "keep": {
+          "default": [
+            "footnotes",
+            "images",
+            "tables",
+            "figures"
+          ],
+          "items": {
+            "enum": [
+              "footnotes",
+              "images",
+              "tables",
+              "figures"
+            ],
+            "type": "string"
+          },
+          "title": "Keep",
+          "type": "array"
+        },
+        "ocr": {
+          "$ref": "#/$defs/OcrConfig",
+          "default": {
+            "engine": "tesseract",
+            "fallback": "none",
+            "force_vision_all": false,
+            "force_vision_pages": [],
+            "min_confidence": 0.75,
+            "mode": "auto"
+          }
+        },
+        "remove_headers_footers": {
+          "default": true,
+          "title": "Remove Headers Footers",
+          "type": "boolean"
+        }
+      },
+      "title": "ExtractConfig",
+      "type": "object"
+    },
+    "LengthsTokens": {
+      "additionalProperties": false,
+      "properties": {
+        "book": {
+          "default": 2500,
+          "exclusiveMinimum": 0,
+          "title": "Book",
+          "type": "integer"
+        },
+        "part": {
+          "default": 2000,
+          "exclusiveMinimum": 0,
+          "title": "Part",
+          "type": "integer"
+        },
+        "unit": {
+          "default": 1500,
+          "exclusiveMinimum": 0,
+          "title": "Unit",
+          "type": "integer"
+        }
+      },
+      "title": "LengthsTokens",
+      "type": "object"
+    },
+    "LimitsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_upload_mb": {
+          "default": 200,
+          "exclusiveMinimum": 0,
+          "title": "Max Upload Mb",
+          "type": "integer"
+        }
+      },
+      "title": "LimitsConfig",
+      "type": "object"
+    },
+    "LlmSchedule": {
+      "description": "Resolved scheduling mode of a job (SCH-03, SCH-07).",
+      "enum": [
+        "now",
+        "off_peak"
+      ],
+      "title": "LlmSchedule",
+      "type": "string"
+    },
+    "MetadataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "article_max_pages": {
+          "default": 25,
+          "exclusiveMinimum": 0,
+          "title": "Article Max Pages",
+          "type": "integer"
+        },
+        "enrich": {
+          "default": [
+            "openlibrary"
+          ],
+          "items": {
+            "enum": [
+              "openlibrary",
+              "googlebooks"
+            ],
+            "type": "string"
+          },
+          "title": "Enrich",
+          "type": "array"
+        }
+      },
+      "title": "MetadataConfig",
+      "type": "object"
+    },
+    "ModelSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "temperature": {
+          "default": 0.0,
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        }
+      },
+      "required": [
+        "provider",
+        "model"
+      ],
+      "title": "ModelSpec",
+      "type": "object"
+    },
+    "ModelsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/ModelSpec",
+          "default": {
+            "model": "deepseek-v4-flash",
+            "provider": "deepseek",
+            "region": null,
+            "temperature": 0.0
+          }
+        },
+        "strong": {
+          "$ref": "#/$defs/ModelSpec",
+          "default": {
+            "model": "deepseek-v4-pro",
+            "provider": "deepseek",
+            "region": null,
+            "temperature": 0.0
+          }
+        },
+        "vision": {
+          "$ref": "#/$defs/ModelSpec",
+          "default": {
+            "model": "deepseek-ocr-maas",
+            "provider": "vertex",
+            "region": "us-central1",
+            "temperature": 0.0
+          }
+        }
+      },
+      "title": "ModelsConfig",
+      "type": "object"
+    },
+    "ObservabilityConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "capture_io": {
+          "default": "full",
+          "enum": [
+            "full",
+            "metadata_only"
+          ],
+          "title": "Capture Io",
+          "type": "string"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Environment"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Environment"
+        },
+        "langfuse_host": {
+          "default": "https://cloud.langfuse.com",
+          "pattern": "^https?://\\S+$",
+          "title": "Langfuse Host",
+          "type": "string"
+        },
+        "sample_rate": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sample Rate",
+          "type": "number"
+        },
+        "tracer": {
+          "default": "langfuse",
+          "enum": [
+            "langfuse",
+            "noop"
+          ],
+          "title": "Tracer",
+          "type": "string"
+        }
+      },
+      "title": "ObservabilityConfig",
+      "type": "object"
+    },
+    "OcrConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "const": "tesseract",
+          "default": "tesseract",
+          "title": "Engine",
+          "type": "string"
+        },
+        "fallback": {
+          "default": "none",
+          "enum": [
+            "none",
+            "vision"
+          ],
+          "title": "Fallback",
+          "type": "string"
+        },
+        "force_vision_all": {
+          "default": false,
+          "title": "Force Vision All",
+          "type": "boolean"
+        },
+        "force_vision_pages": {
+          "default": [],
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          },
+          "title": "Force Vision Pages",
+          "type": "array"
+        },
+        "min_confidence": {
+          "default": 0.75,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Min Confidence",
+          "type": "number"
+        },
+        "mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "force",
+            "off"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "title": "OcrConfig",
+      "type": "object"
+    },
+    "PreanalysisConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "head_pages": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Head Pages"
+        },
+        "lowres_ocr_min_confidence": {
+          "default": 0.6,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Lowres Ocr Min Confidence",
+          "type": "number"
+        },
+        "tail_pages": {
+          "default": 8,
+          "minimum": 0,
+          "title": "Tail Pages",
+          "type": "integer"
+        }
+      },
+      "title": "PreanalysisConfig",
+      "type": "object"
+    },
+    "RetriesConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "backoff_seconds": {
+          "default": [
+            2,
+            8,
+            30
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Backoff Seconds",
+          "type": "array"
+        },
+        "max_attempts": {
+          "default": 3,
+          "exclusiveMinimum": 0,
+          "title": "Max Attempts",
+          "type": "integer"
+        }
+      },
+      "title": "RetriesConfig",
+      "type": "object"
+    },
+    "ReviewConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "review_gate": {
+          "$ref": "#/$defs/ReviewGate",
+          "default": "required"
+        },
+        "stale_after_days": {
+          "default": 30,
+          "exclusiveMinimum": 0,
+          "title": "Stale After Days",
+          "type": "integer"
+        }
+      },
+      "title": "ReviewConfig",
+      "type": "object"
+    },
+    "ReviewGate": {
+      "description": "Validation gate between sequences (SEQ-08).",
+      "enum": [
+        "required",
+        "auto"
+      ],
+      "title": "ReviewGate",
+      "type": "string"
+    },
+    "SchedulingConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "llm_schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmSchedule"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Llm Schedule"
+        },
+        "on_window_end": {
+          "default": "finish_step",
+          "enum": [
+            "finish_step",
+            "suspend"
+          ],
+          "title": "On Window End",
+          "type": "string"
+        }
+      },
+      "title": "SchedulingConfig",
+      "type": "object"
+    },
+    "StepsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "chunk": {
+          "$ref": "#/$defs/ChunkConfig",
+          "default": {
+            "inject_titles": true,
+            "max_tokens": 512,
+            "overlap_tokens": 64
+          }
+        },
+        "cover": {
+          "$ref": "#/$defs/CoverConfig",
+          "default": {
+            "page": "auto"
+          }
+        },
+        "export": {
+          "$ref": "#/$defs/ExportConfig",
+          "default": {
+            "formats": [
+              "json",
+              "jsonl",
+              "markdown",
+              "tei"
+            ]
+          }
+        },
+        "extract": {
+          "$ref": "#/$defs/ExtractConfig",
+          "default": {
+            "keep": [
+              "footnotes",
+              "images",
+              "tables",
+              "figures"
+            ],
+            "ocr": {
+              "engine": "tesseract",
+              "fallback": "none",
+              "force_vision_all": false,
+              "force_vision_pages": [],
+              "min_confidence": 0.75,
+              "mode": "auto"
+            },
+            "remove_headers_footers": true
+          }
+        },
+        "metadata": {
+          "$ref": "#/$defs/MetadataConfig",
+          "default": {
+            "article_max_pages": 25,
+            "enrich": [
+              "openlibrary"
+            ]
+          }
+        },
+        "preanalysis": {
+          "$ref": "#/$defs/PreanalysisConfig",
+          "default": {
+            "head_pages": "auto",
+            "lowres_ocr_min_confidence": 0.6,
+            "tail_pages": 8
+          }
+        },
+        "summarize": {
+          "$ref": "#/$defs/SummarizeConfig",
+          "default": {
+            "concurrency": 4,
+            "language": "source",
+            "length_tolerance": 0.2,
+            "lengths_tokens": {
+              "book": 2500,
+              "part": 2000,
+              "unit": 1500
+            },
+            "max_summary_ratio": 0.3,
+            "model": "strong"
+          }
+        },
+        "summary_plan": {
+          "$ref": "#/$defs/SummaryPlanConfig",
+          "default": {
+            "max_tokens": 12000,
+            "min_tokens": 1500
+          }
+        },
+        "thematic": {
+          "$ref": "#/$defs/ThematicConfig",
+          "default": {
+            "model": "strong"
+          }
+        },
+        "toc": {
+          "$ref": "#/$defs/TocConfig",
+          "default": {
+            "draft": {
+              "visual_fallback_min_score": 0.6,
+              "visual_for_languages": [
+                "ara"
+              ]
+            },
+            "verify": {
+              "fuzzy_threshold": 85,
+              "min_verified_ratio": 0.8,
+              "search_window_pages": 3
+            }
+          }
+        },
+        "translate": {
+          "$ref": "#/$defs/TranslateConfig",
+          "default": {
+            "model": "strong",
+            "profile": "default",
+            "targets": "auto"
+          }
+        }
+      },
+      "title": "StepsConfig",
+      "type": "object"
+    },
+    "SummarizeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "concurrency": {
+          "default": 4,
+          "exclusiveMinimum": 0,
+          "title": "Concurrency",
+          "type": "integer"
+        },
+        "language": {
+          "const": "source",
+          "default": "source",
+          "title": "Language",
+          "type": "string"
+        },
+        "length_tolerance": {
+          "default": 0.2,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Length Tolerance",
+          "type": "number"
+        },
+        "lengths_tokens": {
+          "$ref": "#/$defs/LengthsTokens",
+          "default": {
+            "book": 2500,
+            "part": 2000,
+            "unit": 1500
+          }
+        },
+        "max_summary_ratio": {
+          "default": 0.3,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Max Summary Ratio",
+          "type": "number"
+        },
+        "model": {
+          "default": "strong",
+          "enum": [
+            "light",
+            "strong"
+          ],
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "title": "SummarizeConfig",
+      "type": "object"
+    },
+    "SummaryPlanConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_tokens": {
+          "default": 12000,
+          "exclusiveMinimum": 0,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "min_tokens": {
+          "default": 1500,
+          "exclusiveMinimum": 0,
+          "title": "Min Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "SummaryPlanConfig",
+      "type": "object"
+    },
+    "ThematicConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "default": "strong",
+          "enum": [
+            "light",
+            "strong"
+          ],
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "title": "ThematicConfig",
+      "type": "object"
+    },
+    "TocConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "draft": {
+          "$ref": "#/$defs/TocDraftConfig",
+          "default": {
+            "visual_fallback_min_score": 0.6,
+            "visual_for_languages": [
+              "ara"
+            ]
+          }
+        },
+        "verify": {
+          "$ref": "#/$defs/TocVerifyConfig",
+          "default": {
+            "fuzzy_threshold": 85,
+            "min_verified_ratio": 0.8,
+            "search_window_pages": 3
+          }
+        }
+      },
+      "title": "TocConfig",
+      "type": "object"
+    },
+    "TocDraftConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "visual_fallback_min_score": {
+          "default": 0.6,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Visual Fallback Min Score",
+          "type": "number"
+        },
+        "visual_for_languages": {
+          "default": [
+            "ara"
+          ],
+          "items": {
+            "enum": [
+              "fra",
+              "eng",
+              "ara"
+            ],
+            "type": "string"
+          },
+          "title": "Visual For Languages",
+          "type": "array"
+        }
+      },
+      "title": "TocDraftConfig",
+      "type": "object"
+    },
+    "TocVerifyConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "fuzzy_threshold": {
+          "default": 85,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Fuzzy Threshold",
+          "type": "integer"
+        },
+        "min_verified_ratio": {
+          "default": 0.8,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Min Verified Ratio",
+          "type": "number"
+        },
+        "search_window_pages": {
+          "default": 3,
+          "minimum": 0,
+          "title": "Search Window Pages",
+          "type": "integer"
+        }
+      },
+      "title": "TocVerifyConfig",
+      "type": "object"
+    },
+    "TranslateConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "default": "strong",
+          "enum": [
+            "light",
+            "strong"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "profile": {
+          "default": "default",
+          "minLength": 1,
+          "title": "Profile",
+          "type": "string"
+        },
+        "targets": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "fra",
+                  "eng",
+                  "ara"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Targets"
+        }
+      },
+      "title": "TranslateConfig",
+      "type": "object"
+    }
+  },
+  "$id": "urn:delonghi:schemas/v1/config.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Single pipeline configuration model (CFG-01). Secrets are refused (CFG-06).",
+  "properties": {
+    "languages": {
+      "default": [
+        "fra",
+        "eng",
+        "ara"
+      ],
+      "items": {
+        "enum": [
+          "fra",
+          "eng",
+          "ara"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Languages",
+      "type": "array"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsConfig",
+      "default": {
+        "max_upload_mb": 200
+      }
+    },
+    "models": {
+      "$ref": "#/$defs/ModelsConfig",
+      "default": {
+        "light": {
+          "model": "deepseek-v4-flash",
+          "provider": "deepseek",
+          "region": null,
+          "temperature": 0.0
+        },
+        "strong": {
+          "model": "deepseek-v4-pro",
+          "provider": "deepseek",
+          "region": null,
+          "temperature": 0.0
+        },
+        "vision": {
+          "model": "deepseek-ocr-maas",
+          "provider": "vertex",
+          "region": "us-central1",
+          "temperature": 0.0
+        }
+      }
+    },
+    "observability": {
+      "$ref": "#/$defs/ObservabilityConfig",
+      "default": {
+        "capture_io": "full",
+        "environment": "auto",
+        "langfuse_host": "https://cloud.langfuse.com",
+        "sample_rate": 1.0,
+        "tracer": "langfuse"
+      }
+    },
+    "retries": {
+      "$ref": "#/$defs/RetriesConfig",
+      "default": {
+        "backoff_seconds": [
+          2,
+          8,
+          30
+        ],
+        "max_attempts": 3
+      }
+    },
+    "review": {
+      "$ref": "#/$defs/ReviewConfig",
+      "default": {
+        "review_gate": "required",
+        "stale_after_days": 30
+      }
+    },
+    "scheduling": {
+      "$ref": "#/$defs/SchedulingConfig",
+      "default": {
+        "llm_schedule": "auto",
+        "on_window_end": "finish_step"
+      }
+    },
+    "steps": {
+      "$ref": "#/$defs/StepsConfig",
+      "default": {
+        "chunk": {
+          "inject_titles": true,
+          "max_tokens": 512,
+          "overlap_tokens": 64
+        },
+        "cover": {
+          "page": "auto"
+        },
+        "export": {
+          "formats": [
+            "json",
+            "jsonl",
+            "markdown",
+            "tei"
+          ]
+        },
+        "extract": {
+          "keep": [
+            "footnotes",
+            "images",
+            "tables",
+            "figures"
+          ],
+          "ocr": {
+            "engine": "tesseract",
+            "fallback": "none",
+            "force_vision_all": false,
+            "force_vision_pages": [],
+            "min_confidence": 0.75,
+            "mode": "auto"
+          },
+          "remove_headers_footers": true
+        },
+        "metadata": {
+          "article_max_pages": 25,
+          "enrich": [
+            "openlibrary"
+          ]
+        },
+        "preanalysis": {
+          "head_pages": "auto",
+          "lowres_ocr_min_confidence": 0.6,
+          "tail_pages": 8
+        },
+        "summarize": {
+          "concurrency": 4,
+          "language": "source",
+          "length_tolerance": 0.2,
+          "lengths_tokens": {
+            "book": 2500,
+            "part": 2000,
+            "unit": 1500
+          },
+          "max_summary_ratio": 0.3,
+          "model": "strong"
+        },
+        "summary_plan": {
+          "max_tokens": 12000,
+          "min_tokens": 1500
+        },
+        "thematic": {
+          "model": "strong"
+        },
+        "toc": {
+          "draft": {
+            "visual_fallback_min_score": 0.6,
+            "visual_for_languages": [
+              "ara"
+            ]
+          },
+          "verify": {
+            "fuzzy_threshold": 85,
+            "min_verified_ratio": 0.8,
+            "search_window_pages": 3
+          }
+        },
+        "translate": {
+          "model": "strong",
+          "profile": "default",
+          "targets": "auto"
+        }
+      }
+    },
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "title": "PipelineConfig",
+  "type": "object",
+  "x-schema-version": "1.0.0"
+}

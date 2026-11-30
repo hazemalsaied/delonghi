@@ -1,7 +1,4 @@
-"""Deterministic JSON Schema rendering for the persisted contracts (DATA-02).
-
-The `config` schema is produced with the pipeline configuration (T-003).
-"""
+"""Deterministic JSON Schema rendering for the persisted contracts (DATA-02, CFG-03)."""
 
 from __future__ import annotations
 
@@ -10,6 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from delonghi.core.config import PipelineConfig
 from delonghi.core.models import SCHEMA_VERSION, Book, Chunk
 
 JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -18,6 +16,7 @@ SCHEMA_MAJOR = SCHEMA_VERSION.split(".", 1)[0]
 EXPORTED_MODELS: dict[str, type[BaseModel]] = {
     "book.schema.json": Book,
     "chunk.schema.json": Chunk,
+    "config.schema.json": PipelineConfig,
 }
 
 

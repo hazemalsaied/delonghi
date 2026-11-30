@@ -187,3 +187,11 @@ class PricingWindow(StrEnum):
 class CallStatus(StrEnum):
     OK = "ok"
     ERROR = "error"
+
+
+class Environment(StrEnum):
+    """Execution environment tagged on traces (OBS-05)."""
+
+    LOCAL = "local"
+    TEST = "test"
+    PROD = "prod"
