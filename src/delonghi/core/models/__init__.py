@@ -52,7 +52,7 @@ from delonghi.core.models.provenance import (
 from delonghi.core.models.structure import Node
 from delonghi.core.models.summaries import Summary, SummaryPlan, SummaryUnit
 from delonghi.core.models.thematic import ImplicitEntity, ImplicitMetadata
-from delonghi.core.models.toc import OffsetSegment, TocEntry
+from delonghi.core.models.toc import OffsetSegment, TocEntry, VerifiedToc
 from delonghi.core.models.translation import (
     GlossaryEntry,
     Translation,
@@ -122,6 +122,7 @@ __all__ = [
     "UsageTotals",
     "User",
     "Validation",
+    "VerifiedToc",
     "merge_field",
     "provenance_of",
 ]

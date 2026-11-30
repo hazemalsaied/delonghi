@@ -2,7 +2,12 @@
 
 from delonghi.core.steps.base import Step, StepContext, StepResult
 
+SEQUENCE_A: tuple[str, ...] = tuple(f"P{i}" for i in range(9))
+"""Analysis: P0 to P8 (SEQ-01)."""
+SEQUENCE_B: tuple[str, ...] = tuple(f"P{i}" for i in range(9, 14))
+"""Generation: P9 to P13 (SEQ-01)."""
+
 REGISTRY: dict[str, Step] = {}
 """Steps of the pipeline by id (`P0`…`P13`)."""
 
-__all__ = ["REGISTRY", "Step", "StepContext", "StepResult"]
+__all__ = ["REGISTRY", "SEQUENCE_A", "SEQUENCE_B", "Step", "StepContext", "StepResult"]

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field as PydanticField
 
-from delonghi.core.models.base import CoreModel
+from delonghi.core.models.base import CoreModel, PersistedModel
 from delonghi.core.models.enums import NodeKind, NumberingSystem, TocEntryStatus
 from delonghi.core.models.provenance import Provenance, RequiresGeneratedByMixin
 
@@ -37,3 +37,9 @@ class OffsetSegment(CoreModel):
     from_pdf_page: int = PydanticField(ge=1)
     to_pdf_page: int = PydanticField(ge=1)
     offset: int
+
+
+class VerifiedToc(PersistedModel):
+    """Content of `06_toc/verified.json`: the verified TOC (P6), possibly edited in review (SEQ-06)."""
+
+    entries: list[TocEntry] = PydanticField(default_factory=list)

@@ -65,3 +65,15 @@ class InvalidPromptError(DelonghiError):
     """A prompt file is malformed or its header contradicts its file name (STEP-04)."""
 
     code = "INVALID_PROMPT"
+
+
+class InvalidStateTransitionError(DelonghiError):
+    """A document state change outside the §5.3 state table."""
+
+    code = "INVALID_STATE_TRANSITION"
+
+
+class ValidationRequiredError(DelonghiError):
+    """Sequence B cannot start before human validation (SEQ-02)."""
+
+    code = "VALIDATION_REQUIRED"

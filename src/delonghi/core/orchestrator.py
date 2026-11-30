@@ -72,7 +72,7 @@ class Orchestrator:
     def run_step(self, job_id: str, step_id: str) -> StepOutcome:
         """Run one step of a job (GEN-12). Raises if the job, step or dependencies are not ready."""
         step = self._step(step_id)
-        job = self._job(job_id)
+        job = self.load_job(job_id)
         entry = _entry(job, step_id)
         unmet = [dep for dep in step.depends_on if _status_of(job, dep) not in SATISFIED]
         if unmet:
@@ -174,7 +174,8 @@ class Orchestrator:
         except KeyError:
             raise UnknownStepError(f"unknown step: {step_id}") from None
 
-    def _job(self, job_id: str) -> IngestionJob:
+    def load_job(self, job_id: str) -> IngestionJob:
+        """The job, or `JobNotFoundError`."""
         job = self.ports.state_store.get_job(job_id)
         if job is None:
             raise JobNotFoundError(f"no job {job_id}")

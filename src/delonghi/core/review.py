@@ -1,0 +1,91 @@
+"""Quality alerts and review helpers between sequences A and B (SEQ-09, SEQ-11).
+
+The facts behind the alerts come from P6 (verified ratio), P4 (empty TOC) and P8
+(plan corrected). Until those steps exist, `findings_from_book` derives what it can
+from the `Book`; the sequence runner accepts another provider.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+
+from pydantic import Field as PydanticField
+
+from delonghi.core.models import (
+    Book,
+    DocumentKind,
+    DocumentState,
+    QualityAlert,
+    TocEntryStatus,
+)
+from delonghi.core.models.base import CoreModel
+from delonghi.core.ports import StateStore
+from delonghi.core.steps import SEQUENCE_A
+
+VERIFIED_STATUSES = frozenset({TocEntryStatus.VERIFIED, TocEntryStatus.SHIFTED})
+
+
+class AnalysisFindings(CoreModel):
+    """Facts from sequence A that may raise an alert (SEQ-09)."""
+
+    verified_ratio: float | None = PydanticField(default=None, ge=0.0, le=1.0)
+    toc_empty: bool = False
+    is_article: bool = False
+    plan_corrected: bool = False
+
+
+def findings_from_book(book: Book) -> AnalysisFindings:
+    """Verified ratio and empty TOC from `book.toc`; `plan_corrected` needs P8 (unknown here)."""
+    toc = book.toc
+    ratio = sum(entry.status in VERIFIED_STATUSES for entry in toc) / len(toc) if toc else None
+    return AnalysisFindings(
+        verified_ratio=ratio,
+        toc_empty=not toc,
+        is_article=book.document_kind is DocumentKind.ARTICLE,
+    )
+
+
+def quality_alerts(findings: AnalysisFindings, min_verified_ratio: float) -> list[QualityAlert]:
+    """The three SEQ-09 conditions, in a fixed order. Any alert makes the review mandatory."""
+    alerts: list[QualityAlert] = []
+    if findings.verified_ratio is not None and findings.verified_ratio < min_verified_ratio:
+        alerts.append(
+            QualityAlert(
+                code="LOW_VERIFIED_RATIO",
+                message=(
+                    f"only {findings.verified_ratio:.0%} of TOC entries verified or shifted "
+                    f"(minimum {min_verified_ratio:.0%})"
+                ),
+            )
+        )
+    if findings.toc_empty and not findings.is_article:
+        alerts.append(QualityAlert(code="TOC_NOT_FOUND", message="no table of contents found"))
+    if findings.plan_corrected:
+        alerts.append(
+            QualityAlert(
+                code="PLAN_CORRECTED", message="summary plan corrected for an invariant violation"
+            )
+        )
+    return alerts
+
+
+def awaiting_since(store: StateStore, slug: str) -> datetime | None:
+    """End of the last analysis step of the document's jobs."""
+    ends = [
+        step.ended_at
+        for job in store.list_jobs(slug=slug)
+        for step in job.steps
+        if step.ended_at is not None and step.step in SEQUENCE_A
+    ]
+    return max(ends, default=None)
+
+
+def stale_documents(store: StateStore, *, now: datetime, stale_after_days: int) -> list[Book]:
+    """Documents awaiting validation for more than `stale_after_days` (SEQ-11)."""
+    limit = timedelta(days=stale_after_days)
+    stale: list[Book] = []
+    for book in store.list_books(state=DocumentState.AWAITING_VALIDATION):
+        since = awaiting_since(store, book.slug)
+        if since is not None and now - since > limit:
+            stale.append(book)
+    return stale
