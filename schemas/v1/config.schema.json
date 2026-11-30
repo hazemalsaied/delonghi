@@ -261,9 +261,9 @@
         "vision": {
           "$ref": "#/$defs/ModelSpec",
           "default": {
-            "model": "deepseek-ocr-maas",
+            "model": "deepseek-v4.1-flash-maas",
             "provider": "vertex",
-            "region": "us-central1",
+            "region": "global",
             "temperature": 0.0
           }
         }
@@ -865,9 +865,9 @@
           "temperature": 0.0
         },
         "vision": {
-          "model": "deepseek-ocr-maas",
+          "model": "deepseek-v4.1-flash-maas",
           "provider": "vertex",
-          "region": "us-central1",
+          "region": "global",
           "temperature": 0.0
         }
       }

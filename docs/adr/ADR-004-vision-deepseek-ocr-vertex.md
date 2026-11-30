@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |-------|--------|
-| Statut | Acceptée |
+| Statut | Remplacée par ADR-023 |
 | Date | 2026-11-28 |
 | Référence | DEC-04 (`SPEC.md` §20) |
 | Exigences liées | `AI-02`, `P4-05`, `P5-08` |

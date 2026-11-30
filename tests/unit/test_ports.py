@@ -435,7 +435,7 @@ def test_container_builds_ports_from_configuration() -> None:
     assert type(changed.tracer) is NoopStub
     assert default.llm["strong"].provider == "deepseek"
     assert (changed.llm["strong"].provider, changed.llm["strong"].model) == ("gemini", "gemini-x")
-    assert default.vision.model == "deepseek-ocr-maas"
+    assert default.vision.model == "deepseek-v4.1-flash-maas"
     assert [s.name for s in default.metadata_sources] == ["openlibrary"]
 
 

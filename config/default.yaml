@@ -8,7 +8,7 @@ languages: [fra, eng, ara]
 models:
   light:  { provider: deepseek, model: deepseek-v4-flash, temperature: 0 }
   strong: { provider: deepseek, model: deepseek-v4-pro,   temperature: 0 }
-  vision: { provider: vertex,   model: deepseek-ocr-maas, region: us-central1 }
+  vision: { provider: vertex,   model: deepseek-v4.1-flash-maas, region: global }
 
 steps:
   preanalysis:

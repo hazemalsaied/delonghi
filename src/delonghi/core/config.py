@@ -67,7 +67,7 @@ class ModelsConfig(_Section):
     light: ModelSpec = ModelSpec(provider="deepseek", model="deepseek-v4-flash")
     strong: ModelSpec = ModelSpec(provider="deepseek", model="deepseek-v4-pro")
     vision: ModelSpec = ModelSpec(
-        provider="vertex", model="deepseek-ocr-maas", region="us-central1"
+        provider="vertex", model="deepseek-v4.1-flash-maas", region="global"
     )
 
 

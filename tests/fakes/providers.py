@@ -146,7 +146,7 @@ class FakeLLMProvider(_ScriptedProvider):
 
 
 class FakeVisionProvider(_ScriptedProvider):
-    """Billed per page by default (`pages=1`), like DeepSeek-OCR."""
+    """Reports one page per call by default (`pages=1`)."""
 
     default_pages = 1
 

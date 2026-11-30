@@ -7,7 +7,7 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-001](ADR-001-ports-et-adaptateurs.md) | Architecture ports et adaptateurs | DEC-01 | Acceptée |
 | [ADR-002](ADR-002-depot-executable.md) | Dépôt exécutable, pas de bibliothèque publiée | DEC-02 | Acceptée |
 | [ADR-003](ADR-003-deepseek-api-directe.md) | API directe de DeepSeek pour les modèles de langage | DEC-03 | Acceptée |
-| [ADR-004](ADR-004-vision-deepseek-ocr-vertex.md) | DeepSeek-OCR via Vertex AI pour la vision | DEC-04 | Acceptée |
+| [ADR-004](ADR-004-vision-deepseek-ocr-vertex.md) | DeepSeek-OCR via Vertex AI pour la vision | DEC-04 | Remplacée par ADR-023 |
 | [ADR-005](ADR-005-docling-tesseract.md) | Docling et Tesseract pour l'extraction | DEC-05 | Acceptée |
 | [ADR-006](ADR-006-storage-firestore.md) | Cloud Storage pour les fichiers, Firestore pour l'état | DEC-06 | Acceptée |
 | [ADR-007](ADR-007-cloud-run-pubsub-scheduler.md) | Cloud Run, Pub/Sub et Cloud Scheduler | DEC-07 | Acceptée |
@@ -26,5 +26,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-020](ADR-020-articles.md) | Traitement simplifié des articles | DEC-20 | Acceptée |
 | [ADR-021](ADR-021-repli-vision-desactive.md) | Repli vision désactivé par défaut | DEC-21 | Acceptée |
 | [ADR-022](ADR-022-jinja2-gabarits-prompts.md) | Gabarits de prompts rendus avec Jinja2 | DEC-22 | Acceptée |
+| [ADR-023](ADR-023-vision-deepseek-v41-flash-vertex.md) | Vision par DeepSeek-V4.1-Flash géré sur Vertex AI | DEC-23 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

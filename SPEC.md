@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
@@ -194,7 +194,7 @@ Le noyau DOIT accéder aux services externes exclusivement par les ports suivant
 | ARCH-20 | `Storage` | Lecture et écriture d'artefacts par chemin logique | Système de fichiers (`./runs/`) | Cloud Storage |
 | ARCH-21 | `StateStore` | État des documents, jobs, étapes, demandes, utilisateurs | SQLite | Firestore |
 | ARCH-22 | `LLMProvider` | Complétion de texte avec sortie structurée (schéma JSON) | DeepSeek, Gemini, Claude | Identique |
-| ARCH-23 | `VisionProvider` | Analyse d'images de pages (OCR, reproduction de TDM, classement) | DeepSeek-OCR (Vertex AI), Gemini | Identique |
+| ARCH-23 | `VisionProvider` | Analyse d'images de pages (OCR, reproduction de TDM, classement) | DeepSeek-V4.1-Flash (Vertex AI), Gemini | Identique |
 | ARCH-24 | `OcrEngine` | OCR classique | Tesseract | Tesseract (image Docker) |
 | ARCH-25 | `MetadataSource` | Métadonnées bibliographiques externes | OpenLibrary, Google Books | Identique |
 | ARCH-26 | `UsageLedger` | Enregistrement des appels aux modèles | SQLite | Firestore |
@@ -488,7 +488,7 @@ runs/{slug}/
 | P5-05 | Les numéros de page imprimés détectés DOIVENT être conservés dans `pages.jsonl` (`printed_page_raw`, `printed_page_system`, `printed_page_value`). |
 | P5-06 | L'étape DOIT recoller les mots coupés par un trait d'union en fin de ligne et normaliser le texte en Unicode NFC. |
 | P5-07 | L'étape DOIT calculer un score de confiance OCR par page. |
-| P5-08 | Le repli vision DOIT être **désactivé par défaut** (`fallback: none`). Lorsqu'il est activé (`fallback: vision`), toute page dont la confiance est inférieure à `min_confidence` (0,75 par défaut) DOIT être retraitée par le `VisionProvider` (DeepSeek-OCR par défaut). Lorsqu'il est désactivé, ces pages DOIVENT être marquées `low_confidence: true` et signalées lors de la revue (SEQ-02). |
+| P5-08 | Le repli vision DOIT être **désactivé par défaut** (`fallback: none`). Lorsqu'il est activé (`fallback: vision`), toute page dont la confiance est inférieure à `min_confidence` (0,75 par défaut) DOIT être retraitée par le `VisionProvider` (DeepSeek-V4.1-Flash sur Vertex AI par défaut). Lorsqu'il est désactivé, ces pages DOIVENT être marquées `low_confidence: true` et signalées lors de la revue (SEQ-02). |
 | P5-09 | La configuration DOIT permettre de forcer le `VisionProvider` sur une liste de pages ou sur l'ensemble du document. |
 | P5-10 | `pages.jsonl` DOIT indiquer pour chaque page le moteur ayant produit le texte retenu (`text_layer`, `tesseract`, `vision:{model}`) et sa confiance. |
 | P5-11 | Les pages retraitées par le `VisionProvider` DOIVENT être marquées `ocr_fallback: true`. |
@@ -690,7 +690,7 @@ languages: [fra, eng, ara]
 models:
   light:  { provider: deepseek, model: deepseek-v4-flash, temperature: 0 }
   strong: { provider: deepseek, model: deepseek-v4-pro,   temperature: 0 }
-  vision: { provider: vertex,   model: deepseek-ocr-maas, region: us-central1 }
+  vision: { provider: vertex,   model: deepseek-v4.1-flash-maas, region: global }
 
 steps:
   preanalysis:
@@ -1002,7 +1002,7 @@ limits:
 | ID | Exigence |
 |----|----------|
 | AI-01 | Le fournisseur `deepseek` DOIT utiliser l'API directe de DeepSeek via un client compatible OpenAI. |
-| AI-02 | Le fournisseur `vertex` DOIT utiliser Vertex AI pour DeepSeek-OCR (`deepseek-ocr-maas`, région `us-central1`) et, en option, Gemini et Claude. |
+| AI-02 | Le fournisseur `vertex` DOIT utiliser les modèles gérés (MaaS) de Vertex AI par leur point d'accès compatible OpenAI (`…/endpoints/openapi/chat/completions`), authentifié par les identifiants Google (ADC). Le rôle `vision` utilise par défaut DeepSeek-V4.1-Flash (`deepseek-v4.1-flash-maas`, région `global`) ; Gemini et Claude restent optionnels. Le modèle et la région DOIVENT rester configurables (AI-03), la disponibilité des modèles gérés n'étant pas garantie dans la durée. |
 | AI-03 | Les rôles de modèle `light`, `strong` et `vision` DOIVENT être attribuables par configuration à tout couple fournisseur-modèle supporté. |
 | AI-04 | Tout appel produisant une sortie structurée DOIT valider la réponse contre un schéma Pydantic et, en cas d'échec, réessayer une fois avec le message d'erreur de validation avant de passer l'étape en `failed` (code `INVALID_MODEL_OUTPUT`). |
 | AI-05 | Les adaptateurs DOIVENT relever les tokens d'entrée, d'entrée en cache et de sortie retournés par le fournisseur. À défaut, ils DOIVENT les estimer (approximation par le nombre de caractères, ou tokenizer du modèle s'il est disponible) et marquer l'enregistrement `estimated: true`. |
@@ -1023,7 +1023,7 @@ limits:
 | OBS-07 | Le coût transmis à Langfuse pour chaque génération DOIT être celui calculé par le `UsageLedger` (USE-02). Le calcul de coût propre à Langfuse NE DOIT PAS être utilisé comme référence. Le `UsageLedger` reste la seule source de vérité des coûts et des quotas. |
 | OBS-08 | La fonctionnalité de gestion de prompts de Langfuse NE DOIT PAS être utilisée. Les prompts sont gérés dans le dépôt (STEP-04). Langfuse reçoit uniquement leur nom et leur version en métadonnées (OBS-06). |
 | OBS-09 | Pour les appels DeepSeek, l'adaptateur DOIT utiliser le client OpenAI standard (`base_url` de l'API DeepSeek) et créer la génération explicitement via le port `Tracer`, avec les informations d'OBS-06 (comme OBS-10). L'intégration Langfuse du client OpenAI NE DOIT PAS être utilisée, pour éviter une génération en double. |
-| OBS-10 | Pour les appels Vertex AI (DeepSeek-OCR, Gemini, Claude), l'adaptateur DOIT créer la génération explicitement, avec les mêmes informations que pour OBS-06. |
+| OBS-10 | Pour les appels Vertex AI (DeepSeek-V4.1-Flash, Gemini, Claude), l'adaptateur DOIT créer la génération explicitement, avec les mêmes informations que pour OBS-06. |
 | OBS-11 | Avec `capture_io: full` (valeur par défaut), l'entrée et la sortie complètes de chaque génération DOIVENT être transmises. Pour un appel de vision, l'entrée DOIT être représentée par le prompt et la référence de la page (`slug`, `version`, index de page), et NE DOIT PAS contenir l'image. Avec `capture_io: metadata_only`, seules les métadonnées, les tokens, le coût et la latence DOIVENT être transmis. |
 | OBS-12 | Le worker et la CLI DOIVENT vider le tampon d'envoi du `Tracer` (`flush`) avant la fin du processus, y compris en cas d'erreur. Un test DOIT vérifier cet appel. |
 | OBS-13 | Une erreur de communication avec Langfuse NE DOIT PAS faire échouer une étape. Elle DOIT être journalisée au niveau `warning`. |
@@ -1041,7 +1041,7 @@ limits:
 |----|----------|
 | INF-01 | Toute l'infrastructure GCP DOIT être décrite en Terraform dans `infra/`. |
 | INF-02 | Ressources : Cloud Run (service `api`), Cloud Run Job (`worker`), Cloud Storage (bucket `runs`, bucket des exports de démonstration), Firestore (mode natif), Pub/Sub (topics du §15), Cloud Scheduler (reprise des étapes planifiées), Secret Manager (clés DeepSeek et clés Langfuse), Artifact Registry, Firebase Hosting, Firebase Authentication, budget et alertes. |
-| INF-03 | La région DOIT être `europe-west1` ou `europe-west9` pour toutes les ressources, sauf Vertex AI (DeepSeek-OCR : `us-central1`). |
+| INF-03 | La région DOIT être `europe-west1` ou `europe-west9` pour toutes les ressources, sauf Vertex AI (modèles gérés : région `global`, seule disponible pour DeepSeek-V4.1-Flash). |
 | INF-04 | Les images `api` et `worker` DOIVENT être distinctes. L'image `api` NE DOIT PAS embarquer Docling ni Tesseract. |
 | INF-05 | Le service `api` DOIT être configuré avec `min-instances = 0`. |
 | INF-06 | Le worker DOIT disposer d'au moins 4 Gio de mémoire. |
@@ -1104,7 +1104,7 @@ limits:
 | QA-05 | Les sorties attendues du corpus (tests golden) DOIVENT être versionnées dans `tests/golden/`. |
 | QA-06 | Les appels aux modèles DOIVENT être enregistrés puis rejoués dans les tests (cassettes). Les tests NE DOIVENT effectuer aucun appel réseau, sauf ceux marqués `@pytest.mark.live`. |
 | QA-07 | Le code DOIT passer `ruff` (lint et format) et `mypy --strict` sur `delonghi.core`. |
-| QA-08 | Un benchmark OCR DOIT être maintenu dans `benchmarks/ocr/` : environ 20 pages difficiles avec transcription de référence, moteurs Tesseract, DeepSeek-OCR et Gemini, métriques CER, WER, temps et coût par page. |
+| QA-08 | Un benchmark OCR DOIT être maintenu dans `benchmarks/ocr/` : environ 20 pages difficiles avec transcription de référence, moteurs Tesseract, DeepSeek-V4.1-Flash (Vertex AI) et Gemini, métriques CER, WER, temps et coût par page. |
 | QA-09 | Une évaluation des résumés DOIT être maintenue dans `benchmarks/summaries/` : fidélité et couverture par LLM juge, comparaison avec une base extractive, échantillonnage humain. Les scores DOIVENT être publiés dans Langfuse (OBS-15). |
 
 ---
@@ -1118,8 +1118,8 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-01 | Architecture ports et adaptateurs, noyau sans dépendance GCP | Acceptée |
 | DEC-02 | Dépôt exécutable (uv, Docker), pas de bibliothèque publiée | Acceptée |
 | DEC-03 | API directe de DeepSeek pour les LLM, en local comme dans le cloud | Acceptée |
-| DEC-04 | DeepSeek-OCR via Vertex AI (us-central1) pour la vision, Gemini en option | Acceptée |
-| DEC-05 | Docling + Tesseract pour l'extraction, DeepSeek-OCR en repli | Acceptée |
+| DEC-04 | DeepSeek-OCR via Vertex AI (us-central1) pour la vision, Gemini en option | Remplacée par DEC-23 |
+| DEC-05 | Docling + Tesseract pour l'extraction, modèle de vision en repli | Acceptée |
 | DEC-06 | Cloud Storage pour les fichiers, Firestore pour l'état | Acceptée |
 | DEC-07 | Cloud Run (service + jobs), Pub/Sub, Cloud Scheduler | Acceptée |
 | DEC-08 | TDM en deux tours : brouillon puis vérification approximative | Acceptée |
@@ -1137,6 +1137,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-20 | Traitement simplifié des articles et documents courts (pas de TDM, un seul résumé) | Acceptée |
 | DEC-21 | Repli vision de P5 désactivé par défaut, pour réduire le coût | Acceptée |
 | DEC-22 | Gabarits de prompts rendus avec Jinja2 (`StrictUndefined`) | Acceptée |
+| DEC-23 | Vision par DeepSeek-V4.1-Flash géré sur Vertex AI (région `global`, point d'accès compatible OpenAI), modèle configurable | Acceptée |
 
 ---
 
@@ -1168,3 +1169,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.2.0 | 2026-11-30 | H. AL SAIED | Suppression de la découpe d'une page double parmi les rectifications de couverture (P2-04, UI-15) et du PDF à couverture en page double dans le corpus de référence (QA-04) ; le recadrage reste disponible |
 | 1.3.0 | 2026-11-30 | H. AL SAIED | Nouvelles tentatives : 3 reprises après l'appel initial (STEP-08, `retries.max_attempts: 4`) ; estimation approximative des tokens admise (AI-05) ; génération Langfuse explicite pour DeepSeek, sans l'intégration du client OpenAI (OBS-09) ; gabarits de prompts en Jinja2 (DEC-22, ADR-022) |
 | 1.4.0 | 2026-11-30 | H. AL SAIED | Tableau des transitions d'états du document (SEQ-12, §5.3) ; dossiers d'étape alignés sur l'arborescence de NAM-10 (STEP-02) ; langue principale indéterminée signalée au lieu d'être traduite (P11-03) ; définition d'un titre XMP exploitable (NAM-02) |
+| 1.5.0 | 2026-11-30 | H. AL SAIED | Vision : DeepSeek-OCR (`deepseek-ocr-maas`) ne figure plus parmi les modèles gérés de Vertex AI ; remplacement par DeepSeek-V4.1-Flash (`deepseek-v4.1-flash-maas`, région `global`) via le point d'accès compatible OpenAI (AI-02, ARCH-23, P5-08, OBS-10, INF-03, QA-08, §10, DEC-23 remplaçant DEC-04, ADR-023) |
