@@ -27,3 +27,9 @@ class ArtifactNotFoundError(DelonghiError):
     """No artifact exists at the requested logical path (ARCH-20)."""
 
     code = "ARTIFACT_NOT_FOUND"
+
+
+class UndeterminedLanguageError(DelonghiError):
+    """The main language is unknown (`und`), so a value depending on it cannot be derived."""
+
+    code = "UNDETERMINED_LANGUAGE"

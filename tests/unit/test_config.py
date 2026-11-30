@@ -22,7 +22,7 @@ from delonghi.core.config import (
     resolve_llm_schedule,
     resolve_translation_targets,
 )
-from delonghi.core.errors import ConfigError, DelonghiError
+from delonghi.core.errors import ConfigError, DelonghiError, UndeterminedLanguageError
 from delonghi.core.models import Environment, JobMode, LlmSchedule, ReviewGate
 from delonghi.core.schema_export import render_schemas
 
@@ -288,12 +288,26 @@ def test_head_pages_explicit_value_wins() -> None:
         ("fra", ["eng", "ara"]),
         ("eng", ["fra", "ara"]),
         ("ara", ["fra", "eng"]),
-        ("und", ["fra", "eng", "ara"]),
     ],
 )
 def test_translation_targets_auto(main_language: str, expected: list[str]) -> None:
     """Vérifie P11-03 : `targets: auto` donne les langues de {fra, eng, ara} différentes de la langue principale."""
     assert resolve_translation_targets("auto", main_language) == expected
+
+
+@pytest.mark.parametrize("main_language", ["und", "deu", ""])
+def test_translation_targets_auto_with_unknown_language_is_reported(main_language: str) -> None:
+    """Vérifie P11-03 : sans langue principale connue, `targets: auto` n'est pas résolu et le problème est signalé."""
+    with pytest.raises(UndeterminedLanguageError) as excinfo:
+        resolve_translation_targets("auto", main_language)
+
+    assert excinfo.value.code == "UNDETERMINED_LANGUAGE"
+    assert isinstance(excinfo.value, DelonghiError)
+
+
+def test_translation_targets_explicit_with_unknown_language_are_kept() -> None:
+    """Vérifie P11-03 : des cibles explicites restent utilisables même si la langue principale est `und`."""
+    assert resolve_translation_targets(["eng", "ara"], "und") == ["eng", "ara"]
 
 
 def test_translation_targets_explicit_excludes_main_language() -> None:

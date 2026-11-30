@@ -9,7 +9,7 @@ by the `resolve_*` functions once the context (document, job) is known.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 
@@ -25,7 +25,7 @@ from pydantic import (
 )
 from pydantic import Field as PydanticField
 
-from delonghi.core.errors import ConfigError
+from delonghi.core.errors import ConfigError, UndeterminedLanguageError
 from delonghi.core.models.enums import Environment, JobMode, LlmSchedule, ReviewGate
 
 PRESETS: tuple[str, ...] = ("fast", "quality", "arabic_scanned")
@@ -362,9 +362,18 @@ def resolve_translation_targets(
 ) -> list[SupportedLanguage]:
     """P11-03: languages of {fra, eng, ara} other than the main language.
 
-    With an undetermined main language (`und`), nothing is excluded: all three are targets.
+    `auto` needs a known main language: with `und` (P0-05) the targets cannot be
+    derived, so `UndeterminedLanguageError` is raised for the caller to report the
+    document instead of translating it. Explicit targets are kept as given.
     """
-    candidates = SUPPORTED_LANGUAGES if value == "auto" else value
+    if value == "auto":
+        if main_language not in SUPPORTED_LANGUAGES:
+            raise UndeterminedLanguageError(
+                f"cannot derive translation targets: main language is {main_language!r}"
+            )
+        candidates: Sequence[SupportedLanguage] = SUPPORTED_LANGUAGES
+    else:
+        candidates = value
     return [lang for lang in candidates if lang != main_language]
 
 
