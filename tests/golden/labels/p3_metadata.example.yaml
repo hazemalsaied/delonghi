@@ -1,0 +1,12 @@
+# Vérité de référence pour le critère d'acceptation de P3 (titre, auteurs, ISBN).
+# Copier en p3_metadata.yaml. `isbn` : ISBN-13 présents dans le document (liste vide sinon).
+fr-native-bookmarks.pdf:
+  scanned: false
+  title: ""
+  authors: []
+  isbn: []
+fr-scanned.pdf:
+  scanned: true
+  title: ""
+  authors: []
+  isbn: []

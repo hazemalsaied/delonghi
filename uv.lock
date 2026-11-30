@@ -258,6 +258,7 @@ source = { editable = "." }
 dependencies = [
     { name = "anyascii" },
     { name = "google-auth", extra = ["requests"] },
+    { name = "httpx" },
     { name = "jinja2" },
     { name = "langfuse" },
     { name = "openai" },
@@ -282,6 +283,7 @@ dev = [
 requires-dist = [
     { name = "anyascii", specifier = ">=0.3.2" },
     { name = "google-auth", extras = ["requests"], specifier = ">=2.40,<3" },
+    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "jinja2", specifier = ">=3.1,<4" },
     { name = "langfuse", specifier = ">=3,<4" },
     { name = "openai", specifier = ">=3.60,<4" },
