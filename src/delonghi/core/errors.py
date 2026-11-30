@@ -21,3 +21,9 @@ class ConfigError(DelonghiError):
     """The pipeline configuration cannot be read (CFG-02)."""
 
     code = "INVALID_CONFIG"
+
+
+class ArtifactNotFoundError(DelonghiError):
+    """No artifact exists at the requested logical path (ARCH-20)."""
+
+    code = "ARTIFACT_NOT_FOUND"

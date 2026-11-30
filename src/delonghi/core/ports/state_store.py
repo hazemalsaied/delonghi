@@ -1,0 +1,48 @@
+"""`StateStore` port: documents, jobs (with their steps), requests and users (ARCH-21)."""
+
+from __future__ import annotations
+
+from typing import Protocol, runtime_checkable
+
+from delonghi.core.models import (
+    Book,
+    DocumentState,
+    IngestionJob,
+    IngestionRequest,
+    RequestStatus,
+    StepStatus,
+    User,
+)
+
+
+@runtime_checkable
+class StateStore(Protocol):
+    """Persistent state. `save_*` inserts or replaces; `get_*` returns `None` when absent."""
+
+    def get_book(self, slug: str) -> Book | None: ...
+
+    def save_book(self, book: Book) -> None: ...
+
+    def list_books(
+        self, *, state: DocumentState | None = None, owner_id: str | None = None
+    ) -> list[Book]: ...
+
+    def get_job(self, job_id: str) -> IngestionJob | None: ...
+
+    def save_job(self, job: IngestionJob) -> None: ...
+
+    def list_jobs(
+        self, *, slug: str | None = None, status: StepStatus | None = None
+    ) -> list[IngestionJob]: ...
+
+    def get_request(self, request_id: str) -> IngestionRequest | None: ...
+
+    def save_request(self, request: IngestionRequest) -> None: ...
+
+    def list_requests(
+        self, *, status: RequestStatus | None = None, user_id: str | None = None
+    ) -> list[IngestionRequest]: ...
+
+    def get_user(self, user_id: str) -> User | None: ...
+
+    def save_user(self, user: User) -> None: ...

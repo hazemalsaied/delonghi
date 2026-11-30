@@ -56,8 +56,9 @@ docstring-code-format = true
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src"]
-mypy_path = "src"
+files = ["src", "tests/fakes"]
+mypy_path = ["src", "."]
+explicit_package_bases = true
 strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]

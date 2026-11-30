@@ -1,0 +1,191 @@
+"""In-memory fakes of the infrastructure ports (ARCH-30)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
+
+from pydantic import BaseModel
+
+from delonghi.core.errors import ArtifactNotFoundError
+from delonghi.core.models import (
+    Book,
+    DocumentState,
+    IngestionJob,
+    IngestionRequest,
+    RequestStatus,
+    StepStatus,
+    UsageRecord,
+    User,
+)
+from delonghi.core.ports import (
+    Event,
+    ExternalRecord,
+    MetadataQuery,
+    OcrResult,
+    check_logical_path,
+)
+
+DEFAULT_NOW = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
+"""A Monday, 12:00 UTC: off-peak for DeepSeek (SCH-02)."""
+
+
+def _copy[M: BaseModel](model: M) -> M:
+    return model.model_copy(deep=True)
+
+
+class FakeStorage:
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+
+    def read(self, path: str) -> bytes:
+        try:
+            return self.files[check_logical_path(path)]
+        except KeyError:
+            raise ArtifactNotFoundError(f"no artifact at {path}") from None
+
+    def write(self, path: str, data: bytes) -> None:
+        self.files[check_logical_path(path)] = bytes(data)
+
+    def exists(self, path: str) -> bool:
+        return check_logical_path(path) in self.files
+
+    def list(self, prefix: str) -> list[str]:
+        return sorted(p for p in self.files if p.startswith(prefix))
+
+
+class FakeStateStore:
+    def __init__(self) -> None:
+        self.books: dict[str, Book] = {}
+        self.jobs: dict[str, IngestionJob] = {}
+        self.requests: dict[str, IngestionRequest] = {}
+        self.users: dict[str, User] = {}
+
+    def get_book(self, slug: str) -> Book | None:
+        book = self.books.get(slug)
+        return None if book is None else _copy(book)
+
+    def save_book(self, book: Book) -> None:
+        self.books[book.slug] = _copy(book)
+
+    def list_books(
+        self, *, state: DocumentState | None = None, owner_id: str | None = None
+    ) -> list[Book]:
+        return [
+            _copy(b)
+            for _, b in sorted(self.books.items())
+            if (state is None or b.state == state) and (owner_id is None or b.owner_id == owner_id)
+        ]
+
+    def get_job(self, job_id: str) -> IngestionJob | None:
+        job = self.jobs.get(job_id)
+        return None if job is None else _copy(job)
+
+    def save_job(self, job: IngestionJob) -> None:
+        self.jobs[job.id] = _copy(job)
+
+    def list_jobs(
+        self, *, slug: str | None = None, status: StepStatus | None = None
+    ) -> list[IngestionJob]:
+        return [
+            _copy(j)
+            for _, j in sorted(self.jobs.items())
+            if (slug is None or j.slug == slug) and (status is None or j.status == status)
+        ]
+
+    def get_request(self, request_id: str) -> IngestionRequest | None:
+        request = self.requests.get(request_id)
+        return None if request is None else _copy(request)
+
+    def save_request(self, request: IngestionRequest) -> None:
+        self.requests[request.id] = _copy(request)
+
+    def list_requests(
+        self, *, status: RequestStatus | None = None, user_id: str | None = None
+    ) -> list[IngestionRequest]:
+        return [
+            _copy(r)
+            for _, r in sorted(self.requests.items())
+            if (status is None or r.status == status) and (user_id is None or r.user_id == user_id)
+        ]
+
+    def get_user(self, user_id: str) -> User | None:
+        user = self.users.get(user_id)
+        return None if user is None else _copy(user)
+
+    def save_user(self, user: User) -> None:
+        self.users[user.id] = _copy(user)
+
+
+class FakeUsageLedger:
+    def __init__(self) -> None:
+        self.entries: list[tuple[str, UsageRecord]] = []
+
+    def record(self, record: UsageRecord) -> str:
+        record_id = f"usage-{len(self.entries) + 1}"
+        self.entries.append((record_id, _copy(record)))
+        return record_id
+
+    def list_records(
+        self, *, slug: str | None = None, version: int | None = None
+    ) -> list[UsageRecord]:
+        return [
+            _copy(r)
+            for _, r in self.entries
+            if (slug is None or r.slug == slug) and (version is None or r.version == version)
+        ]
+
+
+class FakeClock:
+    def __init__(self, start: datetime = DEFAULT_NOW) -> None:
+        if start.tzinfo is None:
+            raise ValueError("FakeClock needs a timezone-aware datetime")
+        self._now = start
+
+    def now(self) -> datetime:
+        return self._now
+
+    def advance(self, delta: timedelta) -> None:
+        self._now += delta
+
+    def set(self, moment: datetime) -> None:
+        if moment.tzinfo is None:
+            raise ValueError("FakeClock needs a timezone-aware datetime")
+        self._now = moment
+
+
+class FakeEventPublisher:
+    def __init__(self) -> None:
+        self.events: list[Event] = []
+
+    def publish(self, event: Event) -> None:
+        self.events.append(_copy(event))
+
+
+class FakeOcrEngine:
+    """Replays `results` in order, then repeats the last one (or an empty page)."""
+
+    def __init__(self, results: Sequence[OcrResult] = ()) -> None:
+        self.results = list(results)
+        self.calls: list[list[str]] = []
+
+    def recognize(self, image: bytes, *, languages: Sequence[str]) -> OcrResult:
+        self.calls.append(list(languages))
+        if not self.results:
+            return OcrResult(text="", confidence=0.0)
+        return self.results.pop(0) if len(self.results) > 1 else self.results[0]
+
+
+class FakeMetadataSource:
+    def __init__(self, name: str = "openlibrary", records: Sequence[ExternalRecord] = ()) -> None:
+        self._name = name
+        self.records = list(records)
+        self.queries: list[MetadataQuery] = []
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    def lookup(self, query: MetadataQuery) -> list[ExternalRecord]:
+        self.queries.append(query)
+        return [_copy(r) for r in self.records]
