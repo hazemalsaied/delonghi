@@ -14,7 +14,6 @@ Tant qu'un fichier manque, les tests golden qui en dépendent sont ignorés (`sk
 | `ar-scanned-no-bookmarks.pdf` | PDF arabe scanné sans signets, chiffres indiens | P4-03, P4-05, P6-03, NFR-ML-02 | Bibliothèques numériques arabes d'œuvres libres de droits (statut à vérifier) |
 | `fr-toc-at-end.pdf` | Livre français avec table des matières en fin de volume | P1-02 | Gallica |
 | `roman-numerals-offset.pdf` | Pages liminaires en chiffres romains, décalage de pagination, planches hors texte | P6-03, P6-04, P6-07 | Gallica, Internet Archive |
-| `double-page-cover.pdf` | Couverture scannée en page double | P2-03, P2-04 | Internet Archive |
 | `article-short.pdf` | Article de moins de 25 pages sans TDM | P3-09, P8-09, P9-08 | arXiv ou HAL (licence ouverte) |
 
 ## Recommandations

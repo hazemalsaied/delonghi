@@ -39,3 +39,5 @@ infra/**/*.tfvars
 .DS_Store
 .idea/
 .vscode/
+demo/sources/*.pdf 
+test/corpus/*.pdf 

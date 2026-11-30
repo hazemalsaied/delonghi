@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.1.1 |
+| Version | 1.2.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-11-26 |
+| Date | 2026-11-30 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -413,7 +413,7 @@ runs/{slug}/
 | P2-01 | L'étape DOIT sélectionner la première page classée `cover` par P1, ou à défaut la page 1. |
 | P2-02 | L'étape DOIT produire deux rendus WebP : grand format (hauteur 1200 px) et vignette (hauteur 300 px). |
 | P2-03 | L'étape NE DOIT PAS tenter de détecter automatiquement les pages doubles ou les couvertures décalées. |
-| P2-04 | Le système DOIT permettre les rectifications suivantes : sélection d'une autre page, découpe d'une page double (moitié gauche ou droite), recadrage, téléversement d'une image, récupération via ISBN (OpenLibrary Covers). |
+| P2-04 | Le système DOIT permettre les rectifications suivantes : sélection d'une autre page, recadrage, téléversement d'une image, récupération via ISBN (OpenLibrary Covers). |
 | P2-05 | Une rectification DOIT être enregistrée avec la provenance `manual` et l'opération appliquée. |
 | P2-06 | *Supprimée en v1.1.0.* |
 | P2-07 | Après un batch, l'utilisateur DOIT pouvoir ouvrir individuellement chaque document du batch et y appliquer les rectifications de P2-04, comme pour un document One Shot. |
@@ -967,7 +967,7 @@ limits:
 | UI-12 | Lecteur | PDF original et contenu extrait côte à côte, synchronisés par page. Panneau latéral : TDM, structure, plan de résumés, résumés, métadonnées, traductions, chunks. |
 | UI-13 | Fiche du document | Métadonnées explicites et implicites éditables, avec provenance et confiance. Registre de consommation (tableau et graphique par étape et par modèle). |
 | UI-14 | Correction de la TDM | Images des pages classées `toc` (avec zoom) affichées à côté de la TDM éditable (titre, niveau, numéro déclaré, page PDF). Entrées `shifted`, `fuzzy` et `missing` mises en évidence. Accès à la page PDF de chaque entrée. Action de validation qui relance les étapes en aval. |
-| UI-15 | Couverture | Galerie des vignettes de P1, sélection d'une autre page, découpe d'une page double (gauche ou droite), recadrage, téléversement, récupération par ISBN. Accessible pour chaque document, y compris issu d'un batch (P2-07). |
+| UI-15 | Couverture | Galerie des vignettes de P1, sélection d'une autre page, recadrage, téléversement, récupération par ISBN. Accessible pour chaque document, y compris issu d'un batch (P2-07). |
 | UI-16 | Plan de résumés | Unités avec titre, nœuds, taille et justification. Fusion, scission, renommage, validation. |
 | UI-17 | Traduction | Sélection d'un nœud, d'une langue cible et d'un profil, puis lancement. Affichage des traductions et des écarts (`issues`). |
 | UI-18 | Profils de traduction | Création et modification : consignes, glossaire (import et export CSV), modèle, partage. |
@@ -1084,7 +1084,7 @@ limits:
 | QA-01 | Le développement DOIT suivre une démarche TDD : les tests d'une exigence DOIVENT être écrits avant son implémentation. |
 | QA-02 | Chaque exigence testable DOIT être couverte par au moins un test qui cite son identifiant. |
 | QA-03 | La couverture du code de `delonghi.core` DOIT être d'au moins 85 %. |
-| QA-04 | Un corpus de référence DOIT être constitué dans `tests/corpus/` avec au minimum : un PDF natif français avec signets ; un PDF natif anglais sans signets ; un PDF scanné français ; un PDF arabe scanné sans signets ; un PDF avec TDM en fin de volume ; un PDF avec pages liminaires en chiffres romains et décalage de pagination ; un PDF dont la couverture est une page double. Tous DOIVENT être libres de droits. |
+| QA-04 | Un corpus de référence DOIT être constitué dans `tests/corpus/` avec au minimum : un PDF natif français avec signets ; un PDF natif anglais sans signets ; un PDF scanné français ; un PDF arabe scanné sans signets ; un PDF avec TDM en fin de volume ; un PDF avec pages liminaires en chiffres romains et décalage de pagination. Tous DOIVENT être libres de droits. |
 | QA-05 | Les sorties attendues du corpus (tests golden) DOIVENT être versionnées dans `tests/golden/`. |
 | QA-06 | Les appels aux modèles DOIVENT être enregistrés puis rejoués dans les tests (cassettes). Les tests NE DOIVENT effectuer aucun appel réseau, sauf ceux marqués `@pytest.mark.live`. |
 | QA-07 | Le code DOIT passer `ruff` (lint et format) et `mypy --strict` sur `delonghi.core`. |
@@ -1148,3 +1148,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.0.0 | 2026-11-26 | H. AL SAIED | Version initiale de référence, issue des spécifications de conception v0.1 et v1.0 |
 | 1.1.0 | 2026-11-28 | H. AL SAIED | Ajout de l'observabilité Langfuse (port `Tracer`, §17.2, OBS-01 à OBS-18) ; pipeline en deux séquences avec validation humaine (§5.3, SEQ) ; traitement des articles (P3-08 à P3-10) ; `original_publication_year` ; analyse des dernières pages conditionnelle (P1-02) ; suppression de P2-06 ; conservation des notes, images, tableaux et figures par page (P5) ; repli vision désactivé par défaut (P5-08) ; longueurs des résumés en tokens (P9-06) |
 | 1.1.1 | 2026-11-29 | H. AL SAIED | Clarification : clé `limits.max_upload_mb` dans la configuration de référence (NFR-22) ; réordonnancement des lignes P5 et P9 |
+| 1.2.0 | 2026-11-30 | H. AL SAIED | Suppression de la découpe d'une page double parmi les rectifications de couverture (P2-04, UI-15) et du PDF à couverture en page double dans le corpus de référence (QA-04) ; le recadrage reste disponible |
