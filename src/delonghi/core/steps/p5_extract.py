@@ -17,6 +17,14 @@ call `"1"`, text `"Texte."`); the block holding the call is the first other bloc
 (not a footnote) on the page whose text contains that marker and that carries an `id`
 (set by the extractor) — a best-effort, documented heuristic, since the spec marks it
 « quand détectable » (P5-14).
+
+Vision fallback (P5-08, P5-09, P5-11, ADR-021) is disabled by default (`fallback:
+none`): pages under `min_confidence` are left as extracted and marked
+`low_confidence`. With `fallback: vision`, those pages are reprocessed by the
+`VisionProvider`; `force_vision_pages`/`force_vision_all` reprocess specific pages or
+the whole document regardless of `fallback`. A reprocessed page's flow text is
+replaced by the vision transcription, its `engine` becomes `vision:{model}`, and it is
+marked `ocr_fallback`.
 """
 
 from __future__ import annotations
@@ -25,10 +33,12 @@ import itertools
 from collections.abc import Iterator, Sequence
 
 from delonghi.core import paths
-from delonghi.core.artifacts import write_json, write_jsonl
-from delonghi.core.config import ExtractConfig
+from delonghi.core.artifacts import read_model, write_json, write_jsonl
+from delonghi.core.config import ExtractConfig, OcrConfig
+from delonghi.core.errors import InvalidModelOutputError
 from delonghi.core.models import (
     BlockType,
+    Diagnosis,
     DoclingExtraction,
     Element,
     ExtractedBlock,
@@ -40,7 +50,8 @@ from delonghi.core.models import (
     TableCell,
     TableElement,
 )
-from delonghi.core.ports import PdfDocument
+from delonghi.core.ports import CallContext, PdfDocument, VisionRequest
+from delonghi.core.prompts import PromptRegistry
 from delonghi.core.steps.base import StepContext, StepResult
 from delonghi.core.text.cleanup import clean_text, find_printed_page_number, remove_repeated_blocks
 
@@ -49,6 +60,9 @@ DOCLING_FILE = "docling.json"
 PAGES_FILE = "pages.jsonl"
 IMAGE_DPI = 200
 """Page render resolution for cropping images, figures and table captures (P5-15, P5-16)."""
+
+VISION_PROMPT = ("p5_extract_vision", 1)
+"""Vision fallback prompt (P5-08, P5-09)."""
 
 _IMAGE_TYPES = (BlockType.IMAGE, BlockType.FIGURE)
 _KEEP_KEY = {
@@ -127,6 +141,12 @@ def _table_html(rows: int, cols: int, cells: Sequence[TableCell]) -> str:
     return "<table><tbody>" + "".join(rows_html) + "</tbody></table>"
 
 
+def _needs_vision(ocr: OcrConfig, page: ExtractedPage) -> bool:
+    if ocr.force_vision_all or page.index in ocr.force_vision_pages:
+        return True
+    return ocr.fallback == "vision" and page.confidence < ocr.min_confidence
+
+
 class ExtractStep:
     id = STEP_ID
     name = "extract"
@@ -176,16 +196,54 @@ class ExtractStep:
         found = find_printed_page_number(original.blocks)
         raw, system, value = found if found else (None, NumberingSystem.NONE, None)
         elements = self._elements(ctx, document, original, settings.keep, element_ids, artifacts)
+        ocr = settings.ocr
+        if _needs_vision(ocr, original):
+            text, engine = self._vision_fallback(ctx, document, original)
+            ocr_fallback, low_confidence = True, False
+        else:
+            text = clean_text("\n".join(block.text for block in flow.blocks))
+            engine = original.engine
+            ocr_fallback = False
+            low_confidence = ocr.fallback == "none" and original.confidence < ocr.min_confidence
         return PageText(
             index=original.index,
-            text=clean_text("\n".join(block.text for block in flow.blocks)),
-            engine=original.engine,
+            text=text,
+            engine=engine,
             confidence=original.confidence,
             printed_page_raw=raw,
             printed_page_system=system,
             printed_page_value=value,
             elements=elements,
+            low_confidence=low_confidence,
+            ocr_fallback=ocr_fallback,
         )
+
+    def _vision_fallback(
+        self, ctx: StepContext, document: PdfDocument, page: ExtractedPage
+    ) -> tuple[str, str]:
+        """Reprocess one page's flow text with the `VisionProvider` (P5-08, P5-09, P5-11)."""
+        diagnosis = read_model(ctx.storage, ctx.artifact_of("P0", "diagnosis.json"), Diagnosis)
+        prompts = ctx.prompts or PromptRegistry.from_repository()
+        rendered = prompts.get(*VISION_PROMPT).render(
+            main_language=diagnosis.main_language, page_index=page.index
+        )
+        image = document.render(page.index, dpi=IMAGE_DPI)
+        response = ctx.ports.vision.analyze(
+            VisionRequest(
+                context=CallContext(slug=ctx.slug, version=ctx.version, step=STEP_ID),
+                prompt_name=rendered.name,
+                prompt_version=rendered.version,
+                prompt=f"{rendered.system}\n\n{rendered.user}".strip(),
+                image=image,
+                media_type="image/png",
+                page_index=page.index,
+            )
+        )
+        if not response.text.strip():
+            raise InvalidModelOutputError(
+                f"{rendered.name}: empty vision transcription for page {page.index}"
+            )
+        return clean_text(response.text), f"vision:{ctx.ports.vision.model}"
 
     def _elements(
         self,

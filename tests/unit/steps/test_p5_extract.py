@@ -8,15 +8,18 @@ from typing import Any
 import pytest
 
 from delonghi.core import paths
-from delonghi.core.artifacts import read_jsonl, read_model
+from delonghi.core.artifacts import read_jsonl, read_model, write_json
 from delonghi.core.config import load_config
 from delonghi.core.container import Ports, build_ports
 from delonghi.core.models import (
     BoundingBox,
+    Diagnosis,
     DoclingExtraction,
+    DocType,
     ExtractedBlock,
     ExtractedPage,
     NumberingSystem,
+    PageDiagnosis,
     PageText,
     StepStatus,
 )
@@ -44,7 +47,10 @@ def _block(
 
 
 def _setup(
-    pages: list[ExtractedPage], *, config_layer: dict[str, Any] | None = None
+    pages: list[ExtractedPage],
+    *,
+    config_layer: dict[str, Any] | None = None,
+    main_language: str = "fra",
 ) -> tuple[StepContext, Ports, FakeExtractor]:
     extractor = FakeExtractor(pages)
     registry = fake_registry()
@@ -52,6 +58,28 @@ def _setup(
     config = load_config(config_layer or {})
     ports = build_ports(config, registry)
     ports.storage.write(paths.source_pdf(SLUG), b"%PDF-1.7 fake content")
+    diagnosis = Diagnosis(
+        slug=SLUG,
+        sha256="a" * 64,
+        original_filename="x.pdf",
+        file_size=4,
+        page_count=len(pages),
+        pages=[
+            PageDiagnosis(
+                index=p.index,
+                width=595,
+                height=842,
+                char_count=40,
+                alnum_count=40,
+                has_text_layer=True,
+            )
+            for p in pages
+        ],
+        text_page_ratio=1.0,
+        doc_type=DocType.NATIVE,
+        main_language=main_language,
+    )
+    write_json(ports.storage, paths.step_file(SLUG, 1, "P0", "diagnosis.json"), diagnosis)
     ctx = StepContext(slug=SLUG, version=1, step_id="P5", config=config, ports=ports, prompts=None)
     return ctx, ports, extractor
 

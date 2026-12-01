@@ -142,10 +142,10 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P5-05 | T-024 | unit/steps/test_p5_extract.py::test_page_without_a_printed_number_has_none_values, unit/steps/test_p5_extract.py::test_printed_page_numbers_are_kept_with_their_system, unit/test_cleanup.py::test_a_digit_only_block_in_the_body_is_not_a_page_number, unit/test_cleanup.py::test_finds_a_roman_page_number_in_the_header, unit/test_cleanup.py::test_finds_an_arabic_page_number_in_the_footer, unit/test_cleanup.py::test_footer_number_wins_over_an_unrelated_header_number, unit/test_cleanup.py::test_no_header_or_footer_block_gives_no_page_number, unit/test_cleanup.py::test_non_numeric_running_footer_is_not_a_page_number | testée |
 | P5-06 | T-024 | unit/steps/test_p5_extract.py::test_pages_jsonl_text_is_dehyphenated_and_nfc_normalized, unit/test_cleanup.py::test_clean_text_dehyphenates_then_normalizes, unit/test_cleanup.py::test_clean_text_normalizes_to_nfc, unit/test_cleanup.py::test_dehyphenate_rejoins_words_split_at_line_end | testée |
 | P5-07 | T-024 | unit/steps/test_p5_extract.py::test_each_page_keeps_its_engine_and_confidence | testée |
-| P5-08 | T-026 | — | à faire |
-| P5-09 | T-026 | — | à faire |
+| P5-08 | T-026 | unit/steps/test_p5_vision_fallback.py::test_fallback_none_leaves_sufficiently_confident_pages_unmarked, unit/steps/test_p5_vision_fallback.py::test_fallback_none_marks_low_confidence_pages, unit/steps/test_p5_vision_fallback.py::test_fallback_none_never_calls_the_vision_provider, unit/steps/test_p5_vision_fallback.py::test_fallback_vision_exact_threshold_is_not_reprocessed, unit/steps/test_p5_vision_fallback.py::test_fallback_vision_only_reprocesses_pages_below_min_confidence, unit/steps/test_p5_vision_fallback.py::test_vision_prompt_uses_the_document_main_language | testée |
+| P5-09 | T-026 | unit/steps/test_p5_vision_fallback.py::test_force_vision_all_reprocesses_every_page, unit/steps/test_p5_vision_fallback.py::test_force_vision_pages_ignores_sufficient_confidence, unit/steps/test_p5_vision_fallback.py::test_force_vision_pages_is_respected_even_with_fallback_none | testée |
 | P5-10 | T-024 | unit/steps/test_p5_extract.py::test_each_page_keeps_its_engine_and_confidence | testée |
-| P5-11 | T-026 | — | à faire |
+| P5-11 | T-026 | unit/steps/test_p5_vision_fallback.py::test_reprocessed_page_is_marked_ocr_fallback_with_the_vision_engine, unit/steps/test_p5_vision_fallback.py::test_untouched_page_is_not_marked_ocr_fallback | testée |
 | P5-12 | T-024 | unit/test_preload_docling_models.py::test_preload_only_fetches_the_layout_model | testée |
 | P5-13 | T-025 | unit/steps/test_p5_elements.py::test_elements_list_contains_every_kind_present_on_the_page, unit/steps/test_p5_elements.py::test_elements_list_is_empty_without_notes_images_tables_or_figures, unit/steps/test_p5_elements.py::test_keep_configuration_excludes_the_matching_kind | testée |
 | P5-14 | T-025 | unit/adapters/test_docling_extractor.py::test_every_block_gets_a_stable_unique_id, unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_elements.py::test_footnote_block_id_is_none_when_the_call_cannot_be_located, unit/steps/test_p5_elements.py::test_footnote_block_id_is_set_when_its_call_is_found_in_an_identified_block, unit/steps/test_p5_elements.py::test_footnote_element_keeps_its_call_text_and_page | testée |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 181 testées, 1 exemptées, 147 à faire.
+**329 exigences actives** : 184 testées, 1 exemptées, 144 à faire.

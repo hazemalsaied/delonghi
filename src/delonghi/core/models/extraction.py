@@ -113,3 +113,9 @@ class PageText(PersistedModel):
     printed_page_system: NumberingSystem = NumberingSystem.NONE
     printed_page_value: int | None = None
     elements: list[Element] = PydanticField(default_factory=list, description="P5-13.")
+    low_confidence: bool = PydanticField(
+        default=False, description="Below `min_confidence`, vision fallback disabled (P5-08)."
+    )
+    ocr_fallback: bool = PydanticField(
+        default=False, description="Reprocessed by the `VisionProvider` (P5-11)."
+    )
