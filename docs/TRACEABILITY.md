@@ -162,14 +162,14 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P6-08 | T-027 | unit/steps/test_p6_toc_verify.py::test_book_toc_and_page_offsets_are_seeded_from_the_verified_result, unit/test_sequences.py::test_alert_low_verified_ratio | testée |
 | P6-09 | T-027 | unit/steps/test_p6_toc_verify.py::test_book_toc_and_page_offsets_are_seeded_from_the_verified_result, unit/test_sequences.py::test_toc_edit_during_review_reruns_p7_p8_and_waits_again | testée |
 | P6-10 | T-027 | unit/steps/test_p6_toc_verify.py::test_article_is_skipped_without_reading_any_input_artifact | testée |
-| P7-01 | T-028 | — | à faire |
-| P7-02 | T-028 | — | à faire |
-| P7-03 | T-028 | — | à faire |
-| P7-04 | T-028 | — | à faire |
-| P7-05 | T-028 | — | à faire |
-| P7-06 | T-028 | — | à faire |
-| P7-07 | T-028 | — | à faire |
-| P7-08 | T-028 | — | à faire |
+| P7-01 | T-028 | unit/steps/test_p7_structure.py::test_tree_depth_follows_toc_levels_and_node_content_spans_to_next_title | testée |
+| P7-02 | T-028 | unit/steps/test_p7_structure.py::test_node_boundaries_are_contiguous | testée |
+| P7-03 | T-028 | unit/steps/test_p7_structure.py::test_node_kind_follows_toc_entry_kind_or_defaults_to_other | testée |
+| P7-04 | T-028 | unit/steps/test_p7_structure.py::test_node_ids_are_positional_and_stable_across_runs | testée |
+| P7-05 | T-028 | unit/steps/test_p7_structure.py::test_a_title_that_is_a_substring_of_a_larger_word_elsewhere_is_not_mismatched, unit/steps/test_p7_structure.py::test_tokens_own_plus_children_totals_equal_tokens_total_recursively | testée |
+| P7-06 | T-028 | unit/steps/test_p7_structure.py::test_content_before_first_toc_entry_becomes_a_front_matter_node, unit/steps/test_p7_structure.py::test_no_front_matter_node_when_first_entry_starts_at_the_beginning | testée |
+| P7-07 | T-028 | unit/steps/test_p7_structure.py::test_bibliography_and_index_nodes_are_not_summarizable_anywhere_in_the_tree | testée |
+| P7-08 | T-028 | unit/steps/test_p7_structure.py::test_article_tree_may_keep_docling_titles_as_non_summarizable_children, unit/steps/test_p7_structure.py::test_article_tree_reduces_to_a_single_other_root_covering_the_whole_document | testée |
 | P8-01 | T-029 | — | à faire |
 | P8-02 | T-029 | — | à faire |
 | P8-03 | T-029 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 193 testées, 1 exemptées, 135 à faire.
+**329 exigences actives** : 201 testées, 1 exemptées, 127 à faire.

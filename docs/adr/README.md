@@ -32,5 +32,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-026](ADR-026-port-imageprocessor.md) | Port ImageProcessor | DEC-26 | Acceptée |
 | [ADR-027](ADR-027-port-extractor.md) | Port Extractor, OCR de P5 piloté par Docling | DEC-27 | Acceptée |
 | [ADR-028](ADR-028-rapidfuzz-noyau.md) | `rapidfuzz` autorisé dans le noyau pour P6 | DEC-28 | Acceptée |
+| [ADR-029](ADR-029-tiktoken-noyau.md) | `tiktoken` autorisé dans le noyau pour le comptage de tokens | DEC-29 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

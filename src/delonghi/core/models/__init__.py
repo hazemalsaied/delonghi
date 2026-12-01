@@ -65,7 +65,7 @@ from delonghi.core.models.provenance import (
     merge_field,
     provenance_of,
 )
-from delonghi.core.models.structure import Node
+from delonghi.core.models.structure import Node, StructureTree
 from delonghi.core.models.summaries import Summary, SummaryPlan, SummaryUnit
 from delonghi.core.models.thematic import ImplicitEntity, ImplicitMetadata
 from delonghi.core.models.toc import (
@@ -140,6 +140,7 @@ __all__ = [
     "Sequence",
     "StepError",
     "StepStatus",
+    "StructureTree",
     "Summary",
     "SummaryLevel",
     "SummaryPlan",
