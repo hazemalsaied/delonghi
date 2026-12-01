@@ -54,6 +54,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-29 | T-004, T-010 | unit/adapters/test_tracers.py::test_noop_tracer_satisfies_port_and_does_nothing, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
 | ARCH-33 | T-016 | unit/adapters/test_pdf_reader.py::test_full_page_image_coverage, unit/adapters/test_pdf_reader.py::test_invalid_pdf_is_refused, unit/adapters/test_pdf_reader.py::test_pages_text_outline_info_and_xmp, unit/adapters/test_pdf_reader.py::test_reader_satisfies_port, unit/adapters/test_pdf_reader.py::test_render_needs_dpi_or_width, unit/adapters/test_pdf_reader.py::test_render_produces_a_valid_png, unit/adapters/test_pdf_reader.py::test_render_webp_at_width_and_image_coverage, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
 | ARCH-34 | T-019 | unit/adapters/test_image_ops.py::test_adapter_satisfies_port, unit/adapters/test_image_ops.py::test_crop_by_fractions, unit/adapters/test_image_ops.py::test_invalid_inputs_are_typed_errors, unit/adapters/test_image_ops.py::test_to_webp_keeps_aspect_ratio, unit/adapters/test_image_ops.py::test_transparent_and_palette_images_are_accepted, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
+| ARCH-35 | T-024 | unit/adapters/test_docling_extractor.py::test_docling_extractor_implements_the_extractor_protocol, unit/test_ports.py::test_core_exposes_the_ten_ports | testée |
 | ARCH-30 | T-004 | unit/test_ports.py::test_each_fake_satisfies_its_protocol, unit/test_ports.py::test_fake_llm_fails_when_script_is_exhausted, unit/test_ports.py::test_fake_llm_replays_scripted_replies_and_records_calls, unit/test_ports.py::test_fake_ocr_and_metadata_source_replay_scripts, unit/test_ports.py::test_fake_state_store_returns_copies, unit/test_ports.py::test_fake_state_store_saves_and_filters_books, unit/test_ports.py::test_fake_storage_round_trip_and_listing | testée |
 | ARCH-31 | T-004 | unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_custom_pricing_is_applied_to_ledger_and_trace, unit/test_ports.py::test_failed_llm_call_is_recorded_then_reraised, unit/test_ports.py::test_llm_call_feeds_usage_ledger_and_tracer, unit/test_ports.py::test_vision_call_feeds_ledger_and_tracer_without_image | testée |
 | ARCH-32 | T-004 | unit/adapters/test_vertex.py::test_container_wires_vertex_vision_from_configuration, unit/test_ports.py::test_adapter_selection_follows_configuration_and_runtime, unit/test_ports.py::test_container_builds_ports_from_configuration, unit/test_ports.py::test_container_wires_providers_to_shared_ledger_and_tracer, unit/test_ports.py::test_registry_entries_are_listed, unit/test_ports.py::test_registry_rejects_factory_returning_wrong_type, unit/test_ports.py::test_unknown_adapter_is_a_config_error | testée |
@@ -134,18 +135,18 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P4-07 | T-022 | unit/steps/test_p4_toc_draft.py::test_count_saturates_at_five_entries, unit/steps/test_p4_toc_draft.py::test_coverage_of_indic_numerals_and_bookmarks, unit/steps/test_p4_toc_draft.py::test_score_components_and_bounds, unit/steps/test_p4_toc_draft.py::test_score_exact_value, unit/steps/test_p4_toc_draft.py::test_score_penalizes_level_jumps, unit/steps/test_p4_toc_draft.py::test_score_penalizes_non_monotonic_pages, unit/steps/test_p4_toc_draft.py::test_score_rewards_a_monotonic_consistent_toc | testée |
 | P4-08 | T-022 | unit/steps/test_p4_toc_draft.py::test_empty_toc_for_a_book_is_toc_not_found, unit/steps/test_p4_toc_draft.py::test_model_returning_no_entry_is_toc_not_found | testée |
 | P4-09 | T-022 | unit/steps/test_p4_toc_draft.py::test_article_is_skipped | testée |
-| P5-01 | T-024 | — | à faire |
-| P5-02 | T-024 | — | à faire |
-| P5-03 | T-024 | — | à faire |
-| P5-04 | T-024 | — | à faire |
-| P5-05 | T-024 | — | à faire |
-| P5-06 | T-024 | — | à faire |
-| P5-07 | T-024 | — | à faire |
+| P5-01 | T-024 | unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_extract.py::test_source_pdf_bytes_and_languages_are_passed_to_the_extractor, unit/steps/test_p5_extract.py::test_step_writes_docling_json_and_pages_jsonl | testée |
+| P5-02 | T-024 | unit/adapters/test_docling_extractor.py::test_off_mode_never_calls_ocr_on_a_scanned_page, unit/steps/test_p5_extract.py::test_default_ocr_mode_is_auto, unit/steps/test_p5_extract.py::test_ocr_mode_is_forwarded_to_the_extractor | testée |
+| P5-03 | T-024 | unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_extract.py::test_docling_json_keeps_pages_in_order, unit/steps/test_p5_extract.py::test_every_block_keeps_its_type_level_text_page_and_bbox | testée |
+| P5-04 | T-024 | unit/steps/test_p5_extract.py::test_header_footer_removal_can_be_disabled_by_configuration, unit/steps/test_p5_extract.py::test_repeated_header_is_removed_from_the_pages_jsonl_flow, unit/test_cleanup.py::test_body_text_is_never_removed_even_if_repeated, unit/test_cleanup.py::test_identical_repeated_footer_is_removed_from_every_page, unit/test_cleanup.py::test_identical_repeated_header_is_removed_from_every_page, unit/test_cleanup.py::test_one_off_block_in_the_header_zone_is_kept | testée |
+| P5-05 | T-024 | unit/steps/test_p5_extract.py::test_page_without_a_printed_number_has_none_values, unit/steps/test_p5_extract.py::test_printed_page_numbers_are_kept_with_their_system, unit/test_cleanup.py::test_a_digit_only_block_in_the_body_is_not_a_page_number, unit/test_cleanup.py::test_finds_a_roman_page_number_in_the_header, unit/test_cleanup.py::test_finds_an_arabic_page_number_in_the_footer, unit/test_cleanup.py::test_footer_number_wins_over_an_unrelated_header_number, unit/test_cleanup.py::test_no_header_or_footer_block_gives_no_page_number, unit/test_cleanup.py::test_non_numeric_running_footer_is_not_a_page_number | testée |
+| P5-06 | T-024 | unit/steps/test_p5_extract.py::test_pages_jsonl_text_is_dehyphenated_and_nfc_normalized, unit/test_cleanup.py::test_clean_text_dehyphenates_then_normalizes, unit/test_cleanup.py::test_clean_text_normalizes_to_nfc, unit/test_cleanup.py::test_dehyphenate_rejoins_words_split_at_line_end | testée |
+| P5-07 | T-024 | unit/steps/test_p5_extract.py::test_each_page_keeps_its_engine_and_confidence | testée |
 | P5-08 | T-026 | — | à faire |
 | P5-09 | T-026 | — | à faire |
-| P5-10 | T-024 | — | à faire |
+| P5-10 | T-024 | unit/steps/test_p5_extract.py::test_each_page_keeps_its_engine_and_confidence | testée |
 | P5-11 | T-026 | — | à faire |
-| P5-12 | T-024 | — | à faire |
+| P5-12 | T-024 | unit/test_preload_docling_models.py::test_preload_only_fetches_the_layout_model | testée |
 | P5-13 | T-025 | — | à faire |
 | P5-14 | T-025 | — | à faire |
 | P5-15 | T-025 | — | à faire |
@@ -336,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**328 exigences actives** : 166 testées, 1 exemptées, 161 à faire.
+**329 exigences actives** : 176 testées, 1 exemptées, 152 à faire.

@@ -35,6 +35,14 @@ from delonghi.core.models.enums import (
     TranslationTargetType,
     UnitKind,
 )
+from delonghi.core.models.extraction import (
+    BlockType,
+    BoundingBox,
+    DoclingExtraction,
+    ExtractedBlock,
+    ExtractedPage,
+    PageText,
+)
 from delonghi.core.models.jobs import (
     IngestionJob,
     IngestionRequest,
@@ -72,8 +80,10 @@ from delonghi.core.models.user import Quotas, User
 
 __all__ = [
     "SCHEMA_VERSION",
+    "BlockType",
     "Book",
     "Bookmark",
+    "BoundingBox",
     "CallStatus",
     "Chunk",
     "CoreModel",
@@ -83,10 +93,13 @@ __all__ = [
     "CropBox",
     "Diagnosis",
     "DocType",
+    "DoclingExtraction",
     "DocumentKind",
     "DocumentState",
     "DraftEntry",
     "Environment",
+    "ExtractedBlock",
+    "ExtractedPage",
     "Field",
     "FieldAlternative",
     "GeneratedBy",
@@ -103,6 +116,7 @@ __all__ = [
     "NumberingSystem",
     "OffsetSegment",
     "PageDiagnosis",
+    "PageText",
     "PersistedModel",
     "PricingWindow",
     "Provenance",

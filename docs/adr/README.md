@@ -30,5 +30,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-024](ADR-024-port-pdfreader.md) | Port PdfReader et détection de langue heuristique | DEC-24 | Acceptée |
 | [ADR-025](ADR-025-pillow-tesseract-cli.md) | Images avec Pillow, OCR par le binaire Tesseract | DEC-25 | Acceptée |
 | [ADR-026](ADR-026-port-imageprocessor.md) | Port ImageProcessor | DEC-26 | Acceptée |
+| [ADR-027](ADR-027-port-extractor.md) | Port Extractor, OCR de P5 piloté par Docling | DEC-27 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

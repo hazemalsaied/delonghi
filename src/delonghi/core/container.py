@@ -19,6 +19,7 @@ from delonghi.core.models.base import CoreModel
 from delonghi.core.ports import (
     Clock,
     EventPublisher,
+    Extractor,
     ImageProcessor,
     LLMProvider,
     MetadataSource,
@@ -47,6 +48,7 @@ PortName = Literal[
     "vision",
     "pdf_reader",
     "image_processor",
+    "extractor",
 ]
 
 PORT_PROTOCOLS: dict[PortName, type] = {
@@ -62,6 +64,7 @@ PORT_PROTOCOLS: dict[PortName, type] = {
     "vision": VisionProvider,
     "pdf_reader": PdfReader,
     "image_processor": ImageProcessor,
+    "extractor": Extractor,
 }
 
 # Infrastructure adapters per runtime (§4.2: local column / cloud column).
@@ -96,6 +99,7 @@ class AdapterSelection(CoreModel):
     vision: ModelSpec
     pdf_reader: str = "pypdfium2"
     image_processor: str = "pillow"
+    extractor: str = "docling"
 
 
 def adapter_selection(config: PipelineConfig, runtime: Runtime = "local") -> AdapterSelection:
@@ -167,6 +171,7 @@ class Ports:
     recorder: ModelCallRecorder
     pdf_reader: PdfReader
     image_processor: ImageProcessor
+    extractor: Extractor
 
 
 def build_ports(
@@ -231,4 +236,5 @@ def build_ports(
         recorder=recorder,
         pdf_reader=cast(PdfReader, make("pdf_reader", chosen.pdf_reader)),
         image_processor=cast(ImageProcessor, make("image_processor", chosen.image_processor)),
+        extractor=cast(Extractor, make("extractor", chosen.extractor)),
     )

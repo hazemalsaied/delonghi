@@ -8,6 +8,7 @@ from delonghi.core.models.usage import UnitPrices
 from delonghi.core.ports.calls import CallContext, Pricing, TokenUsage
 from delonghi.core.ports.clock import Clock
 from delonghi.core.ports.events import Event, EventPublisher
+from delonghi.core.ports.extractor import Extractor, OcrMode
 from delonghi.core.ports.image import ImageProcessor
 from delonghi.core.ports.llm import ChatMessage, LLMProvider, LLMRequest, LLMResponse
 from delonghi.core.ports.metadata_source import ExternalRecord, MetadataQuery, MetadataSource
@@ -27,6 +28,7 @@ __all__ = [
     "Event",
     "EventPublisher",
     "ExternalRecord",
+    "Extractor",
     "GenerationEnd",
     "GenerationHandle",
     "GenerationStart",
@@ -37,6 +39,7 @@ __all__ = [
     "MetadataQuery",
     "MetadataSource",
     "OcrEngine",
+    "OcrMode",
     "OcrResult",
     "OcrWord",
     "PdfDocument",
