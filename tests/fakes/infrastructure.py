@@ -13,6 +13,7 @@ from delonghi.core.errors import ArtifactNotFoundError, ImageInvalidError, PdfEn
 from delonghi.core.models import (
     Book,
     DocumentState,
+    ExtractedPage,
     IngestionJob,
     IngestionRequest,
     RequestStatus,
@@ -25,6 +26,7 @@ from delonghi.core.ports import (
     Event,
     ExternalRecord,
     MetadataQuery,
+    OcrMode,
     OcrResult,
     PdfOutlineItem,
     PdfPageInfo,
@@ -199,6 +201,20 @@ class FakeOcrEngine:
         if not self.results:
             return OcrResult(text="", confidence=0.0)
         return self.results.pop(0) if len(self.results) > 1 else self.results[0]
+
+
+class FakeExtractor:
+    """Replays `pages` regardless of the PDF bytes given; records every call (ARCH-35)."""
+
+    def __init__(self, pages: Sequence[ExtractedPage] = ()) -> None:
+        self.pages = list(pages)
+        self.calls: list[tuple[bytes, OcrMode, list[str]]] = []
+
+    def extract(
+        self, data: bytes, *, mode: OcrMode, languages: Sequence[str]
+    ) -> list[ExtractedPage]:
+        self.calls.append((data, mode, list(languages)))
+        return self.pages
 
 
 class FakeMetadataSource:

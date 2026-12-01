@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-11-30 |
+| Date | 2026-12-01 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -203,6 +203,7 @@ Le noyau DOIT accéder aux services externes exclusivement par les ports suivant
 | ARCH-29 | `Tracer` | Traçage des appels aux modèles (sessions, traces, spans, générations) | `LangfuseTracer` si les clés sont configurées, sinon `NoopTracer` | `LangfuseTracer` |
 | ARCH-33 | `PdfReader` | Lecture des PDF : pages et dimensions, couche texte, rendu des pages en image, signets, métadonnées Info et XMP, détection du chiffrement | pypdfium2 | pypdfium2 (image Docker) |
 | ARCH-34 | `ImageProcessor` | Opérations d'image : dimensions, redimensionnement et encodage WebP, recadrage | Pillow | Pillow (image Docker) |
+| ARCH-35 | `Extractor` | Extraction structurée du contenu (blocs typés, page, boîte englobante) avec OCR | Docling (Tesseract) | Docling (Tesseract, image Docker) |
 
 | ID | Exigence |
 |----|----------|
@@ -1143,6 +1144,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-24 | Port `PdfReader` (adaptateur pypdfium2, XMP lu par recherche du paquet) et détection de langue heuristique, sans dépendance | Acceptée |
 | DEC-25 | Images avec Pillow (WebP, redimensionnement, recadrage) ; OCR par le binaire `tesseract` en sous-processus | Acceptée |
 | DEC-26 | Port `ImageProcessor` (adaptateur Pillow) pour les opérations d'image du noyau | Acceptée |
+| DEC-27 | Port `Extractor` (adaptateur Docling) pour l'extraction de P5 ; l'OCR y est piloté par Docling lui-même, pas par le port `OcrEngine` | Acceptée |
 
 ---
 
@@ -1179,3 +1181,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.6.1 | 2026-11-30 | H. AL SAIED | Décision DEC-25 et ADR-025 : Pillow pour les images des adaptateurs, Tesseract appelé par son binaire ; aucun changement de comportement |
 | 1.7.0 | 2026-11-30 | H. AL SAIED | P1-06 : deux appels au modèle léger au plus (premières pages, puis dernières pages si P1-02 l'exige), pour rendre P1-02 applicable d'après la classification |
 | 1.8.0 | 2026-11-30 | H. AL SAIED | Ajout du port `ImageProcessor` (ARCH-34, §4.2) pour les rendus et rectifications de couverture (P2) ; DEC-26 et ADR-026 |
+| 1.9.0 | 2026-12-01 | H. AL SAIED | Ajout du port `Extractor` (ARCH-35, §4.2) pour l'extraction Docling de P5 ; précision : l'OCR de P5 est piloté par Docling lui-même (`TesseractCliOcrOptions`), pas par le port `OcrEngine` (réservé à P1) ; DEC-27 et ADR-027, ADR-025 précisé en conséquence |

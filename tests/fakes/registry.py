@@ -7,6 +7,7 @@ from delonghi.core.model_calls import ModelCallRecorder
 from tests.fakes.infrastructure import (
     FakeClock,
     FakeEventPublisher,
+    FakeExtractor,
     FakeImageProcessor,
     FakeMetadataSource,
     FakeOcrEngine,
@@ -45,6 +46,7 @@ def fake_registry() -> AdapterRegistry:
     registry.register("ocr_engine", "tesseract", lambda ctx: FakeOcrEngine())
     registry.register("pdf_reader", "pypdfium2", lambda ctx: FakePdfReader())
     registry.register("image_processor", "pillow", lambda ctx: FakeImageProcessor())
+    registry.register("extractor", "docling", lambda ctx: FakeExtractor())
     for name in ("langfuse", "noop"):
         registry.register("tracer", name, lambda ctx: FakeTracer())
     for name in ("openlibrary", "googlebooks"):

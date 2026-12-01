@@ -7,6 +7,7 @@ Pydantic models keep their field order; plain mappings are written with sorted k
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel, JsonValue
@@ -33,3 +34,15 @@ def read_json(storage: Storage, path: str) -> Any:
 
 def read_model[M: BaseModel](storage: Storage, path: str, model: type[M]) -> M:
     return model.model_validate_json(storage.read(path))
+
+
+def write_jsonl(storage: Storage, path: str, items: Sequence[BaseModel]) -> None:
+    """One compact JSON object per line, UTF-8, final newline (P5-05, P5-07, P5-10)."""
+    lines = (json.dumps(item.model_dump(mode="json"), ensure_ascii=False) for item in items)
+    body = "".join(f"{line}\n" for line in lines)
+    storage.write(path, body.encode())
+
+
+def read_jsonl[M: BaseModel](storage: Storage, path: str, model: type[M]) -> list[M]:
+    text = storage.read(path).decode()
+    return [model.model_validate_json(line) for line in text.splitlines() if line.strip()]
