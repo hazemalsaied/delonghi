@@ -66,7 +66,14 @@ from delonghi.core.models.provenance import (
     provenance_of,
 )
 from delonghi.core.models.structure import Node, StructureTree
-from delonghi.core.models.summaries import Summary, SummaryPlan, SummaryUnit
+from delonghi.core.models.summaries import (
+    PlanDraft,
+    Summary,
+    SummaryPlan,
+    SummaryPlanResult,
+    SummaryUnit,
+    UnitDraft,
+)
 from delonghi.core.models.thematic import ImplicitEntity, ImplicitMetadata
 from delonghi.core.models.toc import (
     DraftEntry,
@@ -128,6 +135,7 @@ __all__ = [
     "PageDiagnosis",
     "PageText",
     "PersistedModel",
+    "PlanDraft",
     "PricingWindow",
     "Provenance",
     "QualityAlert",
@@ -144,6 +152,7 @@ __all__ = [
     "Summary",
     "SummaryLevel",
     "SummaryPlan",
+    "SummaryPlanResult",
     "SummaryStrategy",
     "SummaryUnit",
     "TableCell",
@@ -156,6 +165,7 @@ __all__ = [
     "TranslationIssue",
     "TranslationProfile",
     "TranslationTargetType",
+    "UnitDraft",
     "UnitKind",
     "UnitPrices",
     "UsageRecord",

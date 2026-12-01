@@ -170,15 +170,15 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P7-06 | T-028 | unit/steps/test_p7_structure.py::test_content_before_first_toc_entry_becomes_a_front_matter_node, unit/steps/test_p7_structure.py::test_no_front_matter_node_when_first_entry_starts_at_the_beginning | testée |
 | P7-07 | T-028 | unit/steps/test_p7_structure.py::test_bibliography_and_index_nodes_are_not_summarizable_anywhere_in_the_tree | testée |
 | P7-08 | T-028 | unit/steps/test_p7_structure.py::test_article_tree_may_keep_docling_titles_as_non_summarizable_children, unit/steps/test_p7_structure.py::test_article_tree_reduces_to_a_single_other_root_covering_the_whole_document | testée |
-| P8-01 | T-029 | — | à faire |
-| P8-02 | T-029 | — | à faire |
-| P8-03 | T-029 | — | à faire |
-| P8-04 | T-029 | — | à faire |
-| P8-05 | T-029 | — | à faire |
-| P8-06 | T-029 | — | à faire |
-| P8-07 | T-029 | — | à faire |
-| P8-08 | T-029 | — | à faire |
-| P8-09 | T-029 | — | à faire |
+| P8-01 | T-029 | unit/steps/test_p8_summary_plan.py::test_prompt_carries_node_titles_tokens_and_thresholds | testée |
+| P8-02 | T-029 | unit/steps/test_p8_summary_plan.py::test_valid_model_plan_is_kept_with_its_strategy_and_units | testée |
+| P8-03 | T-029 | unit/steps/test_p8_summary_plan.py::test_valid_model_plan_is_kept_with_its_strategy_and_units | testée |
+| P8-04 | T-029 | unit/steps/test_p8_summary_plan.py::test_only_the_light_llm_provider_is_called_no_embeddings | testée |
+| P8-05 | T-029 | unit/steps/test_p8_summary_plan.py::test_invalid_model_plan_is_replaced_and_marked_corrected, unit/test_plan_invariants.py::test_a_lone_oversized_node_from_the_model_is_split_without_being_a_correction, unit/test_plan_invariants.py::test_a_valid_plan_is_accepted_with_tokens_recomputed, unit/test_plan_invariants.py::test_rebuild_still_splits_a_lone_oversized_leaf_when_other_invariants_fail, unit/test_sequences.py::test_plan_edit_with_missing_coverage_is_corrected | testée |
+| P8-06 | T-029 | unit/test_plan_invariants.py::test_a_hand_edited_split_with_a_gap_is_rejected_and_rebuilt, unit/test_plan_invariants.py::test_a_lone_oversized_node_from_the_model_is_split_without_being_a_correction, unit/test_plan_invariants.py::test_rebuild_still_splits_a_lone_oversized_leaf_when_other_invariants_fail, unit/test_plan_invariants.py::test_split_leaf_breaks_an_oversized_node_at_paragraph_boundaries | testée |
+| P8-07 | T-029 | unit/steps/test_p8_summary_plan.py::test_levels_include_part_only_when_a_part_node_exists, unit/steps/test_p8_summary_plan.py::test_levels_include_part_when_a_part_node_is_present | testée |
+| P8-08 | T-029 | unit/test_plan_invariants.py::test_a_hand_edited_split_with_a_gap_is_rejected_and_rebuilt, unit/test_sequences.py::test_plan_can_only_be_revised_during_review, unit/test_sequences.py::test_plan_edit_during_review_is_revalidated_and_marked_manual, unit/test_sequences.py::test_plan_edit_with_missing_coverage_is_corrected | testée |
+| P8-09 | T-029 | unit/steps/test_p8_summary_plan.py::test_article_produces_a_single_unit_plan_without_calling_a_model | testée |
 | P9-01 | T-032 | — | à faire |
 | P9-02 | T-032 | — | à faire |
 | P9-03 | T-032 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 201 testées, 1 exemptées, 127 à faire.
+**329 exigences actives** : 210 testées, 1 exemptées, 118 à faire.

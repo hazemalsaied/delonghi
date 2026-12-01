@@ -3,56 +3,42 @@ name: p8_summary_plan
 version: 1
 step: P8
 model_role: light
-output_schema: delonghi.core.models.plan.SummaryPlanProposal
-variables: [title, main_language, min_tokens, max_tokens, nodes]
+output_schema: delonghi.core.models.summaries.PlanDraft
+variables: [nodes, min_tokens, max_tokens]
 ---
 
 ## System
 
-You design the summarization plan of a book from its structure. The plan decides which units of text will each receive a summary, before summaries are combined into higher levels (parts, then the whole book).
+You plan how to summarize a book, by grouping its structure nodes into units.
 
-You receive the structure tree: for each node, its id, type, level, title, total size in tokens, whether it can be summarized, and the first ~100 words of its text.
-
-Choose one strategy:
-- `chapters`: chapters have reasonable sizes; summarize each chapter.
-- `aggregate_small_chapters`: chapters are too small; group consecutive chapters (within existing parts, or into new synthetic parts if the book has none) and summarize each group.
-- `aggregate_sections`: the book only has sections, too small to be summarized alone; group consecutive sections into thematically coherent blocks.
-- `split_large_chapters`: some chapters are too large; split them along their sections.
-- `mixed`: a combination of the above.
-
-Hard constraints (they will be checked by code; a plan that breaks them is rejected):
-1. A unit only groups **consecutive** nodes.
-2. A unit never crosses the boundary of a `part` node.
-3. Every summarizable node is covered by **exactly one** unit.
-4. Each unit is between {{ min_tokens }} and {{ max_tokens }} tokens, unless an isolated node is shorter than the minimum and has no consecutive neighbour it could be grouped with.
-5. Nodes with `summarizable: false` (bibliography, index) are not included.
-
-Grouping must be driven by meaning: use titles and opening words to keep together nodes that deal with the same topic. Give a short rationale for each unit and for the overall strategy. Unit titles are written in the language of the book ({{ main_language }}).
+Rules:
+- Pick a strategy among: chapters, aggregate_small_chapters, aggregate_sections, split_large_chapters, mixed.
+- Return every node listed below in exactly one unit, in the same reading order, each unit covering one contiguous run of consecutive nodes.
+- A unit never mixes nodes that belong to different top-level parts.
+- Prefer units between `min_tokens` and `max_tokens`. A node shorter than `min_tokens` with no groupable neighbour (e.g. alone in its part, or followed by a much larger node) may stay on its own.
+- Use `kind: "node"` for a unit covering exactly one node, `"aggregate"` to merge several small, related nodes. A node too large to fit under `max_tokens` on its own still gets exactly one `"node"` unit here (never `"split"`: you only see its first 100 words, not enough to place an exact cut — the code splits it afterward, at its own paragraph boundaries).
+- `nodes` lists the covered node ids. `tokens` is your best estimate of the unit's token count from the sizes given below; the code recomputes the exact value afterward.
+- Never invent a node id that is not listed below.
 
 ## User
 
-Book: "{{ title }}" (language: {{ main_language }}).
-Size limits per unit: min {{ min_tokens }} tokens, max {{ max_tokens }} tokens.
+Nodes (id, kind, title, level, own text size in tokens, first 100 words):
+{% for n in nodes %}
+- {{ n.id }} [{{ n.kind }}] (level {{ n.level }}, {{ n.tokens_own }} tokens): {{ n.title }}
+  {{ n.excerpt }}
+{% endfor %}
 
-Structure (JSON):
-{{ nodes | tojson(indent=2) }}
+Thresholds: min_tokens={{ min_tokens }}, max_tokens={{ max_tokens }}.
 
 ## Output schema
 
 ```json
 {
-  "strategy": "aggregate_small_chapters",
-  "rationale": "18 short chapters grouped into 5 thematic synthetic parts.",
+  "strategy": "chapters",
+  "rationale": "Each chapter is already a reasonable size; two short appendices are merged.",
   "units": [
-    {
-      "id": "u01",
-      "kind": "synthetic_part",
-      "title": "Les fondements de l'État moderne",
-      "nodes": ["n02", "n03", "n04"],
-      "rationale": "Three chapters on the origins of the state.",
-      "parent_unit": null
-    }
-  ],
-  "levels": ["unit", "book"]
+    {"id": "u01", "kind": "node", "title": "Chapitre 1", "nodes": ["slug/n01"], "tokens": 3000, "rationale": "Standalone chapter."},
+    {"id": "u02", "kind": "aggregate", "title": "Annexes", "nodes": ["slug/n02", "slug/n03"], "tokens": 1200, "rationale": "Two short appendices merged."}
+  ]
 }
 ```

@@ -706,6 +706,12 @@
       "additionalProperties": false,
       "description": "Summary plan proposed by a model or edited by a user (P8).",
       "properties": {
+        "corrected": {
+          "default": false,
+          "description": "The model's plan violated an invariant and was corrected (P8-05).",
+          "title": "Corrected",
+          "type": "boolean"
+        },
         "generated_by": {
           "anyOf": [
             {
@@ -765,8 +771,34 @@
     },
     "SummaryUnit": {
       "additionalProperties": false,
-      "description": "A unit of the summary plan (P8-03).",
+      "description": "A unit of the summary plan (P8-03).\n\n`nodes` is a single-element list for a `split` unit: the one oversized node being\nsplit, with `char_start`/`char_end` giving this unit's own sub-range within that\nnode's range (`tree.json`), at a paragraph boundary (P8-06) — not part of P8-03's\nrequired fields, `None` for every other unit kind.",
       "properties": {
+        "char_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char End"
+        },
+        "char_start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char Start"
+        },
         "id": {
           "title": "Id",
           "type": "string"

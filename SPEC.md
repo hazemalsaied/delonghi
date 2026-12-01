@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.11.0 |
+| Version | 1.11.1 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-01 |
 | Auteur | Hazem AL SAIED |
@@ -544,7 +544,7 @@ runs/{slug}/
 
 ### P8 — `summary_plan`
 
-**Entrée** : `tree.json`. **Sortie** : `08_summary_plan/plan.json`.
+**Entrée** : `tree.json`, `docling.json` (P8-01 a besoin du texte propre de chaque nœud, que `tree.json` ne porte pas, seulement ses bornes de caractères). **Sortie** : `08_summary_plan/plan.json`.
 
 | ID | Exigence |
 |----|----------|
@@ -1186,3 +1186,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.9.0 | 2026-12-01 | H. AL SAIED | Ajout du port `Extractor` (ARCH-35, §4.2) pour l'extraction Docling de P5 ; précision : l'OCR de P5 est piloté par Docling lui-même (`TesseractCliOcrOptions`), pas par le port `OcrEngine` (réservé à P1) ; DEC-27 et ADR-027, ADR-025 précisé en conséquence |
 | 1.10.0 | 2026-12-01 | H. AL SAIED | `rapidfuzz` (requis par P6-01) autorisé comme dépendance pure du noyau, au même titre que `pyyaml`/`jinja2`/`anyascii`, sans port dédié ; DEC-28 et ADR-028 |
 | 1.11.0 | 2026-12-01 | H. AL SAIED | `tiktoken` (`cl100k_base`, requis par P7-05) autorisé comme dépendance pure du noyau pour le comptage de tokens, sans port dédié ; DEC-29 et ADR-029 |
+| 1.11.1 | 2026-12-01 | H. AL SAIED | Correction (sans changement de comportement) : la section P8 citait `tree.json` comme seule entrée, alors que P8-01 a besoin du texte propre de chaque nœud (absent de `tree.json`, qui ne porte que des bornes de caractères) ; `docling.json` ajouté à la liste des entrées de P8 |

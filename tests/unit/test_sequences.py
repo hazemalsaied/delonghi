@@ -9,7 +9,7 @@ from datetime import timedelta
 import pytest
 
 from delonghi.core import paths
-from delonghi.core.artifacts import read_model
+from delonghi.core.artifacts import read_model, write_json
 from delonghi.core.config import PipelineConfig, load_config
 from delonghi.core.container import Ports, build_ports
 from delonghi.core.errors import (
@@ -19,20 +19,34 @@ from delonghi.core.errors import (
 )
 from delonghi.core.models import (
     Book,
+    BoundingBox,
     DocumentKind,
     DocumentState,
     IngestionJob,
     JobMode,
     JobStep,
     LlmSchedule,
+    NodeKind,
     Provenance,
     ReviewGate,
     Sequence,
     StepStatus,
+    SummaryPlan,
+    SummaryPlanResult,
+    SummaryStrategy,
+    SummaryUnit,
     TocEntry,
     TocEntryStatus,
+    UnitKind,
     VerifiedToc,
 )
+from delonghi.core.models.extraction import (
+    BlockType,
+    DoclingExtraction,
+    ExtractedBlock,
+    ExtractedPage,
+)
+from delonghi.core.models.structure import Node, StructureTree
 from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.review import (
     AnalysisFindings,
@@ -56,7 +70,7 @@ DEPENDS_ON = {
     "P5": ("P0",),
     "P6": ("P4", "P5"),
     "P7": ("P5", "P6"),
-    "P8": ("P7",),
+    "P8": ("P5", "P7"),
     "P9": ("P8",),
     "P10": ("P6", "P9"),
     "P11": ("P6", "P9", "P10"),
@@ -639,3 +653,150 @@ def test_article_ignores_a_leftover_toc_ratio() -> None:
     )
 
     assert findings_from_book(book).verified_ratio is None
+
+
+# --- P8-08 ------------------------------------------------------------------------------------
+
+
+_BOX = BoundingBox(left=0.1, top=0.3, right=0.9, bottom=0.6)
+
+
+def _write_tree_and_docling(world: World, texts: list[str]) -> None:
+    pages = [
+        ExtractedPage(
+            index=i,
+            blocks=[ExtractedBlock(type=BlockType.TITLE, level=1, text=t, page=i, bbox=_BOX)],
+            engine="text_layer",
+            confidence=1.0,
+        )
+        for i, t in enumerate(texts, start=1)
+    ]
+    write_json(
+        world.ports.storage,
+        paths.step_file(SLUG, 1, "P5", "docling.json"),
+        DoclingExtraction(slug=SLUG, version=1, pages=pages),
+    )
+    nodes = []
+    offset = 0
+    for i, t in enumerate(texts, start=1):
+        start = offset
+        end = start + len(t)
+        nodes.append(
+            Node(
+                id=f"n{i}",
+                kind=NodeKind.CHAPTER,
+                title=t,
+                level=1,
+                page_start=i,
+                page_end=i,
+                char_start=start,
+                char_end=end,
+                tokens_own=max(end - start, 1),
+                tokens_total=max(end - start, 1),
+                summarizable=True,
+            )
+        )
+        offset = end + 1
+    write_json(
+        world.ports.storage,
+        paths.step_file(SLUG, 1, "P7", "tree.json"),
+        StructureTree(slug=SLUG, version=1, roots=nodes),
+    )
+
+
+def test_plan_edit_during_review_is_revalidated_and_marked_manual() -> None:
+    """Vérifie P8-08 : un plan modifié à la main pendant la revue est revalidé (P8-05)
+    et enregistré avec la provenance `manual`."""
+    world = _world(
+        config=load_config({"steps": {"summary_plan": {"min_tokens": 1, "max_tokens": 100}}})
+    )
+    world.runner.run_analysis("job-1")
+    _write_tree_and_docling(world, ["Chapitre un", "Chapitre deux"])
+    edited = SummaryPlan(
+        strategy=SummaryStrategy.CHAPTERS,
+        rationale="édité à la main",
+        units=[
+            SummaryUnit(
+                id="u01",
+                kind=UnitKind.NODE,
+                title="Chapitre un",
+                nodes=["n1"],
+                tokens=1,
+                rationale="r",
+            ),
+            SummaryUnit(
+                id="u02",
+                kind=UnitKind.NODE,
+                title="Chapitre deux",
+                nodes=["n2"],
+                tokens=1,
+                rationale="r",
+            ),
+        ],
+        levels=[],
+        source=Provenance.EXTRACTED,
+    )
+
+    report = world.runner.revise_plan("job-1", edited)
+
+    assert report.state is DocumentState.AWAITING_VALIDATION
+    book = _book(world)
+    assert book.summary_plan is not None
+    assert book.summary_plan.source is Provenance.MANUAL
+    assert book.summary_plan.corrected is False
+    assert "summary_plan" in book.validation.changed
+    stored = read_model(
+        world.ports.storage, paths.step_file(SLUG, 1, "P8", "plan.json"), SummaryPlanResult
+    )
+    assert stored.schema_version
+    assert stored.plan.source is Provenance.MANUAL
+
+
+def test_plan_edit_with_missing_coverage_is_corrected() -> None:
+    """Vérifie P8-08, P8-05 : un plan modifié à la main qui viole un invariant (ici une
+    couverture incomplète) est corrigé par la reconstruction déterministe, et marqué
+    `corrected`, tout en restant de provenance `manual`."""
+    world = _world()
+    world.runner.run_analysis("job-1")
+    _write_tree_and_docling(world, ["Chapitre un", "Chapitre deux"])
+    edited = SummaryPlan(
+        strategy=SummaryStrategy.CHAPTERS,
+        rationale="édité à la main, incomplet",
+        units=[
+            SummaryUnit(
+                id="u01",
+                kind=UnitKind.NODE,
+                title="Chapitre un",
+                nodes=["n1"],
+                tokens=1,
+                rationale="r",
+            )
+        ],
+        levels=[],
+        source=Provenance.EXTRACTED,
+    )
+
+    world.runner.revise_plan("job-1", edited)
+
+    book = _book(world)
+    assert book.summary_plan is not None
+    assert book.summary_plan.source is Provenance.MANUAL
+    assert book.summary_plan.corrected is True
+    assert {n for u in book.summary_plan.units for n in u.nodes} == {"n1", "n2"}
+
+
+def test_plan_can_only_be_revised_during_review() -> None:
+    """Vérifie P8-08 : le plan ne peut être révisé qu'en revue (document `awaiting_validation`)."""
+    world = _world()
+
+    with pytest.raises(InvalidStateTransitionError):
+        world.runner.revise_plan(
+            "job-1",
+            SummaryPlan(
+                strategy=SummaryStrategy.SINGLE,
+                rationale="r",
+                units=[],
+                levels=[],
+                source=Provenance.MANUAL,
+            ),
+        )

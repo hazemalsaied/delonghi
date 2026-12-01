@@ -1,8 +1,8 @@
 """Quality alerts and review helpers between sequences A and B (SEQ-09, SEQ-11).
 
 The facts behind the alerts come from P6 (verified ratio), P4 (empty TOC) and P8
-(plan corrected). Until those steps exist, `findings_from_book` derives what it can
-from the `Book`; the sequence runner accepts another provider.
+(plan corrected), all derived from the `Book`; the sequence runner accepts another
+provider.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ class AnalysisFindings(CoreModel):
 
 
 def findings_from_book(book: Book) -> AnalysisFindings:
-    """Verified ratio and empty TOC from `book.toc`; `plan_corrected` needs P8 (unknown here)."""
+    """Verified ratio and empty TOC from `book.toc`; `plan_corrected` from `book.summary_plan`."""
     toc = book.toc
     is_article = book.document_kind is DocumentKind.ARTICLE
     # An article has no TOC (§5.2): a TOC left from a former `book` classification is ignored.
@@ -44,7 +44,13 @@ def findings_from_book(book: Book) -> AnalysisFindings:
         if toc and not is_article
         else None
     )
-    return AnalysisFindings(verified_ratio=ratio, toc_empty=not toc, is_article=is_article)
+    plan_corrected = book.summary_plan is not None and book.summary_plan.corrected
+    return AnalysisFindings(
+        verified_ratio=ratio,
+        toc_empty=not toc,
+        is_article=is_article,
+        plan_corrected=plan_corrected,
+    )
 
 
 def quality_alerts(findings: AnalysisFindings, min_verified_ratio: float) -> list[QualityAlert]:

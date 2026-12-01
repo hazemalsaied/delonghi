@@ -33,6 +33,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from delonghi.core.artifacts import read_model, write_json
+from delonghi.core.docling_text import PageStarts, document_text_and_page_starts
 from delonghi.core.models import (
     DoclingExtraction,
     DocumentKind,
@@ -51,23 +52,6 @@ STEP_ID = "P7"
 TREE_FILE = "tree.json"
 
 _NOT_SUMMARIZABLE = (NodeKind.BIBLIOGRAPHY, NodeKind.INDEX)
-PageStarts = Sequence[tuple[int, int]]
-
-
-def _document_text_and_page_starts(
-    pages: Sequence[ExtractedPage],
-) -> tuple[str, list[tuple[int, int]]]:
-    """Full text and, for each non-empty page in order, the offset of its first block."""
-    full_text = ""
-    page_starts: list[tuple[int, int]] = []
-    for page in sorted(pages, key=lambda p: p.index):
-        for i, block in enumerate(page.blocks):
-            if full_text:
-                full_text += "\n"
-            if i == 0:
-                page_starts.append((len(full_text), page.index))
-            full_text += block.text
-    return full_text, page_starts
 
 
 def _page_at(offset: int, page_starts: PageStarts) -> int:
@@ -243,7 +227,7 @@ class StructureStep:
 
     def run(self, ctx: StepContext) -> StepResult:
         docling = read_model(ctx.storage, ctx.artifact_of("P5", "docling.json"), DoclingExtraction)
-        full_text, page_starts = _document_text_and_page_starts(docling.pages)
+        full_text, page_starts = document_text_and_page_starts(docling.pages)
 
         book = ctx.ports.state_store.get_book(ctx.slug)
         if book is not None and book.document_kind is DocumentKind.ARTICLE:

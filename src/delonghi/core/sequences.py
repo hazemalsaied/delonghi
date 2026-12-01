@@ -4,6 +4,7 @@
   never starts before validation.
 - SEQ-05: `validate` records author, time and the elements changed during review.
 - SEQ-06: a TOC edit during review re-runs P7 and P8, then waits again.
+- P8-08: a summary plan edit during review is revalidated (P8-05), no step re-run needed.
 - SEQ-07: validation starts B now, or plans it (`generation_scheduled`) in `off_peak` mode.
 - SEQ-08/09: with `review_gate: auto`, B starts without review unless a quality alert is raised.
 
@@ -18,11 +19,13 @@ from collections.abc import Callable, Sequence
 from pydantic import Field as PydanticField
 
 from delonghi.core import paths
-from delonghi.core.artifacts import write_json
+from delonghi.core.artifacts import read_model, write_json
+from delonghi.core.docling_text import document_text_and_page_starts
 from delonghi.core.document_kind import ARTICLE_SKIPPED_STEPS, review_scope
 from delonghi.core.errors import InvalidStateTransitionError, ValidationRequiredError
 from delonghi.core.models import (
     Book,
+    DoclingExtraction,
     DocumentKind,
     DocumentState,
     IngestionJob,
@@ -32,6 +35,9 @@ from delonghi.core.models import (
     QualityAlert,
     ReviewGate,
     StepStatus,
+    StructureTree,
+    SummaryPlan,
+    SummaryPlanResult,
     TocEntry,
     Validation,
     VerifiedToc,
@@ -39,6 +45,7 @@ from delonghi.core.models import (
 from delonghi.core.models import Sequence as SequenceName
 from delonghi.core.models.base import CoreModel
 from delonghi.core.orchestrator import Orchestrator, StepOutcome
+from delonghi.core.plan.invariants import check_and_correct
 from delonghi.core.review import AnalysisFindings, findings_from_book, quality_alerts
 from delonghi.core.state_machine import check_transition
 from delonghi.core.steps import SEQUENCE_A, SEQUENCE_B
@@ -49,6 +56,7 @@ FindingsFn = Callable[[IngestionJob, Book], AnalysisFindings]
 TOC_RERUN_STEPS = ("P7", "P8")
 KIND_RERUN_BOOK = ("P4", "P5", "P6", "P7", "P8")  # P3-10: article → book
 VERIFIED_TOC_FILE = "verified.json"
+PLAN_FILE = "plan.json"
 
 
 class SequenceReport(CoreModel):
@@ -109,6 +117,44 @@ class SequenceRunner:
             _, book = self._load(job_id)
             return self._fail(book, outcomes)
         return self._after_analysis(job_id, outcomes, allow_auto=False)
+
+    def revise_plan(self, job_id: str, plan: SummaryPlan) -> SequenceReport:
+        """Apply a summary plan edited during review (merge, split, rename), revalidated
+        against P8-05, then wait again (P8-08). No step needs to re-run: P8 is the last
+        of sequence A."""
+        job, book = self._load(job_id)
+        if book.state is not DocumentState.AWAITING_VALIDATION:
+            raise InvalidStateTransitionError(
+                f"the summary plan can only be revised during review, not {book.state}"
+            )
+        ports = self.orchestrator.ports
+        tree = read_model(ports.storage, _step_file(job, "P7", "tree.json"), StructureTree)
+        docling = read_model(
+            ports.storage, _step_file(job, "P5", "docling.json"), DoclingExtraction
+        )
+        full_text, _ = document_text_and_page_starts(docling.pages)
+        settings = self.config.steps.summary_plan
+        units, corrected = check_and_correct(
+            plan.units,
+            tree.roots,
+            full_text,
+            min_tokens=settings.min_tokens,
+            max_tokens=settings.max_tokens,
+        )
+        revised = plan.model_copy(
+            update={"units": units, "source": Provenance.MANUAL, "corrected": corrected}
+        )
+        write_json(
+            ports.storage,
+            _step_file(job, "P8", PLAN_FILE),
+            SummaryPlanResult(slug=book.slug, version=job.version, plan=revised),
+        )
+        book.summary_plan = revised
+        book.validation = Validation(
+            changed=_merge(book.validation.changed, ["summary_plan"]), alerts=book.validation.alerts
+        )
+        book = self._move(book, DocumentState.ANALYSIS_RUNNING)
+        return self._after_analysis(job_id, [], allow_auto=False)
 
     def change_document_kind(self, job_id: str, kind: DocumentKind) -> SequenceReport:
         """Change `document_kind` during review and re-run the affected steps (P3-10).
