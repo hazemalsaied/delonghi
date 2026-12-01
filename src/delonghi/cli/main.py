@@ -37,9 +37,33 @@ def main(
 
 
 def _register_commands() -> None:
-    from delonghi.cli.commands import artifacts, schema, status, usage
+    from delonghi.cli.commands import (
+        analyze,
+        artifacts,
+        batch,
+        review,
+        run,
+        schema,
+        status,
+        step,
+        toc,
+        usage,
+        validate,
+    )
 
-    for module in (status, artifacts, usage, schema):
+    for module in (
+        status,
+        artifacts,
+        usage,
+        schema,
+        analyze,
+        batch,
+        step,
+        review,
+        validate,
+        toc,
+        run,
+    ):
         module.register(app)
 
 

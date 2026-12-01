@@ -11,15 +11,21 @@ from datetime import datetime, timedelta
 
 from pydantic import Field as PydanticField
 
+from delonghi.core import paths
+from delonghi.core.artifacts import read_jsonl
+from delonghi.core.errors import ArtifactNotFoundError
 from delonghi.core.models import (
     Book,
     DocumentKind,
     DocumentState,
+    PageText,
     QualityAlert,
+    SummaryPlan,
+    TocEntry,
     TocEntryStatus,
 )
 from delonghi.core.models.base import CoreModel
-from delonghi.core.ports import StateStore
+from delonghi.core.ports import StateStore, Storage
 from delonghi.core.steps import SEQUENCE_A
 
 VERIFIED_STATUSES = frozenset({TocEntryStatus.VERIFIED, TocEntryStatus.SHIFTED})
@@ -97,3 +103,33 @@ def stale_documents(store: StateStore, *, now: datetime, stale_after_days: int) 
         if since is not None and now - since > limit:
             stale.append(book)
     return stale
+
+
+class ReviewSummary(CoreModel):
+    """Everything a human reviews before validating a document (`delonghi review`)."""
+
+    slug: str
+    state: DocumentState
+    toc: list[TocEntry]
+    low_confidence_pages: list[int]
+    plan: SummaryPlan | None
+    alerts: list[QualityAlert]
+
+
+def review_summary(storage: Storage, book: Book, version: int) -> ReviewSummary:
+    """TOC, low-confidence pages (P5), summary plan and alerts, for `delonghi review`."""
+    try:
+        pages = read_jsonl(
+            storage, paths.step_file(book.slug, version, "P5", "pages.jsonl"), PageText
+        )
+        low_confidence_pages = [p.index for p in pages if p.low_confidence]
+    except ArtifactNotFoundError:
+        low_confidence_pages = []
+    return ReviewSummary(
+        slug=book.slug,
+        state=book.state,
+        toc=book.toc,
+        low_confidence_pages=low_confidence_pages,
+        plan=book.summary_plan,
+        alerts=book.validation.alerts,
+    )
