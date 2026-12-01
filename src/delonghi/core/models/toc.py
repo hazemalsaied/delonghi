@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field as PydanticField
 
 from delonghi.core.models.base import CoreModel, PersistedModel
@@ -42,4 +44,33 @@ class OffsetSegment(CoreModel):
 class VerifiedToc(PersistedModel):
     """Content of `06_toc/verified.json`: the verified TOC (P6), possibly edited in review (SEQ-06)."""
 
+    entries: list[TocEntry] = PydanticField(default_factory=list)
+
+
+class DraftEntry(CoreModel):
+    """One entry read by the `light` model on the TOC pages (P4-06)."""
+
+    title: str = PydanticField(min_length=1)
+    level: int = PydanticField(ge=1)
+    declared_page_raw: str | None = None
+    kind: NodeKind | None = None
+
+
+class TocDraft(CoreModel):
+    """Output of the textual (and visual) TOC prompts."""
+
+    entries: list[DraftEntry] = PydanticField(default_factory=list)
+
+
+class TocDraftResult(PersistedModel):
+    """`04_toc/draft.json` (P4-01 to P4-08)."""
+
+    slug: str
+    version: int = PydanticField(ge=1)
+    strategy: Literal["bookmarks", "textual", "visual", "none"]
+    score: float | None = PydanticField(default=None, ge=0.0, le=1.0)
+    candidate_scores: dict[str, float] = PydanticField(default_factory=dict)
+    toc_pages: list[int] = PydanticField(default_factory=list)
+    status: Literal["ok", "review"] = "ok"
+    reason: Literal["TOC_NOT_FOUND"] | None = None  # P4-08
     entries: list[TocEntry] = PydanticField(default_factory=list)

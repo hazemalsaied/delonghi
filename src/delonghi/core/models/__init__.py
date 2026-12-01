@@ -53,7 +53,14 @@ from delonghi.core.models.provenance import (
 from delonghi.core.models.structure import Node
 from delonghi.core.models.summaries import Summary, SummaryPlan, SummaryUnit
 from delonghi.core.models.thematic import ImplicitEntity, ImplicitMetadata
-from delonghi.core.models.toc import OffsetSegment, TocEntry, VerifiedToc
+from delonghi.core.models.toc import (
+    DraftEntry,
+    OffsetSegment,
+    TocDraft,
+    TocDraftResult,
+    TocEntry,
+    VerifiedToc,
+)
 from delonghi.core.models.translation import (
     GlossaryEntry,
     Translation,
@@ -78,6 +85,7 @@ __all__ = [
     "DocType",
     "DocumentKind",
     "DocumentState",
+    "DraftEntry",
     "Environment",
     "Field",
     "FieldAlternative",
@@ -113,6 +121,8 @@ __all__ = [
     "SummaryPlan",
     "SummaryStrategy",
     "SummaryUnit",
+    "TocDraft",
+    "TocDraftResult",
     "TocEntry",
     "TocEntryStatus",
     "Translation",

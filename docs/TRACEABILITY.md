@@ -125,15 +125,15 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P3-08 | T-021 | unit/steps/test_p3_metadata.py::test_document_kind_is_set_after_extraction | testée |
 | P3-09 | T-021 | unit/steps/test_p3_metadata.py::test_document_kind_is_set_after_extraction, unit/test_document_kind.py::test_no_bookmarks_nor_toc_is_an_article_whatever_the_length, unit/test_document_kind.py::test_page_threshold, unit/test_document_kind.py::test_threshold_is_configurable, unit/test_document_kind.py::test_usable_bookmarks_make_a_book | testée |
 | P3-10 | T-021 | unit/test_sequences.py::test_article_ignores_a_leftover_toc_ratio, unit/test_sequences.py::test_article_to_book_reruns_p4_to_p8, unit/test_sequences.py::test_book_to_article_skips_p4_p6_and_reruns_p7_p8, unit/test_sequences.py::test_kind_change_outside_review_is_refused, unit/test_sequences.py::test_same_kind_changes_nothing | testée |
-| P4-01 | T-022 | — | à faire |
-| P4-02 | T-022 | unit/steps/test_p1_step.py::test_bookmarks_usable, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks, unit/test_document_kind.py::test_usable_bookmarks_make_a_book | testée |
-| P4-03 | T-023 | — | à faire |
-| P4-04 | T-022 | — | à faire |
+| P4-01 | T-022 | unit/steps/test_p4_toc_draft.py::test_bookmarks_strategy | testée |
+| P4-02 | T-022 | unit/steps/test_p1_step.py::test_bookmarks_usable, unit/steps/test_p1_step.py::test_tail_not_analyzed_with_usable_bookmarks, unit/steps/test_p4_toc_draft.py::test_bookmarks_strategy, unit/steps/test_p4_toc_draft.py::test_two_bookmarks_are_not_enough, unit/test_document_kind.py::test_usable_bookmarks_make_a_book | testée |
+| P4-03 | T-023 | unit/steps/test_p4_toc_draft.py::test_arabic_uses_visual_strategy, unit/steps/test_p4_toc_draft.py::test_visual_strategy_must_be_configured | testée |
+| P4-04 | T-022 | unit/steps/test_p4_toc_draft.py::test_good_textual_score_does_not_use_visual, unit/steps/test_p4_toc_draft.py::test_low_textual_score_requests_visual_and_keeps_the_best | testée |
 | P4-05 | T-023 | unit/adapters/test_vertex.py::test_structured_vision_output_is_validated | testée |
-| P4-06 | T-022 | — | à faire |
-| P4-07 | T-022 | — | à faire |
-| P4-08 | T-022 | — | à faire |
-| P4-09 | T-022 | — | à faire |
+| P4-06 | T-022 | unit/steps/test_p4_toc_draft.py::test_textual_entries_follow_p4_06 | testée |
+| P4-07 | T-022 | unit/steps/test_p4_toc_draft.py::test_count_saturates_at_five_entries, unit/steps/test_p4_toc_draft.py::test_coverage_of_indic_numerals_and_bookmarks, unit/steps/test_p4_toc_draft.py::test_score_components_and_bounds, unit/steps/test_p4_toc_draft.py::test_score_exact_value, unit/steps/test_p4_toc_draft.py::test_score_penalizes_level_jumps, unit/steps/test_p4_toc_draft.py::test_score_penalizes_non_monotonic_pages, unit/steps/test_p4_toc_draft.py::test_score_rewards_a_monotonic_consistent_toc | testée |
+| P4-08 | T-022 | unit/steps/test_p4_toc_draft.py::test_empty_toc_for_a_book_is_toc_not_found, unit/steps/test_p4_toc_draft.py::test_model_returning_no_entry_is_toc_not_found | testée |
+| P4-09 | T-022 | unit/steps/test_p4_toc_draft.py::test_article_is_skipped | testée |
 | P5-01 | T-024 | — | à faire |
 | P5-02 | T-024 | — | à faire |
 | P5-03 | T-024 | — | à faire |
@@ -153,7 +153,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P5-17 | T-025 | — | à faire |
 | P6-01 | T-027 | — | à faire |
 | P6-02 | T-027 | — | à faire |
-| P6-03 | T-015 | unit/steps/test_p1_descriptors.py::test_numbered_line_ratio_counts_every_numeral_system, unit/test_text.py::test_format_roman_bounds, unit/test_text.py::test_parse_page_number, unit/test_text.py::test_roman_round_trip | testée |
+| P6-03 | T-015 | unit/steps/test_p1_descriptors.py::test_numbered_line_ratio_counts_every_numeral_system, unit/steps/test_p4_toc_draft.py::test_coverage_of_indic_numerals_and_bookmarks, unit/test_text.py::test_format_roman_bounds, unit/test_text.py::test_parse_page_number, unit/test_text.py::test_roman_round_trip | testée |
 | P6-04 | T-027 | — | à faire |
 | P6-05 | T-027 | — | à faire |
 | P6-06 | T-027 | — | à faire |
@@ -336,4 +336,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**328 exigences actives** : 159 testées, 1 exemptées, 168 à faire.
+**328 exigences actives** : 166 testées, 1 exemptées, 161 à faire.
