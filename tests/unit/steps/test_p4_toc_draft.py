@@ -279,7 +279,7 @@ def test_visual_strategy_must_be_configured() -> None:
     ctx, *_ = _setup(language="ara")
 
     with pytest.raises(ConfigError, match="visual"):
-        TocDraftStep().run(ctx)
+        TocDraftStep(visual=None).run(ctx)
 
 
 # --- P4-08, P4-09 --------------------------------------------------------------------------------

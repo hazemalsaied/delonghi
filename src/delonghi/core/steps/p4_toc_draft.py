@@ -6,7 +6,7 @@ Strategies, in order (P4-01):
 3. `textual` otherwise, by the `light` model on the pages classified `toc`; below
    `visual_fallback_min_score` the visual strategy is also applied and the better of the
    two results is kept (P4-04).
-The visual strategy is injected (`VisualTocStrategy`, implemented with T-023).
+The visual strategy is `VisionTocStrategy` (P4-05) by default; `visual=None` disables it.
 An empty result for a book gives an empty TOC with status `review` and reason
 `TOC_NOT_FOUND` (P4-08). For an article the step is `skipped` (P4-09).
 """
@@ -32,7 +32,7 @@ from delonghi.core.models import (
     TocEntry,
 )
 from delonghi.core.models.preanalysis import PageClass, PreanalysisResult
-from delonghi.core.ports import CallContext, ChatMessage, LLMRequest
+from delonghi.core.ports import CallContext, ChatMessage, LLMRequest, VisionRequest
 from delonghi.core.prompts import PromptRegistry
 from delonghi.core.steps.base import StepContext, StepResult
 from delonghi.core.steps.p1_preanalysis.step import bookmarks_usable
@@ -42,6 +42,7 @@ from delonghi.core.toc.score import quality_score
 STEP_ID = "P4"
 DRAFT_FILE = "draft.json"
 TEXTUAL_PROMPT = ("p4_toc_textual", 1)
+VISUAL_PROMPT = ("p4_toc_visual", 1)
 TOC_NOT_FOUND = "TOC_NOT_FOUND"
 Strategy = Literal["bookmarks", "textual", "visual"]
 
@@ -82,12 +83,59 @@ def entries_from_bookmarks(bookmarks: Sequence[Bookmark]) -> list[TocEntry]:
     ]
 
 
+class VisionTocStrategy:
+    """`visual` strategy (P4-05): each `toc` page captured as a 200 dpi PNG in
+    `04_toc/pages/`, then reproduced by the `VisionProvider` as structured entries."""
+
+    dpi = 200
+
+    def __call__(self, ctx: StepContext, toc_pages: Sequence[int]) -> list[TocEntry]:
+        if not toc_pages:
+            return []
+        diagnosis = read_model(ctx.storage, ctx.artifact_of("P0", "diagnosis.json"), Diagnosis)
+        prompts = ctx.prompts or PromptRegistry.from_repository()
+        drafts: list[DraftEntry] = []
+        document = ctx.ports.pdf_reader.open(ctx.storage.read(paths.source_pdf(ctx.slug)))
+        try:
+            for page in toc_pages:
+                image = document.render(page, dpi=self.dpi)
+                ctx.storage.write(ctx.artifact(f"pages/{paths.page_name(page, 'png')}"), image)
+                drafts += self._read(ctx, prompts, diagnosis.main_language, page, image)
+        finally:
+            document.close()
+        return [entry_from_draft(i, d) for i, d in enumerate(drafts, start=1)]
+
+    @staticmethod
+    def _read(
+        ctx: StepContext, prompts: PromptRegistry, language: str, page: int, image: bytes
+    ) -> list[DraftEntry]:
+        rendered = prompts.get(*VISUAL_PROMPT).render(main_language=language, page_index=page)
+        response = ctx.ports.vision.analyze(
+            VisionRequest(
+                context=CallContext(slug=ctx.slug, version=ctx.version, step=STEP_ID),
+                prompt_name=rendered.name,
+                prompt_version=rendered.version,
+                prompt=f"{rendered.system}\n\n{rendered.user}".strip(),
+                image=image,
+                media_type="image/png",
+                page_index=page,
+                output_schema=TocDraft,
+            )
+        )
+        if not isinstance(response.parsed, TocDraft):
+            raise InvalidModelOutputError(f"{rendered.name}: no structured output for page {page}")
+        return response.parsed.entries
+
+
+DEFAULT_VISUAL = VisionTocStrategy()
+
+
 class TocDraftStep:
     id = STEP_ID
     name = "toc_draft"
     depends_on: tuple[str, ...] = ("P1", "P3")
 
-    def __init__(self, visual: VisualTocStrategy | None = None) -> None:
+    def __init__(self, visual: VisualTocStrategy | None = DEFAULT_VISUAL) -> None:
         self.visual = visual
 
     def run(self, ctx: StepContext) -> StepResult:
