@@ -147,11 +147,11 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P5-10 | T-024 | unit/steps/test_p5_extract.py::test_each_page_keeps_its_engine_and_confidence | testée |
 | P5-11 | T-026 | — | à faire |
 | P5-12 | T-024 | unit/test_preload_docling_models.py::test_preload_only_fetches_the_layout_model | testée |
-| P5-13 | T-025 | — | à faire |
-| P5-14 | T-025 | — | à faire |
-| P5-15 | T-025 | — | à faire |
-| P5-16 | T-025 | — | à faire |
-| P5-17 | T-025 | — | à faire |
+| P5-13 | T-025 | unit/steps/test_p5_elements.py::test_elements_list_contains_every_kind_present_on_the_page, unit/steps/test_p5_elements.py::test_elements_list_is_empty_without_notes_images_tables_or_figures, unit/steps/test_p5_elements.py::test_keep_configuration_excludes_the_matching_kind | testée |
+| P5-14 | T-025 | unit/adapters/test_docling_extractor.py::test_every_block_gets_a_stable_unique_id, unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_elements.py::test_footnote_block_id_is_none_when_the_call_cannot_be_located, unit/steps/test_p5_elements.py::test_footnote_block_id_is_set_when_its_call_is_found_in_an_identified_block, unit/steps/test_p5_elements.py::test_footnote_element_keeps_its_call_text_and_page | testée |
+| P5-15 | T-025 | unit/steps/test_p5_elements.py::test_figure_without_a_caption_block_has_no_caption, unit/steps/test_p5_elements.py::test_image_and_figure_ranks_increment_together_from_one_on_the_same_page, unit/steps/test_p5_elements.py::test_image_is_written_as_png_with_caption_bbox_and_dimensions, unit/steps/test_p5_elements.py::test_image_rank_restarts_at_one_on_the_next_page | testée |
+| P5-16 | T-025 | unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_elements.py::test_table_element_keeps_its_caption_and_cells, unit/steps/test_p5_elements.py::test_table_is_written_as_structured_json_markdown_html_and_png, unit/steps/test_p5_elements.py::test_table_without_a_caption_block_has_no_caption | testée |
+| P5-17 | T-025 | unit/steps/test_p5_elements.py::test_every_element_has_a_unique_id_across_the_document | testée |
 | P6-01 | T-027 | — | à faire |
 | P6-02 | T-027 | — | à faire |
 | P6-03 | T-015 | unit/steps/test_p1_descriptors.py::test_numbered_line_ratio_counts_every_numeral_system, unit/steps/test_p4_toc_draft.py::test_coverage_of_indic_numerals_and_bookmarks, unit/steps/test_p4_visual.py::test_vision_answer_becomes_p4_06_entries_with_indic_numerals, unit/test_text.py::test_format_roman_bounds, unit/test_text.py::test_parse_page_number, unit/test_text.py::test_roman_round_trip | testée |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 176 testées, 1 exemptées, 152 à faire.
+**329 exigences actives** : 181 testées, 1 exemptées, 147 à faire.

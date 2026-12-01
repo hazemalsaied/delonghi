@@ -18,7 +18,7 @@ Se posait aussi la question du chemin de l'OCR : ADR-025 indiquait que l'OCR Tes
 - Un port `Extractor` (ARCH-35) expose `extract(pdf, mode, languages) -> list[ExtractedPage]` : une page par page du document, avec ses blocs (type, niveau pour un titre, texte, page, boîte englobante) et le moteur/la confiance retenus pour la page (P5-03, P5-07, P5-10). L'adaptateur local est `DoclingExtractor`.
 - Docling pilote lui-même l'invocation du binaire `tesseract`, via `TesseractCliOcrOptions` (toujours en sous-processus, sans liaison C — cohérent avec DEC-25/ADR-025). Il ne passe pas par le port `OcrEngine`, qui reste réservé à l'OCR image par image de P1 (P1-05). ADR-025 est précisée en conséquence : sa mention de P5-01 est retirée.
 - Le mode OCR (`auto`, `force`, `off`, P5-02) se traduit en options Docling (`OcrMode.DEFAULT`/`FULL_PAGE`, `do_ocr=False`).
-- La structuration des tableaux, la classification d'images et les enrichissements code/formule sont désactivés : hors périmètre tant que les notes, images, tableaux et figures ne sont pas traités (T-025).
+- La structuration des tableaux, la classification d'images et les enrichissements code/formule sont désactivés : hors périmètre tant que les notes, images, tableaux et figures ne sont pas traités (T-025). *Mise à jour T-025 : la structuration des tableaux (`do_table_structure`) est activée ; la classification d'images et les enrichissements code/formule restent désactivés (toujours hors périmètre).*
 
 ## Alternatives écartées
 

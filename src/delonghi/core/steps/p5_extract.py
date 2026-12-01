@@ -1,24 +1,130 @@
 """P5 — `extract`: Docling with Tesseract OCR behind the `Extractor` port
-(P5-01 to P5-07, P5-10, ADR-005).
+(P5-01 to P5-07, P5-10 to P5-17, ADR-005).
 
 `docling.json` keeps every block exactly as extracted (P5-03), untouched. `pages.jsonl`
 holds, per page, the cleaned reading-flow text — repeated headers/footers removed
 (P5-04), hyphenation rejoined and normalized to NFC (P5-06) — the printed page number
-if one was found (P5-05), and the engine and confidence that produced the page
-(P5-07, P5-10).
+if one was found (P5-05), the engine and confidence that produced the page (P5-07,
+P5-10), and the page's footnotes, images, figures and tables (`elements`, P5-13).
+
+A `caption`-type block immediately following an `image`, `figure` or `table` block on
+the same page is taken as that block's legend (P5-15, P5-16): the spec does not fix
+this convention, and Docling does not expose a caption/figure link beyond its own,
+sometimes wrong, layout classification.
+
+A footnote's call marker is its block's text up to the first `.` (`"1. Texte."` ->
+call `"1"`, text `"Texte."`); the block holding the call is the first other block
+(not a footnote) on the page whose text contains that marker and that carries an `id`
+(set by the extractor) — a best-effort, documented heuristic, since the spec marks it
+« quand détectable » (P5-14).
 """
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Iterator, Sequence
+
 from delonghi.core import paths
 from delonghi.core.artifacts import write_json, write_jsonl
-from delonghi.core.models import DoclingExtraction, ExtractedPage, NumberingSystem, PageText
+from delonghi.core.config import ExtractConfig
+from delonghi.core.models import (
+    BlockType,
+    DoclingExtraction,
+    Element,
+    ExtractedBlock,
+    ExtractedPage,
+    FootnoteElement,
+    ImageElement,
+    NumberingSystem,
+    PageText,
+    TableCell,
+    TableElement,
+)
+from delonghi.core.ports import PdfDocument
 from delonghi.core.steps.base import StepContext, StepResult
 from delonghi.core.text.cleanup import clean_text, find_printed_page_number, remove_repeated_blocks
 
 STEP_ID = "P5"
 DOCLING_FILE = "docling.json"
 PAGES_FILE = "pages.jsonl"
+IMAGE_DPI = 200
+"""Page render resolution for cropping images, figures and table captures (P5-15, P5-16)."""
+
+_IMAGE_TYPES = (BlockType.IMAGE, BlockType.FIGURE)
+_KEEP_KEY = {
+    BlockType.FOOTNOTE: "footnotes",
+    BlockType.IMAGE: "images",
+    BlockType.FIGURE: "figures",
+    BlockType.TABLE: "tables",
+}
+
+
+def _caption_after(blocks: Sequence[ExtractedBlock], index: int) -> str | None:
+    following = index + 1
+    if following < len(blocks) and blocks[following].type is BlockType.CAPTION:
+        return blocks[following].text
+    return None
+
+
+def _footnote_call_and_text(block: ExtractedBlock) -> tuple[str, str]:
+    call, _, rest = block.text.partition(".")
+    return call.strip(), rest.strip()
+
+
+def _footnote_block_id(
+    call: str, blocks: Sequence[ExtractedBlock], footnote: ExtractedBlock
+) -> str | None:
+    for other in blocks:
+        if other is footnote or other.type is BlockType.FOOTNOTE:
+            continue
+        if other.id is not None and call in other.text:
+            return other.id
+    return None
+
+
+def _table_grid(rows: int, cols: int, cells: Sequence[TableCell]) -> list[list[str]]:
+    grid = [["" for _ in range(cols)] for _ in range(rows)]
+    for cell in cells:
+        if cell.row < rows and cell.col < cols:
+            grid[cell.row][cell.col] = cell.text
+    return grid
+
+
+def _table_markdown(rows: int, cols: int, cells: Sequence[TableCell]) -> str:
+    grid = _table_grid(rows, cols, cells)
+    lines = ["| " + " | ".join(row) + " |" for row in grid]
+    if lines:
+        lines.insert(1, "| " + " | ".join("---" for _ in range(cols)) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def _table_html(rows: int, cols: int, cells: Sequence[TableCell]) -> str:
+    by_position = {(cell.row, cell.col): cell for cell in cells}
+    spanned = {
+        (row, col)
+        for cell in cells
+        for row in range(cell.row, cell.row + cell.row_span)
+        for col in range(cell.col, cell.col + cell.col_span)
+        if (row, col) != (cell.row, cell.col)
+    }
+    rows_html = []
+    for row in range(rows):
+        cells_html = []
+        for col in range(cols):
+            if (row, col) in spanned:
+                continue
+            cell = by_position.get((row, col))
+            if cell is None:
+                cells_html.append("<td></td>")
+                continue
+            attrs = ""
+            if cell.row_span > 1:
+                attrs += f' rowspan="{cell.row_span}"'
+            if cell.col_span > 1:
+                attrs += f' colspan="{cell.col_span}"'
+            cells_html.append(f"<td{attrs}>{cell.text}</td>")
+        rows_html.append("<tr>" + "".join(cells_html) + "</tr>")
+    return "<table><tbody>" + "".join(rows_html) + "</tbody></table>"
 
 
 class ExtractStep:
@@ -39,21 +145,37 @@ class ExtractStep:
             docling_path,
             DoclingExtraction(slug=ctx.slug, version=ctx.version, pages=pages),
         )
+        artifacts = [docling_path]
 
         flow = remove_repeated_blocks(pages) if settings.remove_headers_footers else pages
-        entries = [
-            self._page_text(original, cleaned)
-            for original, cleaned in zip(pages, flow, strict=True)
-        ]
+        document = ctx.ports.pdf_reader.open(data)
+        try:
+            element_ids = itertools.count(1)
+            entries = [
+                self._page_text(ctx, document, original, cleaned, settings, element_ids, artifacts)
+                for original, cleaned in zip(pages, flow, strict=True)
+            ]
+        finally:
+            document.close()
+
         pages_path = ctx.artifact(PAGES_FILE)
         write_jsonl(ctx.storage, pages_path, entries)
+        artifacts.append(pages_path)
+        return StepResult(artifacts=artifacts)
 
-        return StepResult(artifacts=[docling_path, pages_path])
-
-    @staticmethod
-    def _page_text(original: ExtractedPage, flow: ExtractedPage) -> PageText:
+    def _page_text(
+        self,
+        ctx: StepContext,
+        document: PdfDocument,
+        original: ExtractedPage,
+        flow: ExtractedPage,
+        settings: ExtractConfig,
+        element_ids: Iterator[int],
+        artifacts: list[str],
+    ) -> PageText:
         found = find_printed_page_number(original.blocks)
         raw, system, value = found if found else (None, NumberingSystem.NONE, None)
+        elements = self._elements(ctx, document, original, settings.keep, element_ids, artifacts)
         return PageText(
             index=original.index,
             text=clean_text("\n".join(block.text for block in flow.blocks)),
@@ -62,4 +184,135 @@ class ExtractStep:
             printed_page_raw=raw,
             printed_page_system=system,
             printed_page_value=value,
+            elements=elements,
         )
+
+    def _elements(
+        self,
+        ctx: StepContext,
+        document: PdfDocument,
+        page: ExtractedPage,
+        keep: Sequence[str],
+        element_ids: Iterator[int],
+        artifacts: list[str],
+    ) -> list[Element]:
+        blocks = page.blocks
+        elements: list[Element] = []
+        image_rank, table_rank = itertools.count(1), itertools.count(1)
+        for index, block in enumerate(blocks):
+            key = _KEEP_KEY.get(block.type)
+            if key is None or key not in keep:
+                continue
+            if block.type is BlockType.FOOTNOTE:
+                elements.append(self._footnote(block, blocks, next(element_ids)))
+            elif block.type in _IMAGE_TYPES:
+                caption = _caption_after(blocks, index)
+                elements.append(
+                    self._image(
+                        ctx,
+                        document,
+                        block,
+                        caption,
+                        next(image_rank),
+                        next(element_ids),
+                        artifacts,
+                    )
+                )
+            elif block.type is BlockType.TABLE:
+                caption = _caption_after(blocks, index)
+                elements.append(
+                    self._table(
+                        ctx,
+                        document,
+                        block,
+                        caption,
+                        next(table_rank),
+                        next(element_ids),
+                        artifacts,
+                    )
+                )
+        return elements
+
+    @staticmethod
+    def _footnote(
+        block: ExtractedBlock, blocks: Sequence[ExtractedBlock], element_id: int
+    ) -> FootnoteElement:
+        call, text = _footnote_call_and_text(block)
+        return FootnoteElement(
+            id=f"e{element_id:04d}",
+            page=block.page,
+            call=call,
+            text=text,
+            block_id=_footnote_block_id(call, blocks, block),
+        )
+
+    def _crop(self, ctx: StepContext, document: PdfDocument, block: ExtractedBlock) -> bytes:
+        rendered = document.render(block.page, dpi=IMAGE_DPI)
+        bbox = block.bbox
+        return ctx.ports.image_processor.crop(
+            rendered, left=bbox.left, top=bbox.top, right=bbox.right, bottom=bbox.bottom
+        )
+
+    def _image(
+        self,
+        ctx: StepContext,
+        document: PdfDocument,
+        block: ExtractedBlock,
+        caption: str | None,
+        rank: int,
+        element_id: int,
+        artifacts: list[str],
+    ) -> ImageElement:
+        png = self._crop(ctx, document, block)
+        width, height = ctx.ports.image_processor.size(png)
+        path = ctx.artifact(f"images/{paths.page_name(block.page, 'png', k=rank)}")
+        ctx.storage.write(path, png)
+        artifacts.append(path)
+        return ImageElement(
+            kind=block.type.value,  # type: ignore[arg-type]
+            id=f"e{element_id:04d}",
+            page=block.page,
+            rank=rank,
+            path=path,
+            caption=caption,
+            bbox=block.bbox,
+            width=width,
+            height=height,
+        )
+
+    def _table(
+        self,
+        ctx: StepContext,
+        document: PdfDocument,
+        block: ExtractedBlock,
+        caption: str | None,
+        rank: int,
+        element_id: int,
+        artifacts: list[str],
+    ) -> TableElement:
+        rows = block.table_rows or 0
+        cols = block.table_cols or 0
+        cells = block.table_cells or []
+        json_path = ctx.artifact(f"tables/{paths.page_name(block.page, 'json', k=rank)}")
+        markdown_path = ctx.artifact(f"tables/{paths.page_name(block.page, 'md', k=rank)}")
+        html_path = ctx.artifact(f"tables/{paths.page_name(block.page, 'html', k=rank)}")
+        image_path = ctx.artifact(f"tables/{paths.page_name(block.page, 'png', k=rank)}")
+        table = TableElement(
+            id=f"e{element_id:04d}",
+            page=block.page,
+            rank=rank,
+            caption=caption,
+            rows=rows,
+            cols=cols,
+            cells=list(cells),
+            json_path=json_path,
+            markdown_path=markdown_path,
+            html_path=html_path,
+            image_path=image_path,
+        )
+        write_json(ctx.storage, json_path, table)
+        ctx.storage.write(markdown_path, _table_markdown(rows, cols, cells).encode())
+        ctx.storage.write(html_path, _table_html(rows, cols, cells).encode())
+        ctx.storage.write(image_path, self._crop(ctx, document, block))
+        artifacts.extend([json_path, markdown_path, html_path, image_path])
+        return table

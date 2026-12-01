@@ -11,6 +11,12 @@ from delonghi.core.models.book import (
 )
 from delonghi.core.models.chunk import Chunk
 from delonghi.core.models.diagnosis import Bookmark, Diagnosis, PageDiagnosis
+from delonghi.core.models.elements import (
+    Element,
+    FootnoteElement,
+    ImageElement,
+    TableElement,
+)
 from delonghi.core.models.enums import (
     CallStatus,
     CoverOperation,
@@ -42,6 +48,7 @@ from delonghi.core.models.extraction import (
     ExtractedBlock,
     ExtractedPage,
     PageText,
+    TableCell,
 )
 from delonghi.core.models.jobs import (
     IngestionJob,
@@ -97,13 +104,16 @@ __all__ = [
     "DocumentKind",
     "DocumentState",
     "DraftEntry",
+    "Element",
     "Environment",
     "ExtractedBlock",
     "ExtractedPage",
     "Field",
     "FieldAlternative",
+    "FootnoteElement",
     "GeneratedBy",
     "GlossaryEntry",
+    "ImageElement",
     "ImplicitEntity",
     "ImplicitMetadata",
     "IngestionJob",
@@ -135,6 +145,8 @@ __all__ = [
     "SummaryPlan",
     "SummaryStrategy",
     "SummaryUnit",
+    "TableCell",
+    "TableElement",
     "TocDraft",
     "TocDraftResult",
     "TocEntry",
