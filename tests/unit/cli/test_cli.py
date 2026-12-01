@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -37,6 +38,15 @@ T0 = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
 COMMANDS = ["status", "artifacts", "usage"]
 
 runner = CliRunner()
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _plain(output: str) -> str:
+    """Strips ANSI codes: in CI (`GITHUB_ACTIONS`), Typer forces coloured Rich help
+    rendering regardless of `terminal_width`, and a style change can land a code
+    right inside an option name."""
+    return _ANSI.sub("", output)
 
 
 def _record(step: str, model: str, cost: float) -> UsageRecord:
@@ -107,16 +117,18 @@ def _invoke(*args: str) -> object:
 def test_commands_are_registered() -> None:
     """Vérifie CLI-01 : la CLI Typer `delonghi` expose `status`, `artifacts`, `usage` et `schema`."""
     result = runner.invoke(app, ["--help"])
+    output = _plain(result.output)
     for command in [*COMMANDS, "schema"]:
-        assert command in result.output
+        assert command in output
 
 
 @pytest.mark.parametrize("command", [*COMMANDS, "schema"])
 def test_every_command_accepts_config_and_runs_dir(command: str) -> None:
     """Vérifie CLI-02 : toutes les commandes acceptent `--config PATH` et `--runs-dir PATH`."""
     result = runner.invoke(app, [command, "--help"], terminal_width=200)
-    assert "--config" in result.output
-    assert "--runs-dir" in result.output
+    output = _plain(result.output)
+    assert "--config" in output
+    assert "--runs-dir" in output
 
 
 def test_default_runs_dir_is_dot_runs(runs: Path, monkeypatch: pytest.MonkeyPatch) -> None:
