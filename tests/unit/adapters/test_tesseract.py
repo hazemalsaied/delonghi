@@ -88,6 +88,9 @@ def test_missing_binary_is_reported(tmp_path: Path) -> None:
         TesseractOcr(binary=str(tmp_path / "no-tesseract")).recognize(b"\x89PNG", languages=["fra"])
 
 
+TEXT_PAGE = 12
+
+
 @pytest.mark.live
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract is not installed")
 @pytest.mark.parametrize(
@@ -96,18 +99,12 @@ def test_missing_binary_is_reported(tmp_path: Path) -> None:
 def test_live_tesseract_on_corpus_page(pdf: str, language: str) -> None:
     """Vérifie ARCH-24, P1-05, QA-06 : Tesseract réel sur une page scannée du corpus, en `fra` et en `ara` (marqueur `live`)."""
     from delonghi.adapters.local.pdf_reader import Pypdfium2Reader
-    from delonghi.core.steps.p1_preanalysis.descriptors import FULL_PAGE_IMAGE
     from tests.plugins.golden import require_corpus
 
     data = require_corpus(pdf).read_bytes()
     document = Pypdfium2Reader().open(data)
     try:
-        page = next(
-            i
-            for i in range(10, document.page_count + 1)
-            if document.image_coverage(i) >= FULL_PAGE_IMAGE
-        )
-        image = document.render(page, dpi=150)
+        image = document.render(TEXT_PAGE, dpi=150)  # a scanned page with text (not a blank one)
     finally:
         document.close()
 
