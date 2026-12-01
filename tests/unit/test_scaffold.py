@@ -23,7 +23,6 @@ FORBIDDEN_CORE_IMPORTS = (
     "docling",
     "tesserocr",
     "pypdfium2",
-    "rapidfuzz",
 )
 
 
@@ -90,7 +89,7 @@ def test_web_and_infra_directories_exist(directory: str) -> None:
 
 
 def test_core_does_not_import_forbidden_libraries() -> None:
-    """Vérifie ARCH-01, OBS-01 : aucun module de `delonghi.core` n'importe GCP, Langfuse, OpenAI, Docling, Tesseract, pdfium ou rapidfuzz."""
+    """Vérifie ARCH-01, OBS-01 : aucun module de `delonghi.core` n'importe GCP, Langfuse, OpenAI, Docling, Tesseract ou pdfium (`rapidfuzz` est autorisé, ADR-028)."""
     core_files = sorted(CORE_DIR.rglob("*.py"))
     assert core_files, "delonghi.core must contain at least one module"
 

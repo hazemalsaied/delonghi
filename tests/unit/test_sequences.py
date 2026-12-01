@@ -237,7 +237,8 @@ def test_validate_requires_awaiting_validation_state() -> None:
 
 
 def test_toc_edit_during_review_reruns_p7_p8_and_waits_again() -> None:
-    """Vérifie SEQ-06 : une modification de la TDM relance P7 et P8 puis remet en `awaiting_validation`."""
+    """Vérifie SEQ-06, P6-09 : une modification de la TDM relance P7 et P8, remet en
+    `awaiting_validation`, et porte la provenance `manual`."""
     world = _world()
     world.runner.run_analysis("job-1")
     world.log.clear()
@@ -306,7 +307,7 @@ def test_required_gate_stores_alerts_for_review() -> None:
 
 
 def test_alert_low_verified_ratio() -> None:
-    """Vérifie SEQ-09 : proportion d'entrées `verified` ou `shifted` inférieure à `min_verified_ratio`."""
+    """Vérifie SEQ-09, P6-08 : proportion d'entrées `verified` ou `shifted` inférieure à `min_verified_ratio`."""
     assert [a.code for a in quality_alerts(AnalysisFindings(verified_ratio=0.79), 0.8)] == [
         "LOW_VERIFIED_RATIO"
     ]

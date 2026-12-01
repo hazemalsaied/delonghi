@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-01 |
 | Auteur | Hazem AL SAIED |
@@ -1145,6 +1145,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-25 | Images avec Pillow (WebP, redimensionnement, recadrage) ; OCR par le binaire `tesseract` en sous-processus | Acceptée |
 | DEC-26 | Port `ImageProcessor` (adaptateur Pillow) pour les opérations d'image du noyau | Acceptée |
 | DEC-27 | Port `Extractor` (adaptateur Docling) pour l'extraction de P5 ; l'OCR y est piloté par Docling lui-même, pas par le port `OcrEngine` | Acceptée |
+| DEC-28 | `rapidfuzz` autorisé comme dépendance pure du noyau pour la correspondance approximative de P6, sans port dédié | Acceptée |
 
 ---
 
@@ -1182,3 +1183,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.7.0 | 2026-11-30 | H. AL SAIED | P1-06 : deux appels au modèle léger au plus (premières pages, puis dernières pages si P1-02 l'exige), pour rendre P1-02 applicable d'après la classification |
 | 1.8.0 | 2026-11-30 | H. AL SAIED | Ajout du port `ImageProcessor` (ARCH-34, §4.2) pour les rendus et rectifications de couverture (P2) ; DEC-26 et ADR-026 |
 | 1.9.0 | 2026-12-01 | H. AL SAIED | Ajout du port `Extractor` (ARCH-35, §4.2) pour l'extraction Docling de P5 ; précision : l'OCR de P5 est piloté par Docling lui-même (`TesseractCliOcrOptions`), pas par le port `OcrEngine` (réservé à P1) ; DEC-27 et ADR-027, ADR-025 précisé en conséquence |
+| 1.10.0 | 2026-12-01 | H. AL SAIED | `rapidfuzz` (requis par P6-01) autorisé comme dépendance pure du noyau, au même titre que `pyyaml`/`jinja2`/`anyascii`, sans port dédié ; DEC-28 et ADR-028 |

@@ -152,16 +152,16 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P5-15 | T-025 | unit/steps/test_p5_elements.py::test_figure_without_a_caption_block_has_no_caption, unit/steps/test_p5_elements.py::test_image_and_figure_ranks_increment_together_from_one_on_the_same_page, unit/steps/test_p5_elements.py::test_image_is_written_as_png_with_caption_bbox_and_dimensions, unit/steps/test_p5_elements.py::test_image_rank_restarts_at_one_on_the_next_page | testée |
 | P5-16 | T-025 | unit/adapters/test_docling_extractor.py::test_extract_on_corpus_pdf_gives_one_page_per_pdf_page, unit/steps/test_p5_elements.py::test_table_element_keeps_its_caption_and_cells, unit/steps/test_p5_elements.py::test_table_is_written_as_structured_json_markdown_html_and_png, unit/steps/test_p5_elements.py::test_table_without_a_caption_block_has_no_caption | testée |
 | P5-17 | T-025 | unit/steps/test_p5_elements.py::test_every_element_has_a_unique_id_across_the_document | testée |
-| P6-01 | T-027 | — | à faire |
-| P6-02 | T-027 | — | à faire |
+| P6-01 | T-027 | unit/steps/test_p6_toc_verify.py::test_falls_back_from_titles_to_page_text | testée |
+| P6-02 | T-027 | unit/steps/test_p6_toc_verify.py::test_window_search_extends_to_the_whole_document_below_threshold | testée |
 | P6-03 | T-015 | unit/steps/test_p1_descriptors.py::test_numbered_line_ratio_counts_every_numeral_system, unit/steps/test_p4_toc_draft.py::test_coverage_of_indic_numerals_and_bookmarks, unit/steps/test_p4_visual.py::test_vision_answer_becomes_p4_06_entries_with_indic_numerals, unit/test_text.py::test_format_roman_bounds, unit/test_text.py::test_parse_page_number, unit/test_text.py::test_roman_round_trip | testée |
-| P6-04 | T-027 | — | à faire |
-| P6-05 | T-027 | — | à faire |
-| P6-06 | T-027 | — | à faire |
-| P6-07 | T-027 | — | à faire |
-| P6-08 | T-027 | — | à faire |
-| P6-09 | T-027 | — | à faire |
-| P6-10 | T-027 | — | à faire |
+| P6-04 | T-027 | unit/steps/test_p6_toc_verify.py::test_isolated_offset_deviation_does_not_break_the_surrounding_segment, unit/steps/test_p6_toc_verify.py::test_persistent_offset_change_creates_a_new_segment, unit/test_toc_offsets.py::test_a_deviation_at_the_very_end_has_nothing_to_be_surrounded_by, unit/test_toc_offsets.py::test_a_deviation_at_the_very_start_has_nothing_to_be_surrounded_by, unit/test_toc_offsets.py::test_build_segments_merges_the_smoothed_isolated_deviation_into_one_segment, unit/test_toc_offsets.py::test_build_segments_splits_on_a_genuine_persistent_change, unit/test_toc_offsets.py::test_isolated_single_point_deviation_is_smoothed_to_the_surrounding_segment, unit/test_toc_offsets.py::test_persistent_change_over_two_entries_starts_a_new_segment | testée |
+| P6-05 | T-027 | unit/steps/test_p6_toc_verify.py::test_printed_page_number_corrects_a_slightly_wrong_fuzzy_match | testée |
+| P6-06 | T-027 | unit/steps/test_p6_toc_verify.py::test_status_fuzzy_for_a_weak_match_below_the_threshold, unit/steps/test_p6_toc_verify.py::test_status_missing_when_nothing_matches_anywhere, unit/steps/test_p6_toc_verify.py::test_status_verified_and_shifted | testée |
+| P6-07 | T-027 | unit/steps/test_p6_toc_verify.py::test_roman_and_arabic_segments_are_independent, unit/test_toc_offsets.py::test_build_segments_merges_the_smoothed_isolated_deviation_into_one_segment | testée |
+| P6-08 | T-027 | unit/steps/test_p6_toc_verify.py::test_book_toc_and_page_offsets_are_seeded_from_the_verified_result, unit/test_sequences.py::test_alert_low_verified_ratio | testée |
+| P6-09 | T-027 | unit/steps/test_p6_toc_verify.py::test_book_toc_and_page_offsets_are_seeded_from_the_verified_result, unit/test_sequences.py::test_toc_edit_during_review_reruns_p7_p8_and_waits_again | testée |
+| P6-10 | T-027 | unit/steps/test_p6_toc_verify.py::test_article_is_skipped_without_reading_any_input_artifact | testée |
 | P7-01 | T-028 | — | à faire |
 | P7-02 | T-028 | — | à faire |
 | P7-03 | T-028 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | — | à faire |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 184 testées, 1 exemptées, 144 à faire.
+**329 exigences actives** : 193 testées, 1 exemptées, 135 à faire.
