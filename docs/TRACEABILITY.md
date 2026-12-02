@@ -19,8 +19,8 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | GEN-14 | T-002 | unit/models/test_provenance.py::test_field_accepts_confidence_within_unit_interval, unit/models/test_provenance.py::test_field_defaults_to_empty_confirmations_and_alternatives, unit/models/test_provenance.py::test_field_rejects_confidence_outside_unit_interval, unit/models/test_provenance.py::test_field_rejects_unknown_source, unit/models/test_provenance.py::test_field_source_maps_to_provenance, unit/models/test_provenance.py::test_generated_field_has_generated_provenance, unit/models/test_provenance.py::test_provenance_has_exactly_the_four_spec_values, unit/steps/test_p3_metadata.py::test_field_structure_and_provenance, unit/test_sequences.py::test_revised_entries_become_manual | testée |
 | GEN-15 | T-002 | unit/models/test_provenance.py::test_merge_keeps_manual_value_against_automatic_value, unit/models/test_provenance.py::test_merge_keeps_manual_value_against_generated_value, unit/models/test_provenance.py::test_merge_replaces_automatic_value_with_newer_automatic_value, unit/models/test_provenance.py::test_merge_replaces_manual_value_with_newer_manual_value, unit/models/test_provenance.py::test_merge_without_existing_value_returns_incoming, unit/steps/test_p2_cover.py::test_manual_cover_is_copied_into_a_new_version, unit/steps/test_p2_cover.py::test_manual_cover_is_not_overwritten_by_a_rerun, unit/steps/test_p3_metadata.py::test_manual_values_are_kept | testée |
 | GEN-16 | T-009 | unit/test_usage_pricing.py::test_pricing_failure_still_records_the_call, unit/test_usage_pricing.py::test_pricing_function_feeds_recorder | testée |
-| GEN-17 | T-002 | unit/models/test_entities.py::test_generated_by_rejects_empty_values, unit/models/test_entities.py::test_generated_by_requires_provider_model_and_prompt_version, unit/models/test_entities.py::test_generated_field_requires_generated_by, unit/models/test_entities.py::test_generated_implicit_entity_requires_generated_by, unit/models/test_entities.py::test_generated_summary_plan_requires_generated_by, unit/models/test_entities.py::test_generated_toc_entry_requires_generated_by, unit/models/test_entities.py::test_manual_implicit_entity_does_not_need_generated_by, unit/models/test_entities.py::test_summary_requires_generated_by, unit/models/test_entities.py::test_summary_with_generated_by_is_serialised_with_label, unit/models/test_entities.py::test_translation_requires_generated_by | testée |
-| GEN-18 | T-032 | — | à faire |
+| GEN-17 | T-002 | unit/models/test_entities.py::test_generated_by_rejects_empty_values, unit/models/test_entities.py::test_generated_by_requires_provider_model_and_prompt_version, unit/models/test_entities.py::test_generated_field_requires_generated_by, unit/models/test_entities.py::test_generated_implicit_entity_requires_generated_by, unit/models/test_entities.py::test_generated_summary_plan_requires_generated_by, unit/models/test_entities.py::test_generated_toc_entry_requires_generated_by, unit/models/test_entities.py::test_manual_implicit_entity_does_not_need_generated_by, unit/models/test_entities.py::test_summary_requires_generated_by, unit/models/test_entities.py::test_summary_with_generated_by_is_serialised_with_label, unit/models/test_entities.py::test_translation_requires_generated_by, unit/steps/test_p9_summarize.py::test_summary_carries_the_required_fields_and_generated_by | testée |
+| GEN-18 | T-032 | unit/steps/test_p9_summarize.py::test_summary_language_is_the_document_main_language | testée |
 | GEN-19 | T-011 | unit/adapters/test_deepseek.py::test_roles_resolve_to_configured_models | testée |
 | ROLE-01 | T-042 | — | à faire |
 | ROLE-02 | T-042 | — | à faire |
@@ -179,15 +179,15 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P8-07 | T-029 | unit/steps/test_p8_summary_plan.py::test_levels_include_part_only_when_a_part_node_exists, unit/steps/test_p8_summary_plan.py::test_levels_include_part_when_a_part_node_is_present | testée |
 | P8-08 | T-029 | unit/test_plan_invariants.py::test_a_hand_edited_split_with_a_gap_is_rejected_and_rebuilt, unit/test_sequences.py::test_plan_can_only_be_revised_during_review, unit/test_sequences.py::test_plan_edit_during_review_is_revalidated_and_marked_manual, unit/test_sequences.py::test_plan_edit_with_missing_coverage_is_corrected | testée |
 | P8-09 | T-029 | unit/steps/test_p8_summary_plan.py::test_article_produces_a_single_unit_plan_without_calling_a_model | testée |
-| P9-01 | T-032 | — | à faire |
-| P9-02 | T-032 | — | à faire |
-| P9-03 | T-032 | — | à faire |
-| P9-04 | T-032 | — | à faire |
-| P9-05 | T-032 | — | à faire |
-| P9-06 | T-032 | — | à faire |
-| P9-07 | T-032 | — | à faire |
-| P9-08 | T-032 | — | à faire |
-| P9-09 | T-032 | — | à faire |
+| P9-01 | T-032 | unit/steps/test_p9_summarize.py::test_map_reduce_groups_units_by_part_then_reduces_to_book, unit/steps/test_p9_summarize.py::test_map_reduce_without_part_combines_units_directly_into_book | testée |
+| P9-02 | T-032 | unit/steps/test_p9_summarize.py::test_all_unit_summaries_present_under_concurrency, unit/steps/test_p9_summarize.py::test_concurrency_is_bounded_by_configured_max_workers | testée |
+| P9-03 | T-032 | unit/steps/test_p9_summarize.py::test_missing_main_language_raises_undetermined_language_error, unit/steps/test_p9_summarize.py::test_summary_language_is_the_document_main_language | testée |
+| P9-04 | T-032 | unit/steps/test_p9_summarize.py::test_common_prefix_is_identical_across_map_calls | testée |
+| P9-05 | T-032 | unit/steps/test_p9_summarize.py::test_summary_carries_the_required_fields_and_generated_by | testée |
+| P9-06 | T-032 | unit/steps/test_p9_summarize.py::test_configured_target_tokens_are_forwarded_to_each_level_prompt, unit/steps/test_p9_summarize.py::test_default_lengths_tokens_match_spec_defaults, unit/steps/test_p9_summarize.py::test_length_tolerance_violation_is_not_enforced | testée |
+| P9-07 | T-032 | unit/steps/test_p9_summarize.py::test_non_summarizable_node_text_never_reaches_a_prompt | testée |
+| P9-08 | T-032 | unit/steps/test_p9_summarize.py::test_article_produces_a_single_book_summary_without_plan_or_tree | testée |
+| P9-09 | T-032 | unit/steps/test_p9_summarize.py::test_short_text_target_is_capped_by_max_summary_ratio | testée |
 | P10-01 | T-033 | — | à faire |
 | P10-02 | T-033 | — | à faire |
 | P10-03 | T-033 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | unit/ocr_benchmark/test_ocr_metrics.py::test_cer_and_wer_are_zero_for_identical_text, unit/ocr_benchmark/test_ocr_metrics.py::test_cer_counts_a_single_character_substitution, unit/ocr_benchmark/test_ocr_metrics.py::test_empty_reference_with_a_non_empty_hypothesis_is_a_full_error, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_arabic_diacritics_and_letter_variants, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_case_after_normalization, unit/ocr_benchmark/test_ocr_metrics.py::test_two_empty_strings_have_no_error, unit/ocr_benchmark/test_ocr_metrics.py::test_wer_counts_a_single_word_substitution, unit/ocr_benchmark/test_ocr_report.py::test_render_report_lists_every_engine_and_every_page, unit/ocr_benchmark/test_ocr_report.py::test_render_report_on_an_empty_corpus_says_so_without_crashing, unit/ocr_benchmark/test_ocr_report.py::test_summarize_aggregates_time_and_cost_per_engine, unit/ocr_benchmark/test_ocr_report.py::test_summarize_averages_cer_and_wer_per_engine, unit/ocr_benchmark/test_ocr_run.py::test_benchmark_runs_over_the_real_corpus, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_ignores_a_reference_without_an_image, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_pairs_each_image_with_its_reference_text, unit/ocr_benchmark/test_ocr_run.py::test_every_configured_vision_model_has_a_known_price, unit/ocr_benchmark/test_ocr_run.py::test_main_writes_an_empty_report_without_any_page | testée |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 213 testées, 1 exemptées, 115 à faire.
+**329 exigences actives** : 223 testées, 1 exemptées, 105 à faire.

@@ -71,6 +71,8 @@ from delonghi.core.models.summaries import (
     Summary,
     SummaryPlan,
     SummaryPlanResult,
+    SummaryResult,
+    SummaryText,
     SummaryUnit,
     UnitDraft,
 )
@@ -153,7 +155,9 @@ __all__ = [
     "SummaryLevel",
     "SummaryPlan",
     "SummaryPlanResult",
+    "SummaryResult",
     "SummaryStrategy",
+    "SummaryText",
     "SummaryUnit",
     "TableCell",
     "TableElement",

@@ -84,3 +84,17 @@ class Summary(CoreModel):
     language: LanguageCode
     text: str
     generated_by: GeneratedBy
+
+
+class SummaryText(CoreModel):
+    """Output of the P9 map/reduce/single prompts (P9-05's `text`)."""
+
+    summary: str = PydanticField(min_length=1)
+
+
+class SummaryResult(PersistedModel):
+    """`09_summaries/summaries.json` (P9)."""
+
+    slug: Slug
+    version: int = PydanticField(ge=1)
+    summaries: list[Summary] = PydanticField(default_factory=list)
