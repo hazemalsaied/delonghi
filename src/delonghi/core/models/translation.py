@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field as PydanticField
 
-from delonghi.core.models.base import CoreModel, LanguageCode, PersistedModel
+from delonghi.core.models.base import CoreModel, LanguageCode, PersistedModel, Slug
 from delonghi.core.models.enums import TranslationTargetType
 from delonghi.core.models.provenance import GeneratedBy
 
@@ -48,3 +48,25 @@ class TranslationProfile(PersistedModel):
     instructions: str = ""
     glossary: list[GlossaryEntry] = PydanticField(default_factory=list)
     model: str
+
+
+class TranslationItemDraft(CoreModel):
+    """One translated item, before provenance and issues are attached (P11-01)."""
+
+    id: str
+    text: str
+
+
+class TranslationBatch(CoreModel):
+    """Output of the P11 translation prompt: one translation per requested item."""
+
+    translations: list[TranslationItemDraft] = PydanticField(default_factory=list)
+
+
+class TranslationResult(PersistedModel):
+    """`11_translations/{lang}.json` (P11)."""
+
+    slug: Slug
+    version: int = PydanticField(ge=1)
+    lang: LanguageCode
+    translations: list[Translation] = PydanticField(default_factory=list)

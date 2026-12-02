@@ -94,8 +94,11 @@ from delonghi.core.models.toc import (
 from delonghi.core.models.translation import (
     GlossaryEntry,
     Translation,
+    TranslationBatch,
     TranslationIssue,
+    TranslationItemDraft,
     TranslationProfile,
+    TranslationResult,
 )
 from delonghi.core.models.usage import UnitPrices, UsageRecord, UsageSummary, UsageTotals
 from delonghi.core.models.user import Quotas, User
@@ -175,8 +178,11 @@ __all__ = [
     "TocEntry",
     "TocEntryStatus",
     "Translation",
+    "TranslationBatch",
     "TranslationIssue",
+    "TranslationItemDraft",
     "TranslationProfile",
+    "TranslationResult",
     "TranslationTargetType",
     "UnitDraft",
     "UnitKind",

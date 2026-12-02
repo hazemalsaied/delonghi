@@ -171,3 +171,9 @@ class DocumentNotFoundError(DelonghiError):
     """No document with this slug."""
 
     code = "DOCUMENT_NOT_FOUND"
+
+
+class SummaryNotFoundError(DelonghiError):
+    """No summary covers the requested node (P11-07)."""
+
+    code = "SUMMARY_NOT_FOUND"

@@ -7,7 +7,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | Exigence | Tickets | Tests | Statut |
 |----------|---------|-------|--------|
 | GEN-01 | T-035 | — | à faire |
-| GEN-02 | T-034 | — | à faire |
+| GEN-02 | T-034 | unit/steps/test_p11_translate.py::test_full_document_text_is_never_read_or_transmitted | testée |
 | GEN-03 | T-051 | — | à faire |
 | GEN-04 | T-051 | — | à faire |
 | GEN-05 | T-051 | — | à faire |
@@ -193,14 +193,14 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P10-03 | T-033 | unit/steps/test_p10_thematic.py::test_entity_without_known_original_form_keeps_it_null, unit/steps/test_p10_thematic.py::test_named_entity_keeps_original_form_language_and_type | testée |
 | P10-04 | T-033 | unit/models/test_entities.py::test_generated_implicit_entity_requires_generated_by, unit/steps/test_p10_thematic.py::test_every_entry_is_labelled_generated_with_generated_by | testée |
 | P10-05 | T-033 | unit/steps/test_p10_thematic.py::test_manual_entries_survive_a_rerun_while_old_generated_entries_do_not | testée |
-| P11-01 | T-034 | — | à faire |
-| P11-02 | T-034 | — | à faire |
-| P11-03 | T-034 | unit/test_config.py::test_translation_targets_auto, unit/test_config.py::test_translation_targets_auto_with_unknown_language_is_reported, unit/test_config.py::test_translation_targets_explicit_excludes_main_language, unit/test_config.py::test_translation_targets_explicit_with_unknown_language_are_kept | testée |
-| P11-04 | T-034 | — | à faire |
-| P11-05 | T-034 | — | à faire |
-| P11-06 | T-034 | — | à faire |
-| P11-07 | T-034 | — | à faire |
-| P11-08 | T-034 | — | à faire |
+| P11-01 | T-034 | unit/steps/test_p11_translate.py::test_sent_items_cover_title_toc_entries_summaries_themes_and_subjects, unit/steps/test_p11_translate.py::test_step_identity_and_dependencies | testée |
+| P11-02 | T-034 | unit/steps/test_p11_translate.py::test_full_document_text_is_never_read_or_transmitted | testée |
+| P11-03 | T-034 | unit/steps/test_p11_translate.py::test_default_auto_targets_are_the_other_two_of_the_supported_set, unit/steps/test_p11_translate.py::test_explicit_targets_are_applied_even_with_undetermined_main_language, unit/steps/test_p11_translate.py::test_main_language_is_filtered_out_of_explicit_targets, unit/steps/test_p11_translate.py::test_undetermined_main_language_with_auto_targets_raises, unit/test_config.py::test_translation_targets_auto, unit/test_config.py::test_translation_targets_auto_with_unknown_language_is_reported, unit/test_config.py::test_translation_targets_explicit_excludes_main_language, unit/test_config.py::test_translation_targets_explicit_with_unknown_language_are_kept | testée |
+| P11-04 | T-034 | unit/steps/test_p11_translate.py::test_profile_instructions_and_glossary_are_forwarded_to_the_prompt, unit/translation/test_profiles.py::test_default_profile_glossary_covers_fra_to_ara_and_fra_to_eng, unit/translation/test_profiles.py::test_default_profile_has_the_expected_fields, unit/translation/test_profiles.py::test_glossary_csv_round_trip_preserves_entries, unit/translation/test_profiles.py::test_glossary_from_csv_empty_note_becomes_none, unit/translation/test_profiles.py::test_glossary_to_csv_has_the_expected_header_and_rows, unit/translation/test_profiles.py::test_invalid_yaml_profile_raises_config_error, unit/translation/test_profiles.py::test_matching_profile_id_loads_successfully, unit/translation/test_profiles.py::test_missing_profile_file_raises_config_error, unit/translation/test_profiles.py::test_profile_id_mismatch_raises_config_error | testée |
+| P11-05 | T-034 | unit/steps/test_p11_translate.py::test_missing_original_form_is_recorded_as_an_issue_without_blocking, unit/steps/test_p11_translate.py::test_original_form_present_once_raises_no_issue, unit/translation/test_checks.py::test_entity_whose_name_is_absent_from_source_text_is_ignored, unit/translation/test_checks.py::test_entity_without_original_form_is_ignored, unit/translation/test_checks.py::test_original_form_missing_is_reported, unit/translation/test_checks.py::test_original_form_present_exactly_once_raises_no_issue, unit/translation/test_checks.py::test_original_form_repeated_is_reported | testée |
+| P11-06 | T-034 | unit/steps/test_p11_translate.py::test_glossary_miss_is_recorded_as_an_issue_without_blocking, unit/steps/test_p11_translate.py::test_missing_original_form_is_recorded_as_an_issue_without_blocking, unit/translation/test_checks.py::test_check_translation_combines_glossary_then_original_form_issues, unit/translation/test_checks.py::test_glossary_entry_ignored_for_a_different_language_pair, unit/translation/test_checks.py::test_glossary_entry_not_triggered_if_source_term_absent, unit/translation/test_checks.py::test_glossary_term_correctly_translated_raises_no_issue, unit/translation/test_checks.py::test_glossary_term_missing_from_translation_is_reported, unit/translation/test_checks.py::test_original_form_missing_is_reported, unit/translation/test_checks.py::test_original_form_repeated_is_reported | testée |
+| P11-07 | T-034, T-038 | unit/steps/test_p11_translate.py::test_translate_target_replaces_existing_entry_and_keeps_others, unit/steps/test_p11_translate.py::test_translate_target_translates_only_the_matching_summary, unit/steps/test_p11_translate.py::test_translate_target_unknown_target_id_raises_summary_not_found | testée |
+| P11-08 | T-034 | unit/steps/test_p11_translate.py::test_result_artifact_is_a_translation_result_per_language, unit/steps/test_p11_translate.py::test_translation_carries_full_source_references | testée |
 | P12-01 | T-035 | — | à faire |
 | P12-02 | T-035 | — | à faire |
 | P12-03 | T-035 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | unit/ocr_benchmark/test_ocr_metrics.py::test_cer_and_wer_are_zero_for_identical_text, unit/ocr_benchmark/test_ocr_metrics.py::test_cer_counts_a_single_character_substitution, unit/ocr_benchmark/test_ocr_metrics.py::test_empty_reference_with_a_non_empty_hypothesis_is_a_full_error, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_arabic_diacritics_and_letter_variants, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_case_after_normalization, unit/ocr_benchmark/test_ocr_metrics.py::test_two_empty_strings_have_no_error, unit/ocr_benchmark/test_ocr_metrics.py::test_wer_counts_a_single_word_substitution, unit/ocr_benchmark/test_ocr_report.py::test_render_report_lists_every_engine_and_every_page, unit/ocr_benchmark/test_ocr_report.py::test_render_report_on_an_empty_corpus_says_so_without_crashing, unit/ocr_benchmark/test_ocr_report.py::test_summarize_aggregates_time_and_cost_per_engine, unit/ocr_benchmark/test_ocr_report.py::test_summarize_averages_cer_and_wer_per_engine, unit/ocr_benchmark/test_ocr_run.py::test_benchmark_runs_over_the_real_corpus, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_ignores_a_reference_without_an_image, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_pairs_each_image_with_its_reference_text, unit/ocr_benchmark/test_ocr_run.py::test_every_configured_vision_model_has_a_known_price, unit/ocr_benchmark/test_ocr_run.py::test_main_writes_an_empty_report_without_any_page | testée |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 227 testées, 1 exemptées, 101 à faire.
+**329 exigences actives** : 235 testées, 1 exemptées, 93 à faire.
