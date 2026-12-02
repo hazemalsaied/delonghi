@@ -76,7 +76,13 @@ from delonghi.core.models.summaries import (
     SummaryUnit,
     UnitDraft,
 )
-from delonghi.core.models.thematic import ImplicitEntity, ImplicitMetadata
+from delonghi.core.models.thematic import (
+    ImplicitEntity,
+    ImplicitMetadata,
+    ImplicitMetadataProposal,
+    ImplicitMetadataResult,
+    NamedEntityDraft,
+)
 from delonghi.core.models.toc import (
     DraftEntry,
     OffsetSegment,
@@ -125,11 +131,14 @@ __all__ = [
     "ImageElement",
     "ImplicitEntity",
     "ImplicitMetadata",
+    "ImplicitMetadataProposal",
+    "ImplicitMetadataResult",
     "IngestionJob",
     "IngestionRequest",
     "JobMode",
     "JobStep",
     "LlmSchedule",
+    "NamedEntityDraft",
     "Node",
     "NodeKind",
     "NumberingSystem",
