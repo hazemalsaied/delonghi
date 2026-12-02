@@ -63,7 +63,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-42 | T-044 | — | à faire |
 | ARCH-43 | T-044 | — | à faire |
 | ARCH-44 | T-044 | — | à faire |
-| STEP-01 | T-007 | unit/steps/test_p12_chunk.py::test_step_identity_and_dependencies, unit/test_orchestrator.py::test_fake_step_satisfies_step_protocol, unit/test_orchestrator.py::test_registry_rejects_inconsistent_steps | testée |
+| STEP-01 | T-007 | unit/steps/test_p12_chunk.py::test_step_identity_and_dependencies, unit/steps/test_p13_export.py::test_step_identity_and_dependencies, unit/test_orchestrator.py::test_fake_step_satisfies_step_protocol, unit/test_orchestrator.py::test_registry_rejects_inconsistent_steps | testée |
 | STEP-02 | T-007 | unit/steps/test_p0_ingest.py::test_ingest_step_rediagnoses_stored_source, unit/test_orchestrator.py::test_step_context_builds_paths_under_step_folder | testée |
 | STEP-03 | T-007 | unit/adapters/test_deepseek.py::test_temperature_comes_from_configuration_unless_overridden, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_step_is_idempotent | testée |
 | STEP-04 | T-007 | unit/adapters/test_deepseek.py::test_prompts_come_from_the_repository_not_langfuse, unit/test_orchestrator.py::test_every_repository_prompt_is_valid, unit/test_orchestrator.py::test_latest_prompt_version_and_unknown_name, unit/test_orchestrator.py::test_malformed_prompt_is_rejected, unit/test_orchestrator.py::test_prompt_registry_loads_by_name_and_version, unit/test_orchestrator.py::test_prompt_registry_rejects_unknown_prompt, unit/test_orchestrator.py::test_prompt_render_rejects_missing_or_undeclared_variables, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_prompt_structure_errors | testée |
@@ -209,14 +209,14 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P12-06 | T-035 | unit/steps/test_p12_chunk.py::test_chunk_id_changes_when_the_node_text_changes, unit/steps/test_p12_chunk.py::test_chunk_id_format_and_stability_across_two_runs_with_identical_input, unit/steps/test_p12_chunk.py::test_each_leaf_node_starts_its_own_chunk_index_at_zero | testée |
 | P12-07 | T-035 | — | exemptée |
 | P12-08 | T-035 | unit/steps/test_p12_chunk.py::test_chunks_are_stored_as_jsonl_and_only_their_count_and_path_go_to_the_book | testée |
-| P13-01 | T-036 | — | à faire |
-| P13-02 | T-036 | unit/models/test_schema_export.py::test_book_schema_excludes_chunks | testée |
-| P13-03 | T-036 | — | à faire |
-| P13-04 | T-036 | — | à faire |
+| P13-01 | T-036 | unit/steps/test_p13_export.py::test_artifacts_are_ordered_jsonl_then_json_then_markdown, unit/steps/test_p13_export.py::test_only_activated_formats_are_produced_as_artifacts, unit/steps/test_p13_export.py::test_tei_in_formats_never_produces_a_tei_artifact | testée |
+| P13-02 | T-036 | unit/models/test_schema_export.py::test_book_schema_excludes_chunks, unit/steps/test_p13_export.py::test_export_json_round_trips_through_the_book_schema, unit/steps/test_p13_export.py::test_json_export_is_also_written_to_the_canonical_document_level_path | testée |
+| P13-03 | T-036 | unit/steps/test_p13_export.py::test_export_jsonl_round_trips_through_the_chunk_schema_and_returns_the_count, unit/steps/test_p13_export.py::test_export_jsonl_updates_the_books_chunks_uri_to_the_export_path | testée |
+| P13-04 | T-036 | unit/steps/test_p13_export.py::test_export_markdown_is_written_when_markdown_format_is_activated, unit/steps/test_p13_export.py::test_markdown_content_section_follows_structure_with_increasing_heading_depth, unit/steps/test_p13_export.py::test_markdown_metadata_falls_back_to_slug_and_placeholders_when_fields_are_missing, unit/steps/test_p13_export.py::test_markdown_metadata_header_uses_explicit_fields_and_book_defaults, unit/steps/test_p13_export.py::test_markdown_summary_appears_as_a_labelled_generated_blockquote_after_its_node, unit/steps/test_p13_export.py::test_markdown_toc_section_lists_entries_indented_by_level | testée |
 | P13-05 | T-037 | — | à faire |
 | P13-06 | T-037 | — | à faire |
 | P13-07 | T-037 | — | à faire |
-| P13-08 | T-036 | — | à faire |
+| P13-08 | T-036 | unit/steps/test_p13_export.py::test_book_languages_field_is_updated_with_the_computed_language_set, unit/steps/test_p13_export.py::test_event_uses_the_updated_chunks_uri_when_jsonl_is_activated, unit/steps/test_p13_export.py::test_step_publishes_book_ingested_with_languages_at_first_version, unit/steps/test_p13_export.py::test_step_publishes_book_updated_with_changed_at_later_version, unit/test_events.py::test_book_updated_also_published_for_versions_beyond_two, unit/test_events.py::test_publishes_book_ingested_on_first_version, unit/test_events.py::test_publishes_book_updated_on_later_versions_with_changed_and_no_languages | testée |
 | USE-01 | T-009 | contracts/test_usage_ledger_contract.py::test_record_returns_distinct_ids_and_round_trips, unit/adapters/test_vertex.py::test_ledger_records_tokens_and_one_page, unit/test_ports.py::test_llm_call_feeds_usage_ledger_and_tracer, unit/test_usage_pricing.py::test_provider_without_peak_is_flat | testée |
 | USE-02 | T-009 | unit/test_usage_pricing.py::test_container_prices_calls_and_mirrors_usage, unit/test_usage_pricing.py::test_container_refuses_unpriced_configured_models, unit/test_usage_pricing.py::test_cost_peak_then_off_peak, unit/test_usage_pricing.py::test_model_prices_are_checked_before_any_call, unit/test_usage_pricing.py::test_pricing_function_feeds_recorder, unit/test_usage_pricing.py::test_unknown_cached_price_falls_back_to_input_price, unit/test_usage_pricing.py::test_unknown_price_with_consumption_is_an_error | testée |
 | USE-03 | T-009 | unit/test_usage_pricing.py::test_cost_per_page, unit/test_usage_pricing.py::test_invalid_grid_entries_are_rejected, unit/test_usage_pricing.py::test_repository_grid_prices_the_default_models, unit/test_usage_pricing.py::test_repository_pricing_file_is_valid, unit/test_usage_pricing.py::test_unreadable_pricing_file_is_a_config_error, unit/test_usage_pricing.py::test_windowed_prices_need_provider_windows | testée |
@@ -259,7 +259,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | DATA-10 | T-041 | — | à faire |
 | DATA-11 | T-041 | — | à faire |
 | DATA-12 | T-041 | — | à faire |
-| EVT-01 | T-036 | unit/test_ports.py::test_fake_event_publisher_keeps_events | testée |
+| EVT-01 | T-036 | unit/steps/test_p13_export.py::test_step_publishes_book_ingested_with_languages_at_first_version, unit/steps/test_p13_export.py::test_step_publishes_book_updated_with_changed_at_later_version, unit/test_events.py::test_event_envelope_matches_evt01, unit/test_ports.py::test_fake_event_publisher_keeps_events | testée |
 | UI-01 | T-045 | — | à faire |
 | UI-02 | T-045 | — | à faire |
 | UI-03 | T-051 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | unit/ocr_benchmark/test_ocr_metrics.py::test_cer_and_wer_are_zero_for_identical_text, unit/ocr_benchmark/test_ocr_metrics.py::test_cer_counts_a_single_character_substitution, unit/ocr_benchmark/test_ocr_metrics.py::test_empty_reference_with_a_non_empty_hypothesis_is_a_full_error, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_arabic_diacritics_and_letter_variants, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_case_after_normalization, unit/ocr_benchmark/test_ocr_metrics.py::test_two_empty_strings_have_no_error, unit/ocr_benchmark/test_ocr_metrics.py::test_wer_counts_a_single_word_substitution, unit/ocr_benchmark/test_ocr_report.py::test_render_report_lists_every_engine_and_every_page, unit/ocr_benchmark/test_ocr_report.py::test_render_report_on_an_empty_corpus_says_so_without_crashing, unit/ocr_benchmark/test_ocr_report.py::test_summarize_aggregates_time_and_cost_per_engine, unit/ocr_benchmark/test_ocr_report.py::test_summarize_averages_cer_and_wer_per_engine, unit/ocr_benchmark/test_ocr_run.py::test_benchmark_runs_over_the_real_corpus, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_ignores_a_reference_without_an_image, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_pairs_each_image_with_its_reference_text, unit/ocr_benchmark/test_ocr_run.py::test_every_configured_vision_model_has_a_known_price, unit/ocr_benchmark/test_ocr_run.py::test_main_writes_an_empty_report_without_any_page | testée |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 243 testées, 2 exemptées, 84 à faire.
+**329 exigences actives** : 247 testées, 2 exemptées, 80 à faire.
