@@ -6,7 +6,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 
 | Exigence | Tickets | Tests | Statut |
 |----------|---------|-------|--------|
-| GEN-01 | T-035 | — | à faire |
+| GEN-01 | T-035 | unit/steps/test_p12_chunk.py::test_chunk_model_has_no_vector_or_embedding_field, unit/steps/test_p12_chunk.py::test_no_embeddings_port_exists_for_the_step_to_call | testée |
 | GEN-02 | T-034 | unit/steps/test_p11_translate.py::test_full_document_text_is_never_read_or_transmitted | testée |
 | GEN-03 | T-051 | — | à faire |
 | GEN-04 | T-051 | — | à faire |
@@ -63,7 +63,7 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | ARCH-42 | T-044 | — | à faire |
 | ARCH-43 | T-044 | — | à faire |
 | ARCH-44 | T-044 | — | à faire |
-| STEP-01 | T-007 | unit/test_orchestrator.py::test_fake_step_satisfies_step_protocol, unit/test_orchestrator.py::test_registry_rejects_inconsistent_steps | testée |
+| STEP-01 | T-007 | unit/steps/test_p12_chunk.py::test_step_identity_and_dependencies, unit/test_orchestrator.py::test_fake_step_satisfies_step_protocol, unit/test_orchestrator.py::test_registry_rejects_inconsistent_steps | testée |
 | STEP-02 | T-007 | unit/steps/test_p0_ingest.py::test_ingest_step_rediagnoses_stored_source, unit/test_orchestrator.py::test_step_context_builds_paths_under_step_folder | testée |
 | STEP-03 | T-007 | unit/adapters/test_deepseek.py::test_temperature_comes_from_configuration_unless_overridden, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_step_is_idempotent | testée |
 | STEP-04 | T-007 | unit/adapters/test_deepseek.py::test_prompts_come_from_the_repository_not_langfuse, unit/test_orchestrator.py::test_every_repository_prompt_is_valid, unit/test_orchestrator.py::test_latest_prompt_version_and_unknown_name, unit/test_orchestrator.py::test_malformed_prompt_is_rejected, unit/test_orchestrator.py::test_prompt_registry_loads_by_name_and_version, unit/test_orchestrator.py::test_prompt_registry_rejects_unknown_prompt, unit/test_orchestrator.py::test_prompt_render_rejects_missing_or_undeclared_variables, unit/test_orchestrator.py::test_prompt_renders_with_jinja2, unit/test_orchestrator.py::test_prompt_structure_errors | testée |
@@ -201,14 +201,14 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | P11-06 | T-034 | unit/steps/test_p11_translate.py::test_glossary_miss_is_recorded_as_an_issue_without_blocking, unit/steps/test_p11_translate.py::test_missing_original_form_is_recorded_as_an_issue_without_blocking, unit/translation/test_checks.py::test_check_translation_combines_glossary_then_original_form_issues, unit/translation/test_checks.py::test_glossary_entry_ignored_for_a_different_language_pair, unit/translation/test_checks.py::test_glossary_entry_not_triggered_if_source_term_absent, unit/translation/test_checks.py::test_glossary_term_correctly_translated_raises_no_issue, unit/translation/test_checks.py::test_glossary_term_missing_from_translation_is_reported, unit/translation/test_checks.py::test_original_form_missing_is_reported, unit/translation/test_checks.py::test_original_form_repeated_is_reported | testée |
 | P11-07 | T-034, T-038 | unit/steps/test_p11_translate.py::test_translate_target_replaces_existing_entry_and_keeps_others, unit/steps/test_p11_translate.py::test_translate_target_translates_only_the_matching_summary, unit/steps/test_p11_translate.py::test_translate_target_unknown_target_id_raises_summary_not_found | testée |
 | P11-08 | T-034 | unit/steps/test_p11_translate.py::test_result_artifact_is_a_translation_result_per_language, unit/steps/test_p11_translate.py::test_translation_carries_full_source_references | testée |
-| P12-01 | T-035 | — | à faire |
-| P12-02 | T-035 | — | à faire |
-| P12-03 | T-035 | — | à faire |
-| P12-04 | T-035 | — | à faire |
-| P12-05 | T-035 | — | à faire |
-| P12-06 | T-035 | — | à faire |
-| P12-07 | T-035 | — | à faire |
-| P12-08 | T-035 | — | à faire |
+| P12-01 | T-035 | unit/steps/test_p12_chunk.py::test_chunks_only_come_from_leaf_nodes_never_from_their_non_leaf_ancestor, unit/steps/test_p12_chunk.py::test_no_chunk_crosses_a_leaf_node_boundary | testée |
+| P12-02 | T-035 | unit/steps/test_p12_chunk.py::test_default_size_and_overlap_match_spec_defaults, unit/steps/test_p12_chunk.py::test_non_table_non_oversized_chunks_never_exceed_configured_max_tokens, unit/steps/test_p12_chunk.py::test_overlap_repeats_whole_trailing_blocks_reaching_at_least_overlap_tokens | testée |
+| P12-03 | T-035 | unit/steps/test_p12_chunk.py::test_block_fitting_within_max_tokens_is_never_split_into_sentences, unit/steps/test_p12_chunk.py::test_non_table_chunk_is_never_marked_oversized_even_when_unsplittable, unit/steps/test_p12_chunk.py::test_oversized_block_is_split_at_sentence_boundaries, unit/steps/test_p12_chunk.py::test_table_block_never_merges_with_surrounding_blocks_and_restarts_after, unit/steps/test_p12_chunk.py::test_table_longer_than_max_tokens_is_marked_oversized | testée |
+| P12-04 | T-035 | unit/steps/test_p12_chunk.py::test_inject_titles_disabled_leaves_text_with_titles_equal_to_text, unit/steps/test_p12_chunk.py::test_text_with_titles_prefixes_text_with_the_breadcrumb_joined_by_arrow | testée |
+| P12-05 | T-035 | unit/steps/test_p12_chunk.py::test_chunk_carries_every_required_field, unit/steps/test_p12_chunk.py::test_language_and_rights_level_fall_back_to_book_defaults, unit/steps/test_p12_chunk.py::test_unit_id_is_none_when_no_plan_unit_covers_the_node | testée |
+| P12-06 | T-035 | unit/steps/test_p12_chunk.py::test_chunk_id_changes_when_the_node_text_changes, unit/steps/test_p12_chunk.py::test_chunk_id_format_and_stability_across_two_runs_with_identical_input, unit/steps/test_p12_chunk.py::test_each_leaf_node_starts_its_own_chunk_index_at_zero | testée |
+| P12-07 | T-035 | — | exemptée |
+| P12-08 | T-035 | unit/steps/test_p12_chunk.py::test_chunks_are_stored_as_jsonl_and_only_their_count_and_path_go_to_the_book | testée |
 | P13-01 | T-036 | — | à faire |
 | P13-02 | T-036 | unit/models/test_schema_export.py::test_book_schema_excludes_chunks | testée |
 | P13-03 | T-036 | — | à faire |
@@ -337,4 +337,4 @@ Colonnes : exigence de `SPEC.md`, tickets qui la couvrent, tests qui la citent d
 | QA-08 | T-031 | unit/ocr_benchmark/test_ocr_metrics.py::test_cer_and_wer_are_zero_for_identical_text, unit/ocr_benchmark/test_ocr_metrics.py::test_cer_counts_a_single_character_substitution, unit/ocr_benchmark/test_ocr_metrics.py::test_empty_reference_with_a_non_empty_hypothesis_is_a_full_error, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_arabic_diacritics_and_letter_variants, unit/ocr_benchmark/test_ocr_metrics.py::test_metrics_are_tolerant_to_case_after_normalization, unit/ocr_benchmark/test_ocr_metrics.py::test_two_empty_strings_have_no_error, unit/ocr_benchmark/test_ocr_metrics.py::test_wer_counts_a_single_word_substitution, unit/ocr_benchmark/test_ocr_report.py::test_render_report_lists_every_engine_and_every_page, unit/ocr_benchmark/test_ocr_report.py::test_render_report_on_an_empty_corpus_says_so_without_crashing, unit/ocr_benchmark/test_ocr_report.py::test_summarize_aggregates_time_and_cost_per_engine, unit/ocr_benchmark/test_ocr_report.py::test_summarize_averages_cer_and_wer_per_engine, unit/ocr_benchmark/test_ocr_run.py::test_benchmark_runs_over_the_real_corpus, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_ignores_a_reference_without_an_image, unit/ocr_benchmark/test_ocr_run.py::test_discover_pages_pairs_each_image_with_its_reference_text, unit/ocr_benchmark/test_ocr_run.py::test_every_configured_vision_model_has_a_known_price, unit/ocr_benchmark/test_ocr_run.py::test_main_writes_an_empty_report_without_any_page | testée |
 | QA-09 | T-039 | — | à faire |
 
-**329 exigences actives** : 235 testées, 1 exemptées, 93 à faire.
+**329 exigences actives** : 243 testées, 2 exemptées, 84 à faire.
