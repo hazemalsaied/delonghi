@@ -47,6 +47,7 @@ from delonghi.core.models.base import CoreModel
 from delonghi.core.orchestrator import Orchestrator, StepOutcome
 from delonghi.core.plan.invariants import check_and_correct
 from delonghi.core.review import AnalysisFindings, findings_from_book, quality_alerts
+from delonghi.core.scheduling import mark_scheduled, resume_time, steps_to_defer
 from delonghi.core.state_machine import check_transition
 from delonghi.core.steps import SEQUENCE_A, SEQUENCE_B
 
@@ -244,9 +245,18 @@ class SequenceRunner:
         return SequenceReport(state=book.state, outcomes=outcomes, alerts=alerts)
 
     def _start_generation(self, job: IngestionJob, book: Book) -> SequenceReport:
+        """SCH-03: for an `off_peak` job, defer only if `now` is actually peak time —
+        not unconditionally. Without a pricing grid (`Ports.pricing_grid`), peak time
+        cannot be determined, so generation runs now rather than deferring forever."""
         if job.llm_schedule is LlmSchedule.OFF_PEAK:
-            book = self._move(book, DocumentState.GENERATION_SCHEDULED)
-            return SequenceReport(state=book.state, alerts=book.validation.alerts)
+            grid = self.orchestrator.ports.pricing_grid
+            if grid is not None:
+                now = self.clock.now()
+                scheduled_for = resume_time(grid, now)
+                if scheduled_for is not None:
+                    mark_scheduled(self.store, job, steps_to_defer(SEQUENCE_B), scheduled_for)
+                    book = self._move(book, DocumentState.GENERATION_SCHEDULED)
+                    return SequenceReport(state=book.state, alerts=book.validation.alerts)
         return self._generate(job, book)
 
     def _generate(self, job: IngestionJob, book: Book) -> SequenceReport:

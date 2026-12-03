@@ -18,6 +18,7 @@ from typer.testing import CliRunner
 
 from delonghi.cli.main import app
 from delonghi.cli.pipeline import pipeline_context
+from delonghi.cli.resolve import latest_job
 from delonghi.core.container import AdapterRegistry
 from delonghi.core.models import Role, StepStatus, User
 from delonghi.core.steps.base import StepContext, StepResult
@@ -48,6 +49,11 @@ _DEPENDS_ON = {
     "P6": ("P4", "P5"),
     "P7": ("P5", "P6"),
     "P8": ("P7",),
+    "P9": ("P3", "P5", "P7", "P8"),
+    "P10": ("P3", "P6", "P9"),
+    "P11": ("P3", "P6", "P9", "P10"),
+    "P12": ("P5", "P7", "P8"),
+    "P13": ("P3", "P5", "P6", "P7", "P9", "P10", "P11", "P12"),
 }
 
 
@@ -118,14 +124,45 @@ class _Env:
     log: list[str] = field(default_factory=list)
 
 
-def _patch(monkeypatch: pytest.MonkeyPatch, env: _Env, *, failing: str | None = None) -> None:
+def _patch(
+    monkeypatch: pytest.MonkeyPatch,
+    env: _Env,
+    *,
+    failing: str | None = None,
+    pricing_path: Path | None = None,
+) -> None:
     patched = functools.partial(
         pipeline_context,
         registry_factory=_fake_registry_factory,
         steps=_fake_steps(env.log, failing=failing),
+        **({} if pricing_path is None else {"pricing_path": pricing_path}),
     )
     for module in ("analyze", "batch", "step", "validate", "toc", "run"):
         monkeypatch.setattr(f"delonghi.cli.commands.{module}.pipeline_context", patched)
+
+
+_ALWAYS_PEAK_PRICING = """\
+version: 1
+effective_from: 2026-01-01
+windows:
+  deepseek:
+    peak:
+      - { days: [mon, tue, wed, thu, fri, sat, sun], start: "00:00", end: "23:59" }
+  vertex:
+    peak: []
+models:
+  deepseek/deepseek-v4-flash:
+    verified: true
+    peak:     { input: 1.0, cached_input: 0.25, output: 4.0 }
+    off_peak: { input: 0.5, cached_input: 0.125, output: 2.0 }
+  deepseek/deepseek-v4-pro:
+    verified: true
+    peak:     { input: 2.0, cached_input: 0.5, output: 8.0 }
+    off_peak: { input: 1.0, cached_input: 0.25, output: 4.0 }
+  vertex/deepseek-v4.1-flash-maas:
+    verified: true
+    flat: { input: 0.3, output: 1.2 }
+"""
 
 
 @pytest.fixture
@@ -241,11 +278,16 @@ def test_validate_accepts_the_owner_and_multiple_documents(env: _Env, tmp_path: 
 
 
 def test_validate_generate_runs_sequence_b_despite_an_off_peak_job(
-    env: _Env, tmp_path: Path
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Vérifie SEQ-07 : sans `--generate`, un job planifié aux heures creuses (`batch`)
-    reste `generation_scheduled` après validation ; `--generate` déclenche la séquence
+    """Vérifie SEQ-07 et SCH-03 : pendant les heures pleines DeepSeek, sans
+    `--generate`, un job planifié aux heures creuses (`batch`) reste
+    `generation_scheduled` après validation ; `--generate` déclenche la séquence
     B tout de suite malgré cela."""
+    pricing_path = tmp_path / "always_peak_pricing.yaml"
+    pricing_path.write_text(_ALWAYS_PEAK_PRICING, encoding="utf-8")
+    _patch(monkeypatch, env, pricing_path=pricing_path)
+
     pdf_dir = tmp_path / "pdfs"
     pdf_dir.mkdir()
     _pdf(pdf_dir, "a.pdf")
@@ -401,3 +443,116 @@ def test_run_stops_after_the_to_step(env: _Env, tmp_path: Path) -> None:
 
     assert result.exit_code == 3, result.output
     assert env.log == ["P5", "P6"]
+
+
+# --- SCH-08, SCH-09 : `--llm-schedule`/`--wait` sur `run`/`batch` --------------------------------
+
+
+def test_run_llm_schedule_updates_the_existing_job(env: _Env, tmp_path: Path) -> None:
+    """Vérifie SCH-08 : `delonghi run DOC --llm-schedule off-peak` met à jour
+    `job.llm_schedule` du job existant avant de relancer."""
+    analyze = runner.invoke(
+        app, ["analyze", str(_pdf(tmp_path)), "--runs-dir", str(env.runs_dir), "--json"]
+    )
+    slug = json.loads(analyze.output)["slug"]
+    env.log.clear()
+
+    result = runner.invoke(
+        app,
+        [
+            "run",
+            slug,
+            "--from",
+            "P5",
+            "--llm-schedule",
+            "off-peak",
+            "--runs-dir",
+            str(env.runs_dir),
+            "--json",
+        ],
+    )
+
+    assert result.exit_code == 3, result.output
+    with pipeline_context(
+        env.runs_dir, None, registry_factory=_fake_registry_factory, steps=[]
+    ) as pc:
+        job = latest_job(pc.ports.state_store, slug)
+    assert job is not None
+    assert job.llm_schedule.value == "off_peak"
+
+
+def test_run_rejects_an_unknown_llm_schedule_value(env: _Env, tmp_path: Path) -> None:
+    """Vérifie SCH-09 : une valeur de `--llm-schedule` hors `now`/`off-peak` est une
+    erreur d'usage (code 2) pour `run`."""
+    analyze = runner.invoke(
+        app, ["analyze", str(_pdf(tmp_path)), "--runs-dir", str(env.runs_dir), "--json"]
+    )
+    slug = json.loads(analyze.output)["slug"]
+
+    result = runner.invoke(
+        app, ["run", slug, "--llm-schedule", "whenever", "--runs-dir", str(env.runs_dir)]
+    )
+
+    assert result.exit_code == 2, result.output
+
+
+def test_run_accepts_wait_without_effect_on_sequence_a(env: _Env, tmp_path: Path) -> None:
+    """Vérifie SCH-09 : `run` accepte `--wait` syntaxiquement (conformité CLI), sans
+    effet réel sur la séquence A (hors périmètre de ce ticket, limitation documentée)."""
+    analyze = runner.invoke(
+        app, ["analyze", str(_pdf(tmp_path)), "--runs-dir", str(env.runs_dir), "--json"]
+    )
+    slug = json.loads(analyze.output)["slug"]
+    env.log.clear()
+
+    result = runner.invoke(
+        app,
+        ["run", slug, "--from", "P5", "--wait", "--runs-dir", str(env.runs_dir), "--json"],
+    )
+
+    assert result.exit_code == 3, result.output
+    assert env.log == ["P5", "P6", "P7", "P8"]
+
+
+def test_batch_llm_schedule_overrides_the_default_for_new_jobs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Vérifie SCH-07, SCH-08 : `delonghi batch DIR --llm-schedule now` force `now`
+    pour chaque job créé, malgré le défaut `off_peak` des jobs Batch."""
+    env = _Env(runs_dir=tmp_path / "runs")
+    _patch(monkeypatch, env)
+    pdf_dir = tmp_path / "pdfs"
+    pdf_dir.mkdir()
+    _pdf(pdf_dir, "a.pdf")
+
+    result = runner.invoke(
+        app,
+        ["batch", str(pdf_dir), "--llm-schedule", "now", "--runs-dir", str(env.runs_dir), "--json"],
+    )
+
+    assert result.exit_code == 3, result.output
+    slug = json.loads(result.output)["results"][0]["slug"]
+    with pipeline_context(
+        env.runs_dir, None, registry_factory=_fake_registry_factory, steps=[]
+    ) as pc:
+        job = latest_job(pc.ports.state_store, slug)
+    assert job is not None
+    assert job.llm_schedule.value == "now"
+
+
+def test_batch_rejects_an_unknown_llm_schedule_value(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Vérifie SCH-09 : une valeur de `--llm-schedule` hors `now`/`off-peak` est une
+    erreur d'usage (code 2) pour `batch`."""
+    env = _Env(runs_dir=tmp_path / "runs")
+    _patch(monkeypatch, env)
+    pdf_dir = tmp_path / "pdfs"
+    pdf_dir.mkdir()
+    _pdf(pdf_dir, "a.pdf")
+
+    result = runner.invoke(
+        app, ["batch", str(pdf_dir), "--llm-schedule", "whenever", "--runs-dir", str(env.runs_dir)]
+    )
+
+    assert result.exit_code == 2, result.output

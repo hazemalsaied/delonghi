@@ -16,12 +16,15 @@ from delonghi.adapters.registry import local_registry
 from delonghi.cli.runtime import LocalContext, local_context
 from delonghi.core.config import PipelineConfig, resolve_llm_schedule
 from delonghi.core.container import AdapterRegistry, Ports, build_ports
-from delonghi.core.models import IngestionJob, JobMode, JobStep, Sequence, StepStatus
+from delonghi.core.models import IngestionJob, JobMode, JobStep, LlmSchedule, Sequence, StepStatus
 from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.ports import Clock
-from delonghi.core.sequences import SEQUENCE_A, SequenceRunner
+from delonghi.core.pricing import load_pricing
+from delonghi.core.sequences import SEQUENCE_A, SEQUENCE_B, SequenceRunner
 from delonghi.core.steps import REGISTRY, Step
 from delonghi.core.steps.registry import register_all
+
+REPOSITORY_PRICING = Path(__file__).resolve().parents[3] / "config" / "pricing.yaml"
 
 RegistryFactory = Callable[[LocalStorage, SqliteStateStore, SqliteUsageLedger], AdapterRegistry]
 
@@ -41,20 +44,27 @@ def pipeline_context(
     *,
     registry_factory: RegistryFactory = local_registry,
     steps: Iterable[Step] | None = None,
+    pricing_path: Path | None = REPOSITORY_PRICING,
 ) -> Iterator[PipelineContext]:
     """Full `Ports` and `SequenceRunner`.
 
     Unlike `local_context` (consultation only), this creates `runs_dir` if missing:
     a command that runs steps is allowed to start a fresh local state.
 
-    `registry_factory`/`steps` default to the production local adapters and the real
-    steps (`REGISTRY`, filled by `register_all`); tests substitute fakes here instead
-    of monkeypatching the module, to keep the seam explicit and typed.
+    `registry_factory`/`steps`/`pricing_path` default to the production local
+    adapters, the real steps (`REGISTRY`, filled by `register_all`) and the
+    repository's `config/pricing.yaml`; tests substitute fakes here instead of
+    monkeypatching the module, to keep the seam explicit and typed.
     """
     runs_dir.mkdir(parents=True, exist_ok=True)
     with local_context(runs_dir, config_path) as local:
         registry = registry_factory(local.storage, local.store, local.ledger)
-        ports = build_ports(local.config, registry)
+        pricing_grid = (
+            load_pricing(pricing_path)
+            if pricing_path is not None and pricing_path.is_file()
+            else None
+        )
+        ports = build_ports(local.config, registry, pricing_grid=pricing_grid)
         if steps is None:
             register_all()
             steps = REGISTRY.values()
@@ -73,8 +83,13 @@ def new_job(
     user_id: str,
     mode: JobMode,
     batch_id: str | None = None,
+    llm_schedule: LlmSchedule | None = None,
 ) -> IngestionJob:
-    """A fresh sequence-A job, ready for `SequenceRunner.run_analysis` (SEQ-01)."""
+    """A fresh sequence-A job, ready for `SequenceRunner.run_analysis` (SEQ-01).
+
+    `llm_schedule` overrides SCH-07's config-resolved default (e.g. a CLI
+    `--llm-schedule` flag); `None` keeps the default resolution.
+    """
     return IngestionJob(
         id=str(uuid.uuid4()),
         slug=slug,
@@ -83,10 +98,10 @@ def new_job(
         mode=mode,
         batch_id=batch_id,
         config=config.model_dump(mode="json"),
-        llm_schedule=resolve_llm_schedule(config.scheduling.llm_schedule, mode),
+        llm_schedule=llm_schedule or resolve_llm_schedule(config.scheduling.llm_schedule, mode),
         review_gate=config.review.review_gate,
         status=StepStatus.PENDING,
         sequence=Sequence.A,
-        steps=[JobStep(step=s) for s in SEQUENCE_A],
+        steps=[JobStep(step=s) for s in (*SEQUENCE_A, *SEQUENCE_B)],
         created_at=clock.now(),
     )

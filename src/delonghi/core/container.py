@@ -172,6 +172,7 @@ class Ports:
     pdf_reader: PdfReader
     image_processor: ImageProcessor
     extractor: Extractor
+    pricing_grid: PricingGrid | None = None
 
 
 def build_ports(
@@ -237,4 +238,5 @@ def build_ports(
         pdf_reader=cast(PdfReader, make("pdf_reader", chosen.pdf_reader)),
         image_processor=cast(ImageProcessor, make("image_processor", chosen.image_processor)),
         extractor=cast(Extractor, make("extractor", chosen.extractor)),
+        pricing_grid=pricing_grid,
     )

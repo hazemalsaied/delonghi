@@ -41,12 +41,15 @@ def _register_commands() -> None:
         analyze,
         artifacts,
         batch,
+        export,
+        generate,
         review,
         run,
         schema,
         status,
         step,
         toc,
+        translate,
         usage,
         validate,
     )
@@ -63,6 +66,9 @@ def _register_commands() -> None:
         validate,
         toc,
         run,
+        generate,
+        translate,
+        export,
     ):
         module.register(app)
 

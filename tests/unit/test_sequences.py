@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass, field
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
@@ -48,6 +49,7 @@ from delonghi.core.models.extraction import (
 )
 from delonghi.core.models.structure import Node, StructureTree
 from delonghi.core.orchestrator import Orchestrator
+from delonghi.core.pricing import PricingGrid, load_pricing
 from delonghi.core.review import (
     AnalysisFindings,
     findings_from_book,
@@ -58,6 +60,8 @@ from delonghi.core.sequences import SEQUENCE_A, SEQUENCE_B, SequenceRunner
 from delonghi.core.state_machine import TRANSITIONS, check_transition
 from delonghi.core.steps import StepContext, StepResult
 from tests.fakes import FakeClock, fake_registry
+
+REPOSITORY_PRICING = Path(__file__).resolve().parents[2] / "config" / "pricing.yaml"
 
 SLUG = "le-petit-prince-a71c0e94"
 ALL_STEPS = SEQUENCE_A + SEQUENCE_B
@@ -119,9 +123,10 @@ def _world(
     failing: str | None = None,
     book: Book | None = None,
     use_book_findings: bool = False,
+    pricing_grid: PricingGrid | None = None,
 ) -> World:
     config = config or load_config()
-    ports = build_ports(config, fake_registry())
+    ports = build_ports(config, fake_registry(), pricing_grid=pricing_grid)
     clock = ports.clock
     assert isinstance(clock, FakeClock)
     log: list[str] = []
@@ -225,10 +230,12 @@ def test_validate_records_author_time_and_changes_then_runs_b() -> None:
 
 
 def test_validation_with_off_peak_schedule_plans_b() -> None:
-    """Vérifie SEQ-07 : en mode `off_peak`, la validation planifie B au lieu de l'exécuter."""
-    world = _world(llm_schedule=LlmSchedule.OFF_PEAK)
+    """Vérifie SEQ-07 et SCH-03 : en mode `off_peak`, pendant les heures pleines
+    DeepSeek, la validation planifie B (`scheduled`) au lieu de l'exécuter."""
+    world = _world(llm_schedule=LlmSchedule.OFF_PEAK, pricing_grid=load_pricing(REPOSITORY_PRICING))
     world.runner.run_analysis("job-1")
     world.log.clear()
+    world.clock.advance(timedelta(hours=14))  # Monday noon -> Tuesday 02:00 UTC (peak)
 
     report = world.runner.validate("job-1", by="u1")
 
@@ -237,6 +244,76 @@ def test_validation_with_off_peak_schedule_plans_b() -> None:
     world.runner.run_generation("job-1")
     assert _book(world).state is DocumentState.COMPLETED
     assert world.log == list(SEQUENCE_B)
+
+
+def test_off_peak_schedule_without_a_pricing_grid_generates_immediately() -> None:
+    """Vérifie SCH-03 : sans grille tarifaire chargée (`ports.pricing_grid is None`),
+    un job `off_peak` génère tout de même immédiatement (pas de report possible)."""
+    world = _world(llm_schedule=LlmSchedule.OFF_PEAK, pricing_grid=None)
+    world.runner.run_analysis("job-1")
+    world.log.clear()
+    world.clock.advance(timedelta(hours=14))  # would be peak, if a grid were loaded
+
+    report = world.runner.validate("job-1", by="u1")
+
+    assert report.state is DocumentState.COMPLETED
+    assert world.log == list(SEQUENCE_B)
+
+
+def test_off_peak_schedule_outside_peak_hours_generates_immediately() -> None:
+    """Vérifie SCH-03 : une grille est chargée, mais l'heure courante est déjà hors
+    heures pleines DeepSeek : la séquence B s'exécute tout de suite."""
+    world = _world(llm_schedule=LlmSchedule.OFF_PEAK, pricing_grid=load_pricing(REPOSITORY_PRICING))
+    world.runner.run_analysis("job-1")
+    world.log.clear()
+    # DEFAULT_NOW (Monday 12:00 UTC) is already off-peak; no `advance` needed.
+
+    report = world.runner.validate("job-1", by="u1")
+
+    assert report.state is DocumentState.COMPLETED
+    assert world.log == list(SEQUENCE_B)
+
+
+def test_now_schedule_generates_immediately_even_during_peak_hours() -> None:
+    """Vérifie SCH-07 : un job `now` s'exécute toujours immédiatement, même en
+    heures pleines DeepSeek (contrairement à `off_peak`, SCH-03)."""
+    world = _world(llm_schedule=LlmSchedule.NOW, pricing_grid=load_pricing(REPOSITORY_PRICING))
+    world.runner.run_analysis("job-1")
+    world.log.clear()
+    world.clock.advance(timedelta(hours=14))  # Monday noon -> Tuesday 02:00 UTC (peak)
+
+    report = world.runner.validate("job-1", by="u1")
+
+    assert report.state is DocumentState.COMPLETED
+    assert world.log == list(SEQUENCE_B)
+
+
+def test_off_peak_schedule_during_peak_only_defers_billed_steps() -> None:
+    """Vérifie SCH-03, SCH-04 : seules les étapes de B qui appellent un modèle
+    facturé par fenêtre passent à `scheduled` ; les autres (ex. P12, P13) restent
+    `pending`, non retardées."""
+    from delonghi.core.scheduling import resume_time, steps_to_defer
+
+    grid = load_pricing(REPOSITORY_PRICING)
+    world = _world(llm_schedule=LlmSchedule.OFF_PEAK, pricing_grid=grid)
+    world.runner.run_analysis("job-1")
+    world.clock.advance(timedelta(hours=14))  # Monday noon -> Tuesday 02:00 UTC (peak)
+    expected_resume_at = resume_time(grid, world.clock.now())
+    assert expected_resume_at is not None
+
+    world.runner.validate("job-1", by="u1")
+
+    job = world.ports.state_store.get_job("job-1")
+    assert job is not None
+    by_id = {s.step: s for s in job.steps}
+    billed = set(steps_to_defer(SEQUENCE_B))
+    for step_id in SEQUENCE_B:
+        if step_id in billed:
+            assert by_id[step_id].status is StepStatus.SCHEDULED
+            assert by_id[step_id].scheduled_for == expected_resume_at
+        else:
+            assert by_id[step_id].status is StepStatus.PENDING
+            assert by_id[step_id].scheduled_for is None
 
 
 def test_validate_requires_awaiting_validation_state() -> None:

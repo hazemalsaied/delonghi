@@ -1,8 +1,14 @@
-"""`delonghi run DOC [--from STEP] [--to STEP]`: run sequence A for an already-ingested
-document, or a sub-range of it (up to validation, SEQ-01, SEQ-02, §11).
+"""`delonghi run DOC [--from STEP] [--to STEP] [--llm-schedule now|off-peak] [--wait]`:
+run sequence A for an already-ingested document, or a sub-range of it (up to
+validation, SEQ-01, SEQ-02, SCH-07, SCH-09, §11).
 
 A sequence-B step (P9 to P13) needs the document validated first (§5.2): unlike
 `SequenceRunner`, `Orchestrator.run_steps` does not check this on its own.
+
+`--llm-schedule`/`--wait` only affect sequence A indirectly, through the
+review-gate auto-path's own call into sequence B (`_start_generation`, SCH-03):
+sequence A's own steps (P1, P3, P4) are not deferred by this ticket (documented
+limitation, confirmed with the user) — `--wait` here does not sleep for them.
 """
 
 from __future__ import annotations
@@ -24,7 +30,7 @@ from delonghi.cli.runtime import (
     echo_json,
 )
 from delonghi.core.errors import ValidationRequiredError
-from delonghi.core.models import DocumentState
+from delonghi.core.models import DocumentState, LlmSchedule
 from delonghi.core.sequences import SEQUENCE_A, SEQUENCE_B
 
 _PENDING_STATES = {DocumentState.AWAITING_VALIDATION, DocumentState.GENERATION_SCHEDULED}
@@ -34,6 +40,7 @@ _VALIDATED_STATES = {
     DocumentState.COMPLETED,
 }
 _ALL_STEPS = SEQUENCE_A + SEQUENCE_B
+_LLM_SCHEDULE_CHOICES = {"now": LlmSchedule.NOW, "off-peak": LlmSchedule.OFF_PEAK}
 
 
 def register(app: typer.Typer) -> None:
@@ -47,17 +54,35 @@ def register(app: typer.Typer) -> None:
         to_step: Annotated[
             str | None, typer.Option("--to", help="Stop after this step id, e.g. P6.")
         ] = None,
+        llm_schedule: Annotated[
+            str | None,
+            typer.Option("--llm-schedule", help="Override the planning mode: now or off-peak."),
+        ] = None,
+        wait: Annotated[
+            bool,
+            typer.Option(
+                "--wait", help="Accepted for CLI-syntax compliance; no effect in this ticket."
+            ),
+        ] = False,
         config: ConfigOption = None,
         runs_dir: RunsDirOption = DEFAULT_RUNS_DIR,
         as_json: JsonOption = False,
     ) -> None:
         """Run sequence A for a document already ingested, or a sub-range of it."""
+        if llm_schedule is not None and llm_schedule not in _LLM_SCHEDULE_CHOICES:
+            raise typer.BadParameter(
+                f"must be one of {sorted(_LLM_SCHEDULE_CHOICES)}", param_hint="--llm-schedule"
+            )
+        del wait  # accepted, no effect yet (see module docstring)
         with pipeline_context(runs_dir, config) as pc:
             store = pc.ports.state_store
             book = resolve_document(doc, store)
             job = latest_job(store, book.slug)
             if job is None:
                 raise typer.BadParameter(f"no job for {book.slug}", param_hint="DOC")
+            if llm_schedule is not None:
+                job = job.model_copy(update={"llm_schedule": _LLM_SCHEDULE_CHOICES[llm_schedule]})
+                store.save_job(job)
             if from_step is None and to_step is None:
                 report_state = pc.runner.run_analysis(job.id).state
                 alerts: list[Any] = []
