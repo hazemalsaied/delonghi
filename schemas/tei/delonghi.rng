@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Delonghi's TEI P5 subset (P13-05, P13-06, P13-07, ADR-030).
+
+  A documented, hand-maintained RelaxNG schema covering exactly what
+  `src/delonghi/core/steps/p13_export/tei_export.py` produces — not `tei_all`, and
+  not compiled from an ODD via the official TEI toolchain (Roma, tei-xsl), which
+  needs Java/XSLT not available in this environment. SPEC.md's P13-05 explicitly
+  allows "un sous-ensemble ODD documenté dans schemas/tei/" as an alternative.
+  See README.md for the element/attribute inventory this schema enforces.
+-->
+<grammar xmlns="http://relaxng.org/ns/structure/1.0"
+         xmlns:tei="http://www.tei-c.org/ns/1.0"
+         xmlns:xml="http://www.w3.org/XML/1998/namespace"
+         ns="http://www.tei-c.org/ns/1.0"
+         datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+
+  <start>
+    <ref name="TEI"/>
+  </start>
+
+  <define name="TEI">
+    <element name="TEI">
+      <attribute name="xml:lang"/>
+      <ref name="teiHeader"/>
+      <ref name="text"/>
+    </element>
+  </define>
+
+  <!-- teiHeader (P13-06) -->
+
+  <define name="teiHeader">
+    <element name="teiHeader">
+      <ref name="fileDesc"/>
+      <ref name="profileDesc"/>
+    </element>
+  </define>
+
+  <define name="fileDesc">
+    <element name="fileDesc">
+      <ref name="titleStmt"/>
+      <ref name="publicationStmt"/>
+      <ref name="sourceDesc"/>
+    </element>
+  </define>
+
+  <define name="titleStmt">
+    <element name="titleStmt">
+      <element name="title">
+        <text/>
+      </element>
+      <zeroOrMore>
+        <element name="author">
+          <text/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <ref name="respStmt"/>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="respStmt">
+    <element name="respStmt">
+      <attribute name="xml:id"/>
+      <element name="resp">
+        <text/>
+      </element>
+      <element name="name">
+        <text/>
+      </element>
+    </element>
+  </define>
+
+  <define name="publicationStmt">
+    <element name="publicationStmt">
+      <element name="p">
+        <text/>
+      </element>
+    </element>
+  </define>
+
+  <define name="sourceDesc">
+    <element name="sourceDesc">
+      <element name="biblStruct">
+        <element name="monogr">
+          <element name="title">
+            <optional>
+              <attribute name="xml:lang"/>
+            </optional>
+            <text/>
+          </element>
+          <element name="imprint">
+            <optional>
+              <element name="publisher">
+                <text/>
+              </element>
+            </optional>
+            <optional>
+              <element name="date">
+                <text/>
+              </element>
+            </optional>
+          </element>
+        </element>
+      </element>
+    </element>
+  </define>
+
+  <define name="profileDesc">
+    <element name="profileDesc">
+      <element name="textClass">
+        <element name="keywords">
+          <zeroOrMore>
+            <element name="term">
+              <text/>
+            </element>
+          </zeroOrMore>
+        </element>
+      </element>
+      <element name="langUsage">
+        <element name="language">
+          <attribute name="ident"/>
+          <text/>
+        </element>
+      </element>
+    </element>
+  </define>
+
+  <!-- text / front / body / back (P13-06) -->
+
+  <define name="text">
+    <element name="text">
+      <element name="front">
+        <zeroOrMore>
+          <ref name="div"/>
+        </zeroOrMore>
+      </element>
+      <element name="body">
+        <zeroOrMore>
+          <ref name="div"/>
+        </zeroOrMore>
+      </element>
+      <element name="back">
+        <empty/>
+      </element>
+    </element>
+  </define>
+
+  <!-- A structural div: nested divs reproducing the tree, @type/@n/@xml:id
+       (P13-06), an optional summary div (P13-07), then either further nested
+       divs (a non-leaf node) or leaf content (pb/p/note/figure/table). -->
+
+  <define name="div">
+    <element name="div">
+      <attribute name="type"/>
+      <attribute name="n"/>
+      <attribute name="xml:id"/>
+      <optional>
+        <element name="head">
+          <text/>
+        </element>
+      </optional>
+      <optional>
+        <ref name="summaryDiv"/>
+      </optional>
+      <choice>
+        <oneOrMore>
+          <ref name="div"/>
+        </oneOrMore>
+        <zeroOrMore>
+          <ref name="leafContent"/>
+        </zeroOrMore>
+      </choice>
+    </element>
+  </define>
+
+  <!-- A resumé, labelled with its generating model (P13-07). -->
+
+  <define name="summaryDiv">
+    <element name="div">
+      <attribute name="type">
+        <value>summary</value>
+      </attribute>
+      <optional>
+        <attribute name="resp"/>
+      </optional>
+      <oneOrMore>
+        <element name="p">
+          <text/>
+        </element>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="leafContent">
+    <choice>
+      <ref name="pb"/>
+      <ref name="p"/>
+      <ref name="note"/>
+      <ref name="figure"/>
+      <ref name="table"/>
+    </choice>
+  </define>
+
+  <!-- A page break: @n the printed page number, @facs the PDF page (P13-06). -->
+
+  <define name="pb">
+    <element name="pb">
+      <attribute name="n"/>
+      <attribute name="facs"/>
+    </element>
+  </define>
+
+  <define name="p">
+    <element name="p">
+      <text/>
+    </element>
+  </define>
+
+  <define name="note">
+    <element name="note">
+      <optional>
+        <attribute name="type"/>
+      </optional>
+      <text/>
+    </element>
+  </define>
+
+  <define name="figure">
+    <element name="figure">
+      <element name="figDesc">
+        <text/>
+      </element>
+    </element>
+  </define>
+
+  <define name="table">
+    <element name="table">
+      <oneOrMore>
+        <element name="row">
+          <oneOrMore>
+            <element name="cell">
+              <text/>
+            </element>
+          </oneOrMore>
+        </element>
+      </oneOrMore>
+    </element>
+  </define>
+
+</grammar>

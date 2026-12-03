@@ -7,8 +7,9 @@ Two `book.json` paths exist (§6.2): the per-version export artifact
 latter is what `book_uri` in the published event names, independent of any one
 run's version. `chunks_uri` on `Book` is updated to the export's own JSONL (not
 P12's internal one) once `jsonl` is produced, since that is the copy meant for
-external consumers. `tei` (P13-05 to P13-07) is a later ticket's job: if present in
-the configured formats it is silently skipped here, not an error.
+external consumers. `tei` (P13-05 to P13-07, ADR-030) is validated against
+`schemas/tei/delonghi.rng` right after being built; a document that fails that
+validation raises `TeiInvalidError` rather than being written (P13-05 is a DOIT).
 """
 
 from __future__ import annotations
@@ -16,13 +17,20 @@ from __future__ import annotations
 from delonghi.core import paths
 from delonghi.core.artifacts import read_model
 from delonghi.core.config import ExportConfig
-from delonghi.core.errors import DocumentNotFoundError
+from delonghi.core.errors import DocumentNotFoundError, TeiInvalidError
 from delonghi.core.events import publish_book_event
-from delonghi.core.models import StructureTree, SummaryResult, VerifiedToc
+from delonghi.core.models import (
+    DoclingExtraction,
+    ImplicitMetadataResult,
+    StructureTree,
+    SummaryResult,
+    VerifiedToc,
+)
 from delonghi.core.models.metadata import ExplicitMetadata
 from delonghi.core.steps.base import StepContext, StepResult
 from delonghi.core.steps.p13_export.json_export import export_json, export_jsonl
 from delonghi.core.steps.p13_export.markdown_export import export_markdown
+from delonghi.core.steps.p13_export.tei_export import export_tei, validate_tei
 
 STEP_ID = "P13"
 
@@ -39,7 +47,7 @@ def _translated_languages(ctx: StepContext) -> list[str]:
 class ExportStep:
     id = STEP_ID
     name = "export"
-    depends_on: tuple[str, ...] = ("P3", "P6", "P7", "P9", "P11", "P12")
+    depends_on: tuple[str, ...] = ("P3", "P5", "P6", "P7", "P9", "P10", "P11", "P12")
 
     def run(self, ctx: StepContext) -> StepResult:
         settings: ExportConfig = ctx.config.steps.export
@@ -78,6 +86,29 @@ class ExportStep:
             text = export_markdown(book, explicit, verified, tree, summaries.summaries)
             export_path = ctx.artifact("book.md")
             ctx.storage.write(export_path, text.encode("utf-8"))
+            artifacts.append(export_path)
+
+        if "tei" in settings.formats:
+            explicit = read_model(
+                ctx.storage, ctx.artifact_of("P3", "explicit.json"), ExplicitMetadata
+            )
+            tree = read_model(ctx.storage, ctx.artifact_of("P7", "tree.json"), StructureTree)
+            docling = read_model(
+                ctx.storage, ctx.artifact_of("P5", "docling.json"), DoclingExtraction
+            )
+            summaries = read_model(
+                ctx.storage, ctx.artifact_of("P9", "summaries.json"), SummaryResult
+            )
+            implicit = read_model(
+                ctx.storage, ctx.artifact_of("P10", "implicit.json"), ImplicitMetadataResult
+            )
+            keywords = [entity.name for entity in implicit.metadata.keywords]
+            xml_bytes = export_tei(book, explicit, tree, docling, summaries.summaries, keywords)
+            errors = validate_tei(xml_bytes)
+            if errors:
+                raise TeiInvalidError(f"generated TEI does not validate: {errors}")
+            export_path = ctx.artifact("book.tei.xml")
+            ctx.storage.write(export_path, xml_bytes)
             artifacts.append(export_path)
 
         ctx.ports.state_store.save_book(book)

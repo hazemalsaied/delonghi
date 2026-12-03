@@ -177,3 +177,9 @@ class SummaryNotFoundError(DelonghiError):
     """No summary covers the requested node (P11-07)."""
 
     code = "SUMMARY_NOT_FOUND"
+
+
+class TeiInvalidError(DelonghiError):
+    """The produced TEI document does not validate against `schemas/tei/delonghi.rng` (P13-05)."""
+
+    code = "TEI_INVALID"

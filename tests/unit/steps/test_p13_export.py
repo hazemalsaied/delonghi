@@ -17,9 +17,17 @@ from delonghi.core.config import load_config
 from delonghi.core.container import Ports, build_ports
 from delonghi.core.errors import DocumentNotFoundError
 from delonghi.core.models import (
+    BlockType,
     Book,
+    BoundingBox,
     Chunk,
+    DoclingExtraction,
+    ExtractedBlock,
+    ExtractedPage,
     GeneratedBy,
+    ImplicitEntity,
+    ImplicitMetadata,
+    ImplicitMetadataResult,
     NodeKind,
     RightsLevel,
     Summary,
@@ -152,6 +160,60 @@ def _write_markdown_inputs(
     )
 
 
+def _write_tei_inputs(
+    ports: Ports,
+    version: int,
+    *,
+    explicit: ExplicitMetadata,
+    tree: StructureTree,
+    summaries: list[Summary],
+    keywords: list[str],
+) -> None:
+    from delonghi.core.models import SummaryResult
+
+    write_json(ports.storage, paths.step_file(SLUG, version, "P3", "explicit.json"), explicit)
+    write_json(ports.storage, paths.step_file(SLUG, version, "P7", "tree.json"), tree)
+    bbox = BoundingBox(left=0, top=0, right=1, bottom=1)
+    pages = [
+        ExtractedPage(
+            index=1,
+            blocks=[ExtractedBlock(type=BlockType.PARAGRAPH, text="Du texte.", page=1, bbox=bbox)],
+            engine="text_layer",
+            confidence=1.0,
+        )
+    ]
+    write_json(
+        ports.storage,
+        paths.step_file(SLUG, version, "P5", "docling.json"),
+        DoclingExtraction(slug=SLUG, version=version, pages=pages),
+    )
+    write_json(
+        ports.storage,
+        paths.step_file(SLUG, version, "P9", "summaries.json"),
+        SummaryResult(slug=SLUG, version=version, summaries=summaries),
+    )
+    write_json(
+        ports.storage,
+        paths.step_file(SLUG, version, "P10", "implicit.json"),
+        ImplicitMetadataResult(
+            slug=SLUG,
+            version=version,
+            metadata=ImplicitMetadata(
+                keywords=[
+                    ImplicitEntity(
+                        name=kw,
+                        source=Provenance.GENERATED,
+                        generated_by=GeneratedBy(
+                            provider="deepseek", model="deepseek-chat", prompt_version="v1"
+                        ),
+                    )
+                    for kw in keywords
+                ]
+            ),
+        ),
+    )
+
+
 # --- P13-01 : seuls les formats activés sont produits --------------------------------------
 
 
@@ -168,17 +230,54 @@ def test_only_activated_formats_are_produced_as_artifacts() -> None:
     assert not ports.storage.exists(ctx.artifact("book.md"))
 
 
-def test_tei_in_formats_never_produces_a_tei_artifact() -> None:
-    """Vérifie P13-01 : `tei` peut figurer dans la configuration sans provoquer
-    d'erreur, mais l'étape ne produit jamais d'artefact TEI (hors périmètre, T-037)."""
+def test_tei_format_produces_a_valid_tei_artifact() -> None:
+    """Vérifie P13-01 et P13-05 : `tei` dans la configuration produit `book.tei.xml`,
+    qui valide contre `schemas/tei/delonghi.rng`."""
+    from delonghi.core.steps.p13_export.tei_export import validate_tei
+
     book = _book()
     ctx, ports = _setup(book=book, formats=["json", "tei"])
+    _write_tei_inputs(
+        ports,
+        1,
+        explicit=ExplicitMetadata(slug=SLUG, version=1),
+        tree=StructureTree(slug=SLUG, version=1, roots=[_node("a", "Chapitre Un", 1)]),
+        summaries=[_summary("a", "Resume.")],
+        keywords=["kw1"],
+    )
 
     result = ExportStep().run(ctx)
 
-    assert result.artifacts == [ctx.artifact("book.json")]
+    assert ctx.artifact("book.tei.xml") in result.artifacts
+    xml_bytes = ports.storage.read(ctx.artifact("book.tei.xml"))
+    assert validate_tei(xml_bytes) == []
+
+
+def test_invalid_tei_raises_tei_invalid_error_and_writes_no_artifact(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Vérifie P13-05 : si le TEI produit ne valide pas contre le schéma, l'étape lève
+    `TeiInvalidError` plutôt que d'écrire un document invalide."""
+    from delonghi.core.errors import TeiInvalidError
+    from delonghi.core.steps.p13_export import step as step_module
+
+    monkeypatch.setattr(step_module, "validate_tei", lambda xml_bytes: ["not valid"])
+
+    book = _book()
+    ctx, ports = _setup(book=book, formats=["tei"])
+    _write_tei_inputs(
+        ports,
+        1,
+        explicit=ExplicitMetadata(slug=SLUG, version=1),
+        tree=StructureTree(slug=SLUG, version=1, roots=[_node("a", "Chapitre Un", 1)]),
+        summaries=[_summary("a", "Resume.")],
+        keywords=["kw1"],
+    )
+
+    with pytest.raises(TeiInvalidError):
+        ExportStep().run(ctx)
+
     assert not ports.storage.exists(ctx.artifact("book.tei.xml"))
-    assert not ports.storage.exists(ctx.artifact("book.tei"))
 
 
 def test_artifacts_are_ordered_jsonl_then_json_then_markdown() -> None:
@@ -480,6 +579,6 @@ def test_event_uses_the_updated_chunks_uri_when_jsonl_is_activated() -> None:
 
 def test_step_identity_and_dependencies() -> None:
     """Vérifie le contrat STEP-01 de l'étape : identifiant `P13`, dépendances `P3`,
-    `P6`, `P7`, `P9`, `P11`, `P12`."""
+    `P5`, `P6`, `P7`, `P9`, `P10`, `P11`, `P12` (T-037 ajoute `P5`/`P10` pour le TEI)."""
     assert ExportStep.id == "P13"
-    assert ExportStep.depends_on == ("P3", "P6", "P7", "P9", "P11", "P12")
+    assert ExportStep.depends_on == ("P3", "P5", "P6", "P7", "P9", "P10", "P11", "P12")

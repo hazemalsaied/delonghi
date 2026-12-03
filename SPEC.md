@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.11.1 |
+| Version | 1.12.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-12-01 |
+| Date | 2026-12-03 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -1147,6 +1147,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-27 | Port `Extractor` (adaptateur Docling) pour l'extraction de P5 ; l'OCR y est piloté par Docling lui-même, pas par le port `OcrEngine` | Acceptée |
 | DEC-28 | `rapidfuzz` autorisé comme dépendance pure du noyau pour la correspondance approximative de P6, sans port dédié | Acceptée |
 | DEC-29 | `tiktoken` (`cl100k_base`) autorisé comme dépendance pure du noyau pour le comptage de tokens (P7, P9), sans port dédié | Acceptée |
+| DEC-30 | `lxml` autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI (P13), sans port dédié | Acceptée |
 
 ---
 
@@ -1187,3 +1188,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.10.0 | 2026-12-01 | H. AL SAIED | `rapidfuzz` (requis par P6-01) autorisé comme dépendance pure du noyau, au même titre que `pyyaml`/`jinja2`/`anyascii`, sans port dédié ; DEC-28 et ADR-028 |
 | 1.11.0 | 2026-12-01 | H. AL SAIED | `tiktoken` (`cl100k_base`, requis par P7-05) autorisé comme dépendance pure du noyau pour le comptage de tokens, sans port dédié ; DEC-29 et ADR-029 |
 | 1.11.1 | 2026-12-01 | H. AL SAIED | Correction (sans changement de comportement) : la section P8 citait `tree.json` comme seule entrée, alors que P8-01 a besoin du texte propre de chaque nœud (absent de `tree.json`, qui ne porte que des bornes de caractères) ; `docling.json` ajouté à la liste des entrées de P8 |
+| 1.12.0 | 2026-12-03 | H. AL SAIED | `lxml` (requis par P13-05) autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI, sans port dédié ; DEC-30 et ADR-030 |
