@@ -36,7 +36,7 @@ PAGES_DIR = Path(__file__).parent / "pages"
 REPORT_PATH = Path(__file__).parent / "report.md"
 PRICING_PATH = Path(__file__).resolve().parents[2] / "config" / "pricing.yaml"
 LANGUAGES = ["fra", "eng", "ara"]
-SLUG = "ocr-benchmark"
+SLUG = "ocr-benchmark-00000000"
 
 VISION_MODELS: dict[str, dict[str, str]] = {
     "deepseek-v4.1-flash-maas": {

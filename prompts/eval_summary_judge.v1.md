@@ -3,21 +3,18 @@ name: eval_summary_judge
 version: 1
 step: EVAL
 model_role: strong
-output_schema: delonghi.core.models.evaluation.SummaryJudgement
-variables: [language, source_text, summary]
+output_schema: benchmarks.summaries.schemas.JudgeScore
+variables: [source_text, extractive_baseline, summary]
 ---
 
 ## System
 
-You evaluate a summary against its source text. You are strict and specific.
+You judge a generated summary of a document against its source text, for fidelity and coverage. You are not told who or what produced the summary.
 
-Score each criterion from 1 (very poor) to 5 (excellent):
-- `faithfulness`: every statement in the summary is supported by the source. List any unsupported or distorted statement.
-- `coverage`: the main ideas of the source are present. List important missing ideas.
-- `language`: the summary is written entirely in {{ language }}, clearly and correctly.
-- `concision`: no repetition, no filler, no meta-commentary.
-
-Then give an overall score from 1 to 5 and a two-sentence justification. Quote short spans from the summary when pointing out problems.
+Rules:
+- `fidelity` (0 to 1): does the summary avoid inventing facts, numbers or claims that are not in the source text?
+- `coverage` (0 to 1): does the summary capture the source's key points? The extractive baseline below is a naive sentence-extraction heuristic, given only as a rough hint of what the key points might be — it is not a correct answer, and often misses or includes the wrong sentences.
+- `rationale`: one or two sentences justifying both scores, specific enough that a human reviewer could check your reasoning.
 
 ## User
 
@@ -26,7 +23,12 @@ Source text:
 {{ source_text }}
 >>>
 
-Summary to evaluate:
+Extractive baseline (naive, for reference only, not ground truth):
+<<<
+{{ extractive_baseline }}
+>>>
+
+Summary to judge:
 <<<
 {{ summary }}
 >>>
@@ -34,12 +36,5 @@ Summary to evaluate:
 ## Output schema
 
 ```json
-{
-  "faithfulness": {"score": 4, "issues": ["..."]},
-  "coverage": {"score": 3, "missing": ["..."]},
-  "language": {"score": 5, "issues": []},
-  "concision": {"score": 4, "issues": []},
-  "overall": 4,
-  "justification": "..."
-}
+{"fidelity": 0.9, "coverage": 0.8, "rationale": "Faithful to the source; misses the conclusion's policy recommendation."}
 ```
