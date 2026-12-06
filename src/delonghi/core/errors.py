@@ -183,3 +183,9 @@ class TeiInvalidError(DelonghiError):
     """The produced TEI document does not validate against `schemas/tei/delonghi.rng` (P13-05)."""
 
     code = "TEI_INVALID"
+
+
+class StateDocumentTooLargeError(DelonghiError):
+    """A `StateStore` entity serializes to more than 900 KiB (DATA-12)."""
+
+    code = "STATE_DOCUMENT_TOO_LARGE"
