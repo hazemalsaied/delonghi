@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// NFR-21: no direct client access. Every document (books, jobs, requests, profiles,
+// the usage ledger, users) is read and written exclusively by the API and the
+// worker, through the StateStore port's Firestore adapter (the Admin SDK, which is
+// not bound by these rules) — never by a client-side Firestore SDK.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
