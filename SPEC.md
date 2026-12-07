@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-12-03 |
+| Date | 2026-12-07 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -937,13 +937,16 @@ limits:
 
 **User** : `id`, `email`, `display_name`, `role`, `quotas`, `created_at`, `disabled`.
 
+**AdminDefaults** : `id` (toujours `default`), `config` (fragment de `PipelineConfig`), `updated_by`, `updated_at`. Voir DATA-13.
+
 ### 14.3 Répartition du stockage
 
 | ID | Exigence |
 |----|----------|
 | DATA-10 | Les fichiers (PDF, images, artefacts, chunks, exports) DOIVENT être stockés dans `Storage`. |
-| DATA-11 | Les entités `Book` (hors chunks et hors contenu extrait), `IngestionJob`, `IngestionRequest`, `TranslationProfile`, `UsageRecord` et `User` DOIVENT être stockées dans `StateStore`. |
+| DATA-11 | Les entités `Book` (hors chunks et hors contenu extrait), `IngestionJob`, `IngestionRequest`, `TranslationProfile`, `UsageRecord`, `User` et `AdminDefaults` DOIVENT être stockées dans `StateStore`. |
 | DATA-12 | Aucun document Firestore NE DOIT dépasser 900 Kio. Les données volumineuses DOIVENT être externalisées dans `Storage` et référencées par URI. |
+| DATA-13 | La configuration par défaut modifiable par l'`admin` DOIT être persistée comme une entité `AdminDefaults` unique (document singleton) dans `StateStore`. Elle DOIT être un sur-ensemble partiel de `PipelineConfig` (CFG-01), fusionné au-dessus de la configuration de référence et sous le preset et la configuration de la requête. Les presets (CFG-05) restent définis par des fichiers et NE DOIVENT PAS être modifiables par l'API. |
 
 ---
 
@@ -1189,3 +1192,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.11.0 | 2026-12-01 | H. AL SAIED | `tiktoken` (`cl100k_base`, requis par P7-05) autorisé comme dépendance pure du noyau pour le comptage de tokens, sans port dédié ; DEC-29 et ADR-029 |
 | 1.11.1 | 2026-12-01 | H. AL SAIED | Correction (sans changement de comportement) : la section P8 citait `tree.json` comme seule entrée, alors que P8-01 a besoin du texte propre de chaque nœud (absent de `tree.json`, qui ne porte que des bornes de caractères) ; `docling.json` ajouté à la liste des entrées de P8 |
 | 1.12.0 | 2026-12-03 | H. AL SAIED | `lxml` (requis par P13-05) autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI, sans port dédié ; DEC-30 et ADR-030 |
+| 1.13.0 | 2026-12-07 | H. AL SAIED | Configuration par défaut modifiable par l'`admin` persistée comme entité `AdminDefaults` singleton dans `StateStore` (DATA-13, DATA-11 et §14.2 étendus), nécessaire à `GET`/`PUT /admin/config` (§12) ; précédence de fusion précisée (référence < `AdminDefaults` < preset < requête) ; les presets restent des fichiers (CFG-05), non modifiables par l'API ; suit ADR-006, sans nouvel ADR |
