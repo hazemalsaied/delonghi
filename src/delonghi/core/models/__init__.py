@@ -1,5 +1,6 @@
 """Pydantic data model (DATA-01)."""
 
+from delonghi.core.models.admin import ADMIN_DEFAULTS_ID, AdminDefaults
 from delonghi.core.models.base import SCHEMA_VERSION, CoreModel, PersistedModel
 from delonghi.core.models.book import (
     Book,
@@ -104,7 +105,9 @@ from delonghi.core.models.usage import UnitPrices, UsageRecord, UsageSummary, Us
 from delonghi.core.models.user import Quotas, User
 
 __all__ = [
+    "ADMIN_DEFAULTS_ID",
     "SCHEMA_VERSION",
+    "AdminDefaults",
     "BlockType",
     "Book",
     "Bookmark",

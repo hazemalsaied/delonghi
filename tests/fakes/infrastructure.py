@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from delonghi.core.errors import ArtifactNotFoundError, ImageInvalidError, PdfEncryptedError
 from delonghi.core.models import (
+    AdminDefaults,
     Book,
     DocumentState,
     ExtractedPage,
@@ -18,6 +19,7 @@ from delonghi.core.models import (
     IngestionRequest,
     RequestStatus,
     StepStatus,
+    TranslationProfile,
     UsageRecord,
     User,
 )
@@ -75,6 +77,8 @@ class FakeStateStore:
         self.jobs: dict[str, IngestionJob] = {}
         self.requests: dict[str, IngestionRequest] = {}
         self.users: dict[str, User] = {}
+        self.translation_profiles: dict[str, TranslationProfile] = {}
+        self.admin_defaults: AdminDefaults | None = None
 
     def get_book(self, slug: str) -> Book | None:
         book = self.books.get(slug)
@@ -133,6 +137,29 @@ class FakeStateStore:
 
     def list_users(self) -> list[User]:
         return [_copy(u) for _, u in sorted(self.users.items())]
+
+    def get_translation_profile(self, profile_id: str) -> TranslationProfile | None:
+        profile = self.translation_profiles.get(profile_id)
+        return None if profile is None else _copy(profile)
+
+    def save_translation_profile(self, profile: TranslationProfile) -> None:
+        self.translation_profiles[profile.id] = _copy(profile)
+
+    def list_translation_profiles(self, *, owner: str | None = None) -> list[TranslationProfile]:
+        return [
+            _copy(p)
+            for _, p in sorted(self.translation_profiles.items())
+            if owner is None or p.owner == owner
+        ]
+
+    def delete_translation_profile(self, profile_id: str) -> None:
+        self.translation_profiles.pop(profile_id, None)
+
+    def get_admin_defaults(self) -> AdminDefaults | None:
+        return None if self.admin_defaults is None else _copy(self.admin_defaults)
+
+    def save_admin_defaults(self, defaults: AdminDefaults) -> None:
+        self.admin_defaults = _copy(defaults)
 
 
 class FakeUsageLedger:

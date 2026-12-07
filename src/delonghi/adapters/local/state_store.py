@@ -14,12 +14,15 @@ from typing import Any
 from pydantic import BaseModel
 
 from delonghi.core.models import (
+    ADMIN_DEFAULTS_ID,
+    AdminDefaults,
     Book,
     DocumentState,
     IngestionJob,
     IngestionRequest,
     RequestStatus,
     StepStatus,
+    TranslationProfile,
     User,
 )
 
@@ -123,3 +126,26 @@ class SqliteStateStore:
 
     def list_users(self) -> list[User]:
         return self._select(User, "users", "id", {})
+
+    # --- translation profiles ------------------------------------------------------------------
+
+    def get_translation_profile(self, profile_id: str) -> TranslationProfile | None:
+        return self._get(TranslationProfile, "translation_profiles", "id", profile_id)
+
+    def save_translation_profile(self, profile: TranslationProfile) -> None:
+        self._upsert("translation_profiles", {"id": profile.id, "owner": profile.owner}, profile)
+
+    def list_translation_profiles(self, *, owner: str | None = None) -> list[TranslationProfile]:
+        return self._select(TranslationProfile, "translation_profiles", "id", {"owner": owner})
+
+    def delete_translation_profile(self, profile_id: str) -> None:
+        with self._conn:
+            self._conn.execute("DELETE FROM translation_profiles WHERE id = ?", (profile_id,))
+
+    # --- admin defaults (DATA-13) --------------------------------------------------------------
+
+    def get_admin_defaults(self) -> AdminDefaults | None:
+        return self._get(AdminDefaults, "admin_defaults", "id", ADMIN_DEFAULTS_ID)
+
+    def save_admin_defaults(self, defaults: AdminDefaults) -> None:
+        self._upsert("admin_defaults", {"id": ADMIN_DEFAULTS_ID}, defaults)

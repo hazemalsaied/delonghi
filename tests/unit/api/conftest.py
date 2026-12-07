@@ -14,13 +14,24 @@ Choix documentés pour l'implémentation (pas encore écrite) :
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.fakes import FakeClock, FakeStateStore, FakeStorage
+from delonghi.core.models import Book, User
+from delonghi.core.models.enums import DocumentState, RightsLevel, Role
+from tests.fakes import (
+    FakeClock,
+    FakeEventPublisher,
+    FakePdfReader,
+    FakeStateStore,
+    FakeStorage,
+    FakeUsageLedger,
+)
 
 
 @dataclass
@@ -74,7 +85,37 @@ def fake_storage() -> FakeSignedStorage:
 
 
 @pytest.fixture
-def api_deps(fake_state_store, fake_storage, fake_clock, fake_verifier):  # type: ignore[no-untyped-def]
+def fake_event_publisher() -> FakeEventPublisher:
+    return FakeEventPublisher()
+
+
+@pytest.fixture
+def fake_usage_ledger() -> FakeUsageLedger:
+    return FakeUsageLedger()
+
+
+@pytest.fixture
+def fake_pdf_reader() -> FakePdfReader:
+    """PDF sans titre XMP par défaut : le slug vient alors du nom de fichier (NAM-02)."""
+    return FakePdfReader()
+
+
+@pytest.fixture
+def api_deps(  # type: ignore[no-untyped-def]
+    fake_state_store,
+    fake_storage,
+    fake_clock,
+    fake_verifier,
+    fake_event_publisher,
+    fake_usage_ledger,
+    fake_pdf_reader,
+):
+    """`ApiDeps` avec tous les ports injectés.
+
+    T-043 ajoute `event_publisher` (ARCH-40, publication des événements),
+    `usage_ledger` (NFR-41, coûts du tableau de bord) et `pdf_reader` (NAM-02,
+    lecture du seul titre XMP pour calculer le même slug que P0) aux champs de T-042.
+    """
     from delonghi.api.app import ApiDeps
 
     return ApiDeps(
@@ -82,6 +123,9 @@ def api_deps(fake_state_store, fake_storage, fake_clock, fake_verifier):  # type
         storage=fake_storage,
         clock=fake_clock,
         verifier=fake_verifier,
+        event_publisher=fake_event_publisher,
+        usage_ledger=fake_usage_ledger,
+        pdf_reader=fake_pdf_reader,
     )
 
 
@@ -101,3 +145,50 @@ def auth_header(uid: str, email: str | None = None) -> dict[str, str]:
     """Construit l'en-tête `Authorization` reconnu par `FakeTokenVerifier`."""
     token = f"valid:{uid}:{email or ''}"
     return {"Authorization": f"Bearer {token}"}
+
+
+NOW = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
+"""Instant par défaut de `FakeClock` dans les tests de l'API."""
+
+
+def register_user(state_store: FakeStateStore, uid: str, role: Role = Role.TESTER) -> User:
+    """Enregistre un utilisateur avec son rôle (la route ne le créerait qu'en `tester`)."""
+    user = User(id=uid, email=f"{uid}@example.test", display_name=uid, role=role, created_at=NOW)
+    state_store.save_user(user)
+    return user
+
+
+def register_book(
+    state_store: FakeStateStore,
+    slug: str,
+    owner_id: str,
+    *,
+    state: DocumentState = DocumentState.ANALYSIS_PENDING,
+    **extra: object,
+) -> Book:
+    """Enregistre un document appartenant à `owner_id`, `copyrighted` et non démo."""
+    book = Book(
+        slug=slug,
+        sha256="a" * 64,
+        original_filename=f"{slug}.pdf",
+        owner_id=owner_id,
+        rights_level=RightsLevel.COPYRIGHTED,
+        state=state,
+        **extra,  # type: ignore[arg-type]
+    )
+    state_store.save_book(book)
+    return book
+
+
+def upload(storage: FakeStorage, name: str = "upload-1.pdf", data: bytes = b"%PDF-1.7 fake") -> str:
+    """Dépose un PDF téléversé dans le stockage et renvoie son `upload_uri`."""
+    uri = f"uploads/{name}"
+    storage.write(uri, data)
+    return uri
+
+
+def expected_slug(filename: str, data: bytes = b"%PDF-1.7 fake") -> str:
+    """Slug que la route DOIT calculer (NAM-01) depuis le nom d'origine et les octets lus."""
+    from delonghi.core.naming import make_slug
+
+    return make_slug(filename=filename, sha256=hashlib.sha256(data).hexdigest())

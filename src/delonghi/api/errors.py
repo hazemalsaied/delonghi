@@ -15,6 +15,8 @@ _STATUS_BY_CODE: dict[str, int] = {
     "ARTIFACT_NOT_FOUND": 404,
     "JOB_NOT_FOUND": 404,
     "SUMMARY_NOT_FOUND": 404,
+    # The document already exists, which is a conflict rather than a bad request (NAM-07).
+    "DUPLICATE_DOCUMENT": 409,
 }
 
 

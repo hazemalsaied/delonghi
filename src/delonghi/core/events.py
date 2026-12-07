@@ -17,6 +17,13 @@ from delonghi.core.ports.events import Event, EventPublisher
 BOOK_INGESTED = "book.ingested"
 BOOK_UPDATED = "book.updated"
 
+# The other event names of §15, published by the API (ARCH-40) and the worker.
+INGESTION_REQUESTED = "ingestion.requested"
+STEP_COMPLETED = "step.completed"
+ANALYSIS_COMPLETED = "analysis.completed"
+ANALYSIS_VALIDATED = "analysis.validated"
+GENERATION_REQUESTED = "generation.requested"
+
 
 def publish_book_event(
     publisher: EventPublisher,

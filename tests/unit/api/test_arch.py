@@ -1,8 +1,14 @@
 """ARCH-06 : `delonghi.api` ne doit pas exécuter d'étape du pipeline dans le
-cycle d'une requête HTTP. Ses modules ne doivent importer de `delonghi.core`
-que les ports, les erreurs et les modèles — jamais `delonghi.core.steps`,
-`container`, `orchestrator`, `sequences` ou `state_machine` (même principe
-qu'ARCH-03 pour les adaptateurs GCP, voir `tests/unit/adapters/gcp/test_arch.py`).
+cycle d'une requête HTTP. Ses modules ne doivent importer de `delonghi.core` que
+les ports, les erreurs, les modèles et les modules utilitaires purs listés par
+`ALLOWED_CORE_PREFIXES` — jamais `delonghi.core.orchestrator`, `sequences` ou
+`container`, qui exécutent réellement les étapes (même principe qu'ARCH-03 pour
+les adaptateurs GCP, voir `tests/unit/adapters/gcp/test_arch.py`).
+
+Portée : contrôle statique des imports **directs** de chaque fichier. Il garantit
+qu'aucune route ne tient de référence à un exécuteur d'étapes ; il ne prétend pas
+qu'aucun n'est chargé en mémoire (voir
+`test_api_module_never_imports_the_step_runners`).
 """
 
 from __future__ import annotations
@@ -23,10 +29,59 @@ API_MODULES = [
     "delonghi.api.routes.books",
     "delonghi.api.routes.uploads",
     "delonghi.api.routes.admin_users",
+    "delonghi.api.routes.jobs",
+    "delonghi.api.routes.batches",
+    "delonghi.api.routes.requests",
+    "delonghi.api.routes.review",
+    "delonghi.api.routes.translations",
+    "delonghi.api.routes.artifacts",
+    "delonghi.api.routes.usage",
+    "delonghi.api.routes.translation_profiles",
+    "delonghi.api.routes.admin_config",
+    "delonghi.api.routes.admin_dashboard",
 ]
 
 # Only these `delonghi.core` sub-packages may be imported from the API (ARCH-06).
-ALLOWED_CORE_PREFIXES = ("delonghi.core.ports", "delonghi.core.errors", "delonghi.core.models")
+# Beyond the ports, errors and models of T-042, T-043 allows the pure helper modules
+# the routes need to prepare work for the worker: slug (NAM-01), scheduling of a
+# `JobStep` (SCH-03/SCH-08), document state transitions (SEQ-12), event names (§15),
+# usage aggregation (USE-05), configuration (CFG-01) and the step lists of the two
+# sequences. None of them executes a step or calls a model.
+ALLOWED_CORE_PREFIXES = (
+    "delonghi.core.ports",
+    "delonghi.core.errors",
+    "delonghi.core.models",
+    "delonghi.core.naming",
+    "delonghi.core.paths",
+    "delonghi.core.scheduling",
+    "delonghi.core.state_machine",
+    "delonghi.core.events",
+    "delonghi.core.usage",
+    "delonghi.core.config",
+    # NAM-02: reading the XMP title to name the document, not diagnosing it.
+    "delonghi.core.pdf_metadata",
+)
+
+# `delonghi.core.steps` is allowed only as the package itself, never by prefix: its
+# `__init__` holds just the sequence lists and an empty `REGISTRY`, while its
+# sub-modules (`p0_ingest`, …, `registry`) ARE the steps. A prefix match here would
+# let a route import `delonghi.core.steps.p0_ingest` and run P0 in the request cycle
+# without this test noticing.
+ALLOWED_CORE_EXACT = ("delonghi.core.steps",)
+
+# What actually runs the steps: the API must never import these itself (ARCH-06).
+FORBIDDEN_CORE_MODULES = (
+    "delonghi.core.orchestrator",
+    "delonghi.core.sequences",
+    "delonghi.core.container",
+    "delonghi.core.steps.registry",
+)
+
+
+def _is_allowed(name: str) -> bool:
+    if name in ALLOWED_CORE_EXACT:
+        return True
+    return any(name == p or name.startswith(f"{p}.") for p in ALLOWED_CORE_PREFIXES)
 
 
 def _module_path(dotted: str) -> Path:
@@ -60,8 +115,36 @@ def test_api_module_only_imports_ports_errors_and_models(module: str) -> None:
         pytest.fail(f"expected API module not found yet: {module} ({path})")
 
     imported = _imported_core_modules(module)
-    offending = {name for name in imported if not name.startswith(ALLOWED_CORE_PREFIXES)}
+    offending = {name for name in imported if not _is_allowed(name)}
     assert not offending, f"{module} imports core modules outside ports/errors/models: {offending}"
+
+
+def test_a_step_submodule_import_would_be_rejected() -> None:
+    """Vérifie ARCH-06 : l'allowlist ne laisse pas passer un sous-module d'étape
+    (`delonghi.core.steps.p0_ingest`), qui exécuterait P0 dans la requête."""
+    assert _is_allowed("delonghi.core.steps")
+    assert not _is_allowed("delonghi.core.steps.p0_ingest")
+    assert not _is_allowed("delonghi.core.steps.registry")
+
+
+@pytest.mark.parametrize("module", API_MODULES)
+def test_api_module_never_imports_the_step_runners(module: str) -> None:
+    """Vérifie ARCH-06 : aucun module de l'API n'importe **directement** l'orchestrateur,
+    les séquences ou le conteneur, seuls capables d'exécuter une étape.
+
+    La vérification est statique et ne voit que les imports directs du fichier :
+    `delonghi.core.scheduling`, lui, importe `Orchestrator` (pour l'annoter dans
+    `resume_scheduled`), donc importer l'API charge bien `delonghi.core.orchestrator`
+    en mémoire. Rien ne l'exécute, mais ce test ne prétend pas le garantir : il
+    garantit qu'aucune route ne tient de référence à ces modules.
+    """
+    path = _module_path(module)
+    if not path.is_file():
+        pytest.fail(f"expected API module not found yet: {module} ({path})")
+
+    imported = _imported_core_modules(module)
+    offending = {name for name in imported if name.startswith(FORBIDDEN_CORE_MODULES)}
+    assert not offending, f"{module} imports a step runner (ARCH-06): {offending}"
 
 
 @pytest.mark.parametrize("module", API_MODULES)

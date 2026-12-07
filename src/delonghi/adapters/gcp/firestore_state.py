@@ -8,12 +8,15 @@ from pydantic import BaseModel
 
 from delonghi.core.errors import StateDocumentTooLargeError
 from delonghi.core.models import (
+    ADMIN_DEFAULTS_ID,
+    AdminDefaults,
     Book,
     DocumentState,
     IngestionJob,
     IngestionRequest,
     RequestStatus,
     StepStatus,
+    TranslationProfile,
     User,
 )
 
@@ -23,6 +26,8 @@ _BOOKS = "books"
 _JOBS = "jobs"
 _REQUESTS = "requests"
 _USERS = "users"
+_PROFILES = "translation_profiles"
+_ADMIN = "admin_defaults"
 
 
 def _check_size(model: BaseModel) -> None:
@@ -121,3 +126,29 @@ class FirestoreStateStore:
 
     def list_users(self) -> list[User]:
         return self._list(_USERS, User)
+
+    # --- translation profiles ------------------------------------------------------------------
+
+    def get_translation_profile(self, profile_id: str) -> TranslationProfile | None:
+        return self._get(_PROFILES, profile_id, TranslationProfile)
+
+    def save_translation_profile(self, profile: TranslationProfile) -> None:
+        self._put(_PROFILES, profile.id, profile)
+
+    def list_translation_profiles(self, *, owner: str | None = None) -> list[TranslationProfile]:
+        return [
+            p
+            for p in self._list(_PROFILES, TranslationProfile)
+            if owner is None or p.owner == owner
+        ]
+
+    def delete_translation_profile(self, profile_id: str) -> None:
+        self._client.collection(_PROFILES).document(profile_id).delete()
+
+    # --- admin defaults (DATA-13) --------------------------------------------------------------
+
+    def get_admin_defaults(self) -> AdminDefaults | None:
+        return self._get(_ADMIN, ADMIN_DEFAULTS_ID, AdminDefaults)
+
+    def save_admin_defaults(self, defaults: AdminDefaults) -> None:
+        self._put(_ADMIN, ADMIN_DEFAULTS_ID, defaults)

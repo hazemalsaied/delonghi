@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from delonghi.core.models import (
+    AdminDefaults,
     Book,
     DocumentState,
     IngestionJob,
     IngestionRequest,
     RequestStatus,
     StepStatus,
+    TranslationProfile,
     User,
 )
 
@@ -50,3 +52,21 @@ class StateStore(Protocol):
     def list_users(self) -> list[User]:
         """All users, sorted by id (ROLE-05, `GET /admin/users`)."""
         ...
+
+    def get_translation_profile(self, profile_id: str) -> TranslationProfile | None: ...
+
+    def save_translation_profile(self, profile: TranslationProfile) -> None: ...
+
+    def list_translation_profiles(self, *, owner: str | None = None) -> list[TranslationProfile]:
+        """Profiles sorted by id; `owner` keeps only that user's own profiles (P11-04)."""
+        ...
+
+    def delete_translation_profile(self, profile_id: str) -> None:
+        """Remove a profile; a missing id is not an error."""
+        ...
+
+    def get_admin_defaults(self) -> AdminDefaults | None:
+        """The singleton admin-editable defaults, `None` when never set (DATA-13)."""
+        ...
+
+    def save_admin_defaults(self, defaults: AdminDefaults) -> None: ...

@@ -34,3 +34,16 @@ CREATE TABLE IF NOT EXISTS users (
     id   TEXT PRIMARY KEY,
     data TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS translation_profiles (
+    id    TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    data  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS translation_profiles_owner ON translation_profiles (owner);
+
+-- DATA-13: singleton, always the row with id = 'default'.
+CREATE TABLE IF NOT EXISTS admin_defaults (
+    id   TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+);

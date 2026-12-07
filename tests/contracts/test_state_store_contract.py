@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from delonghi.core.models import (
+    AdminDefaults,
     Book,
     DocumentState,
     IngestionJob,
@@ -17,6 +18,7 @@ from delonghi.core.models import (
     Role,
     Sequence,
     StepStatus,
+    TranslationProfile,
     User,
 )
 from delonghi.core.models.jobs import RightsDeclaration
@@ -162,6 +164,70 @@ def test_users_listed_sorted_by_id(state_store: StateStore) -> None:
     state_store.save_user(User(id="u1", email="a@example.org", display_name="A", created_at=NOW))
 
     assert [u.id for u in state_store.list_users()] == ["u1", "u2"]
+
+
+def _profile(profile_id: str, owner: str, *, shared: bool = False) -> TranslationProfile:
+    return TranslationProfile(
+        id=profile_id, name=profile_id, owner=owner, shared=shared, model="deepseek-v4-pro"
+    )
+
+
+def test_translation_profile_round_trip_and_update(state_store: StateStore) -> None:
+    """Vérifie DATA-11 : un profil de traduction est créé, relu et mis à jour."""
+    profile = _profile("p1", "u1")
+    state_store.save_translation_profile(profile)
+    assert state_store.get_translation_profile("p1") == profile
+
+    updated = profile.model_copy(update={"instructions": "Garder le vouvoiement."})
+    state_store.save_translation_profile(updated)
+
+    assert state_store.get_translation_profile("p1") == updated
+    assert state_store.get_translation_profile("absent") is None
+
+
+def test_translation_profiles_filtered_by_owner_and_sorted(state_store: StateStore) -> None:
+    """Vérifie DATA-11 : les profils de traduction se filtrent par propriétaire, dans un ordre stable."""
+    state_store.save_translation_profile(_profile("p2", "u1"))
+    state_store.save_translation_profile(_profile("p1", "u1"))
+    state_store.save_translation_profile(_profile("p3", "u2", shared=True))
+
+    assert [p.id for p in state_store.list_translation_profiles()] == ["p1", "p2", "p3"]
+    assert [p.id for p in state_store.list_translation_profiles(owner="u1")] == ["p1", "p2"]
+
+
+def test_translation_profile_deletion_is_idempotent(state_store: StateStore) -> None:
+    """Vérifie DATA-11 : supprimer un profil le retire ; supprimer un identifiant absent n'est pas une erreur."""
+    state_store.save_translation_profile(_profile("p1", "u1"))
+
+    state_store.delete_translation_profile("p1")
+    state_store.delete_translation_profile("p1")
+
+    assert state_store.get_translation_profile("p1") is None
+    assert state_store.list_translation_profiles() == []
+
+
+def test_admin_defaults_absent_then_saved(state_store: StateStore) -> None:
+    """Vérifie DATA-13 : les défauts admin sont `None` tant qu'ils n'ont jamais été écrits, puis relus à l'identique."""
+    assert state_store.get_admin_defaults() is None
+
+    defaults = AdminDefaults(
+        config={"steps": {"export": {"formats": ["json"]}}}, updated_by="root", updated_at=NOW
+    )
+    state_store.save_admin_defaults(defaults)
+
+    assert state_store.get_admin_defaults() == defaults
+
+
+def test_admin_defaults_are_a_singleton(state_store: StateStore) -> None:
+    """Vérifie DATA-13 : une seconde écriture remplace les défauts admin au lieu d'en créer un second."""
+    state_store.save_admin_defaults(AdminDefaults(config={"languages": ["fra"]}, updated_by="a"))
+    state_store.save_admin_defaults(AdminDefaults(config={"languages": ["eng"]}, updated_by="b"))
+
+    stored = state_store.get_admin_defaults()
+    assert stored is not None
+    assert stored.config == {"languages": ["eng"]}
+    assert stored.updated_by == "b"
+    assert stored.id == "default"
 
 
 def test_returned_entities_are_detached(state_store: StateStore) -> None:
