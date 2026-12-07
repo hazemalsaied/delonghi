@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-07 |
 | Auteur | Hazem AL SAIED |
@@ -808,10 +808,11 @@ limits:
 | ID | Exigence |
 |----|----------|
 | API-01 | L'API DOIT être implémentée avec FastAPI et exposer sa spécification OpenAPI à `/openapi.json`. |
-| API-02 | Toutes les routes, sauf les routes publiques, DOIVENT exiger un jeton Firebase Authentication valide. |
+| API-02 | Toutes les routes, sauf les routes publiques et la route de déclenchement interne (API-06), DOIVENT exiger un jeton Firebase Authentication valide. |
 | API-03 | Les permissions DOIVENT être vérifiées selon la matrice du §3.2. |
 | API-04 | Le client TypeScript du front DOIT être généré à partir de la spécification OpenAPI. |
 | API-05 | Les erreurs DOIVENT suivre le format `{ "error": { "code": str, "message": str, "details": object } }`. |
+| API-06 | La route de déclenchement interne NE DOIT PAS être accessible publiquement : elle DOIT exiger un jeton OIDC Google émis pour le compte de service de la souscription Pub/Sub, et NE DOIT PAS accepter de jeton Firebase Authentication. Elle NE DOIT PAS exécuter d'étape du pipeline (ARCH-06) : elle DOIT se limiter à démarrer le Cloud Run Job correspondant. Son traitement DOIT être idempotent, Pub/Sub pouvant livrer un même message plusieurs fois. |
 
 | Méthode | Route | Rôle minimal | Description |
 |---------|-------|--------------|-------------|
@@ -851,6 +852,7 @@ limits:
 | GET / PUT | `/admin/config` | admin | Configuration par défaut et presets |
 | GET | `/admin/dashboard` | admin | Indicateurs agrégés |
 | POST | `/admin/books/{slug}/demo` | admin | Marquage comme document de démonstration |
+| POST | `/internal/pubsub/{event}` | — (OIDC Pub/Sub) | Déclenchement d'un Cloud Run Job depuis un événement (API-06, DEC-31) |
 
 ---
 
@@ -1151,6 +1153,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-28 | `rapidfuzz` autorisé comme dépendance pure du noyau pour la correspondance approximative de P6, sans port dédié | Acceptée |
 | DEC-29 | `tiktoken` (`cl100k_base`) autorisé comme dépendance pure du noyau pour le comptage de tokens (P7, P9), sans port dédié | Acceptée |
 | DEC-30 | `lxml` autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI (P13), sans port dédié | Acceptée |
+| DEC-31 | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API (API-06) appelant `jobs:run` avec des overrides ; Eventarc écarté faute de vérifiabilité | Acceptée |
 
 ---
 
@@ -1193,3 +1196,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.11.1 | 2026-12-01 | H. AL SAIED | Correction (sans changement de comportement) : la section P8 citait `tree.json` comme seule entrée, alors que P8-01 a besoin du texte propre de chaque nœud (absent de `tree.json`, qui ne porte que des bornes de caractères) ; `docling.json` ajouté à la liste des entrées de P8 |
 | 1.12.0 | 2026-12-03 | H. AL SAIED | `lxml` (requis par P13-05) autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI, sans port dédié ; DEC-30 et ADR-030 |
 | 1.13.0 | 2026-12-07 | H. AL SAIED | Configuration par défaut modifiable par l'`admin` persistée comme entité `AdminDefaults` singleton dans `StateStore` (DATA-13, DATA-11 et §14.2 étendus), nécessaire à `GET`/`PUT /admin/config` (§12) ; précédence de fusion précisée (référence < `AdminDefaults` < preset < requête) ; les presets restent des fichiers (CFG-05), non modifiables par l'API ; suit ADR-006, sans nouvel ADR |
+| 1.14.0 | 2026-12-07 | H. AL SAIED | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API appelant `jobs:run` (DEC-31, ADR-031) : nouvelle exigence API-06 (jeton OIDC du compte de service de la souscription, jamais de jeton Firebase, aucune étape exécutée, traitement idempotent), route `POST /internal/pubsub/{event}` ajoutée au §12, et API-02 amendée pour renvoyer à cette exception — un jeton OIDC Google n'étant pas un jeton Firebase, le mécanisme la contredisait tel qu'écrit |
