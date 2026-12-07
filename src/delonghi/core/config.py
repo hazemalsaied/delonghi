@@ -227,6 +227,8 @@ class RetriesConfig(_Section):
 
 class LimitsConfig(_Section):
     max_upload_mb: PositiveInt = 200
+    delete_sources_after_days: PositiveInt | None = None
+    """Automatic deletion of source PDFs after this many days; disabled by default (NFR-33)."""
 
 
 # --- secrets guard (CFG-06) -------------------------------------------------------------------

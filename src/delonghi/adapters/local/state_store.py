@@ -120,3 +120,6 @@ class SqliteStateStore:
 
     def save_user(self, user: User) -> None:
         self._upsert("users", {"id": user.id}, user)
+
+    def list_users(self) -> list[User]:
+        return self._select(User, "users", "id", {})

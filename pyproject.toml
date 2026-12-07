@@ -9,6 +9,8 @@ classifiers = ["Private :: Do Not Upload"]
 dependencies = [
     "anyascii>=0.3.2",
     "docling>=2.155,<3",
+    "fastapi>=0.115,<1",
+    "firebase-admin>=6.5,<7",
     "google-auth[requests]>=2.40,<3",
     "google-cloud-firestore>=2.34,<3",
     "google-cloud-pubsub>=2.44,<3",
@@ -64,6 +66,10 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.isort]
 known-first-party = ["delonghi", "tests"]
 
+[tool.ruff.lint.per-file-ignores]
+# B008 : `Depends(...)` in a default value is FastAPI's own dependency-injection idiom.
+"src/delonghi/api/**/*.py" = ["B008"]
+
 [tool.ruff.format]
 docstring-code-format = true
 
@@ -116,4 +122,8 @@ skip_empty = true
 # Bibliothèques sans annotations de type (adaptateurs uniquement).
 [[tool.mypy.overrides]]
 module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["firebase_admin", "firebase_admin.*"]
 ignore_missing_imports = true

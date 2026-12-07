@@ -131,6 +131,9 @@ class FakeStateStore:
     def save_user(self, user: User) -> None:
         self.users[user.id] = _copy(user)
 
+    def list_users(self) -> list[User]:
+        return [_copy(u) for _, u in sorted(self.users.items())]
+
 
 class FakeUsageLedger:
     def __init__(self) -> None:

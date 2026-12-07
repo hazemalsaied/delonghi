@@ -118,3 +118,6 @@ class FirestoreStateStore:
 
     def save_user(self, user: User) -> None:
         self._put(_USERS, user.id, user)
+
+    def list_users(self) -> list[User]:
+        return self._list(_USERS, User)

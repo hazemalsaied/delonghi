@@ -156,6 +156,14 @@ def test_user_round_trip(state_store: StateStore) -> None:
     assert state_store.get_user("u1") == promoted
 
 
+def test_users_listed_sorted_by_id(state_store: StateStore) -> None:
+    """Vérifie ARCH-21, ROLE-05 : `list_users` renvoie tous les utilisateurs, triés par id."""
+    state_store.save_user(User(id="u2", email="b@example.org", display_name="B", created_at=NOW))
+    state_store.save_user(User(id="u1", email="a@example.org", display_name="A", created_at=NOW))
+
+    assert [u.id for u in state_store.list_users()] == ["u1", "u2"]
+
+
 def test_returned_entities_are_detached(state_store: StateStore) -> None:
     """Vérifie ARCH-21 : modifier une entité lue ne modifie pas l'état stocké."""
     state_store.save_book(_book("le-petit-prince-a71c0e94"))

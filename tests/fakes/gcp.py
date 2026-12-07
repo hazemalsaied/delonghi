@@ -52,8 +52,13 @@ class FakeBlob:
         _, updated = self.client._objects[(self.bucket.name, self.name)]
         return updated
 
-    def generate_signed_url(self, expiration: timedelta, version: str = "v4") -> str:
-        return f"https://storage.example.invalid/{self.bucket.name}/{self.name}?expires={int(expiration.total_seconds())}"
+    def generate_signed_url(
+        self, expiration: timedelta, method: str = "GET", version: str = "v4"
+    ) -> str:
+        return (
+            f"https://storage.example.invalid/{self.bucket.name}/{self.name}"
+            f"?expires={int(expiration.total_seconds())}&method={method}"
+        )
 
 
 @dataclass

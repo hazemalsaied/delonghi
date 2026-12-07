@@ -151,6 +151,19 @@
     "LimitsConfig": {
       "additionalProperties": false,
       "properties": {
+        "delete_sources_after_days": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delete Sources After Days"
+        },
         "max_upload_mb": {
           "default": 200,
           "exclusiveMinimum": 0,
@@ -846,6 +859,7 @@
     "limits": {
       "$ref": "#/$defs/LimitsConfig",
       "default": {
+        "delete_sources_after_days": null,
         "max_upload_mb": 200
       }
     },
