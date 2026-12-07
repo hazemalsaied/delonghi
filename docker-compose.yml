@@ -1,0 +1,86 @@
+# INF-07 : exécuter localement l'API, le worker et les émulateurs.
+#
+# Les émulateurs Firestore et Pub/Sub viennent de l'image `gcloud` officielle ;
+# `fake-gcs-server` tient lieu de Cloud Storage (il n'existe pas d'émulateur GCS
+# officiel). Les SDK Google honorent d'eux-mêmes les variables
+# `*_EMULATOR_HOST`/`STORAGE_EMULATOR_HOST`, donc aucun code n'est spécifique à
+# cet environnement : ce sont les mêmes adaptateurs GCP qu'en production (GEN-11).
+#
+#   docker compose up --build        démarre tout
+#   docker compose run --rm worker-analysis   lance une analyse
+#
+# Ce fichier ne contient aucun secret (CFG-06) : les clés de modèles se passent
+# par l'environnement de l'hôte (`DEEPSEEK_API_KEY`, etc.).
+
+name: delonghi
+
+x-gcp-env: &gcp-env
+  GOOGLE_CLOUD_PROJECT: delonghi-local
+  DELONGHI_RUNS_BUCKET: delonghi-runs
+  STORAGE_EMULATOR_HOST: http://gcs:4443
+  FIRESTORE_EMULATOR_HOST: firestore:8080
+  PUBSUB_EMULATOR_HOST: pubsub:8085
+  # Les émulateurs n'authentifient rien : ce jeton factice évite une recherche d'ADC.
+  GOOGLE_API_USE_CLIENT_CERTIFICATE: "false"
+
+services:
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:502.0.0-emulators
+    command: >
+      gcloud emulators firestore start
+      --host-port=0.0.0.0:8080
+      --project=delonghi-local
+    ports: ["8081:8080"]
+
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:502.0.0-emulators
+    command: >
+      gcloud beta emulators pubsub start
+      --host-port=0.0.0.0:8085
+      --project=delonghi-local
+    ports: ["8085:8085"]
+
+  gcs:
+    image: fsouza/fake-gcs-server:1.49
+    command: ["-scheme", "http", "-port", "4443", "-external-url", "http://gcs:4443"]
+    ports: ["4443:4443"]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      <<: *gcp-env
+      PORT: "8080"
+    ports: ["8080:8080"]
+    depends_on: [firestore, pubsub, gcs]
+
+  # ARCH-41 : deux points d'entrée distincts sur la même image `worker`.
+  # Lancés à la demande (`docker compose run`), comme les Cloud Run Jobs.
+  worker-analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment: *gcp-env
+    command: ["delonghi.worker.analysis"]
+    depends_on: [firestore, pubsub, gcs]
+    profiles: ["jobs"]
+
+  worker-generation:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment: *gcp-env
+    command: ["delonghi.worker.generation"]
+    depends_on: [firestore, pubsub, gcs]
+    profiles: ["jobs"]
+
+  # ARCH-44/SCH-05 : ce que Cloud Scheduler déclenche en production.
+  worker-resume:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment: *gcp-env
+    command: ["delonghi.worker.resume"]
+    depends_on: [firestore, pubsub, gcs]
+    profiles: ["jobs"]

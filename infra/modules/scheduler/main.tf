@@ -15,8 +15,22 @@ resource "google_cloud_scheduler_job" "resume_scheduled_steps" {
   time_zone = "UTC"
 
   http_target {
-    uri         = "https://${var.region}-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${var.project_id}/jobs/${var.worker_generation_job_name}:run"
+    uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${var.worker_generation_job_name}:run"
     http_method = "POST"
+
+    # ARCH-44/SCH-05: the generation job's own args run sequence B. Resuming needs a
+    # different entry point, so the execution overrides them with the resume module —
+    # which is why no third Cloud Run Job is needed for it.
+    headers = {
+      "Content-Type" = "application/json"
+    }
+    body = base64encode(jsonencode({
+      overrides = {
+        containerOverrides = [{
+          args = ["delonghi.worker.resume"]
+        }]
+      }
+    }))
 
     oauth_token {
       service_account_email = var.scheduler_service_account_email

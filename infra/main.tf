@@ -119,6 +119,13 @@ module "run" {
 
   runs_bucket_name = module.storage.runs_bucket_name
 
+  # CFG-06 : les conteneurs reçoivent la référence du secret, jamais sa valeur.
+  model_secret_ids = {
+    DEEPSEEK_API_KEY     = module.secrets.secret_ids["deepseek-api-key"]
+    LANGFUSE_PUBLIC_KEY  = module.secrets.secret_ids["langfuse-public-key"]
+    LANGFUSE_SECRET_KEY  = module.secrets.secret_ids["langfuse-secret-key"]
+  }
+
   depends_on = [google_project_service.required]
 }
 

@@ -1,0 +1,175 @@
+# CD (INF-08) : build des images puis déploiement en environnement de test, puis en
+# production, à chaque fusion sur `main`. Le lint, le typage et les tests restent
+# dans `ci.yml` (partie CI de INF-08, posée par T-001).
+#
+# Deux garde-fous délibérés :
+#  - le workflow ne lance jamais `terraform apply` : il s'arrête après
+#    `fmt -check`/`validate`, sans état distant, l'application restant manuelle
+#    (règle d'infrastructure du projet : « préparer le plan et laisser l'humain
+#    appliquer »). Un vrai `plan` demanderait l'accès à l'état, donc des droits
+#    que la CI n'a volontairement pas ;
+#  - le déploiement en production passe par l'environment GitHub `production`,
+#    qui porte la règle d'approbation manuelle.
+#
+# Authentification par Workload Identity Federation : aucune clé de service
+# account n'est stockée dans le dépôt (CFG-06).
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  REGION: europe-west1
+  REPOSITORY: delonghi
+
+jobs:
+  build:
+    name: build and push images
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: configure docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: build and push api (INF-04 - sans Docling ni Tesseract)
+        run: |
+          image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/api"
+          docker build -f Dockerfile.api -t "${image}:${{ steps.meta.outputs.tag }}" -t "${image}:latest" .
+          docker push "${image}:${{ steps.meta.outputs.tag }}"
+          docker push "${image}:latest"
+
+      - name: verify the api image carries neither Docling nor Tesseract (INF-04)
+        run: |
+          image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/api:${{ steps.meta.outputs.tag }}"
+          if docker run --rm --entrypoint sh "${image}" -c 'python -c "import docling"' 2>/dev/null; then
+            echo "::error::INF-04 violated: Docling is present in the api image"
+            exit 1
+          fi
+          if docker run --rm --entrypoint sh "${image}" -c 'command -v tesseract' >/dev/null 2>&1; then
+            echo "::error::INF-04 violated: Tesseract is present in the api image"
+            exit 1
+          fi
+
+      - name: build and push worker (Docling + Tesseract fra/eng/ara, P5-12)
+        run: |
+          image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/worker"
+          docker build -f Dockerfile.worker -t "${image}:${{ steps.meta.outputs.tag }}" -t "${image}:latest" .
+          docker push "${image}:${{ steps.meta.outputs.tag }}"
+          docker push "${image}:latest"
+
+  staging:
+    name: deploy to staging
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: deploy the api revision
+        run: |
+          gcloud run deploy delonghi-api-staging \
+            --region "${REGION}" \
+            --image "${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/api:${{ needs.build.outputs.tag }}" \
+            --min-instances 0 \
+            --quiet
+
+      - name: update the worker jobs (ARCH-41)
+        run: |
+          for sequence in analysis generation; do
+            gcloud run jobs update "delonghi-worker-${sequence}-staging" \
+              --region "${REGION}" \
+              --image "${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/worker:${{ needs.build.outputs.tag }}" \
+              --quiet
+          done
+
+  terraform-validate:
+    name: terraform fmt and validate (never applied by CI)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: fmt, validate and plan
+        working-directory: infra
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+      # `terraform apply` est volontairement absent : l'humain applique le plan.
+      - name: remind that applying stays manual
+        run: echo "### Terraform validated. \`apply\` reste manuel." >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    name: deploy to production
+    needs: [build, staging]
+    runs-on: ubuntu-latest
+    # L'environment `production` porte l'approbation manuelle (INF-08).
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: deploy the api revision
+        run: |
+          gcloud run deploy delonghi-api \
+            --region "${REGION}" \
+            --image "${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/api:${{ needs.build.outputs.tag }}" \
+            --min-instances 0 \
+            --quiet
+
+      - name: update the worker jobs (ARCH-41)
+        run: |
+          for sequence in analysis generation; do
+            gcloud run jobs update "delonghi-worker-${sequence}" \
+              --region "${REGION}" \
+              --image "${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPOSITORY}/worker:${{ needs.build.outputs.tag }}" \
+              --quiet
+          done

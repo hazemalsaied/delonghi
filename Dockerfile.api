@@ -1,0 +1,61 @@
+# Image `api` (INF-04) : légère, sans Docling ni Tesseract.
+#
+# La garantie ne repose pas sur la discipline du Dockerfile mais sur la
+# structure des dépendances : `docling` vit dans l'extra `worker` de
+# `pyproject.toml`, et cette image installe le projet **sans** cet extra.
+# Tesseract n'est pas un paquet Python : il n'est installé que par
+# `Dockerfile.worker`, via apt.
+#
+# L'image embarque `config/` car `GET /admin/config` liste les presets (CFG-05)
+# et le pipeline lit `config/pricing.yaml` (USE-02).
+
+FROM python:3.12-slim AS build
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+
+COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+# Couche de dépendances séparée du code, pour que seule une modification de
+# `pyproject.toml`/`uv.lock` invalide le cache d'installation.
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-install-project --no-dev --no-editable
+
+COPY src/ ./src/
+RUN uv sync --locked --no-dev --no-editable
+
+
+FROM python:3.12-slim AS runtime
+
+# Le paquet est installé dans `site-packages`, donc aucune heuristique de chemin
+# relative au module ne retrouve `config/` : ces trois variables sont le contrat
+# explicite entre l'image et `delonghi.adapters.registry.gcp_runtime` (CFG-01,
+# CFG-05, et USE-02 pour la grille tarifaire).
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DELONGHI_CONFIG=/app/config/default.yaml \
+    DELONGHI_PRICING=/app/config/pricing.yaml \
+    DELONGHI_PRESETS_DIR=/app/config/presets
+
+# Bonne pratique de durcissement : l'API ne tourne pas en root. (Aucune exigence
+# de SPEC.md ne l'impose aujourd'hui, les NFR s'arrêtant à NFR-22.)
+RUN useradd --create-home --uid 10001 delonghi
+
+WORKDIR /app
+
+COPY --from=build --chown=delonghi:delonghi /app/.venv /app/.venv
+COPY --chown=delonghi:delonghi config/ ./config/
+COPY --chown=delonghi:delonghi prompts/ ./prompts/
+COPY --chown=delonghi:delonghi schemas/ ./schemas/
+
+USER delonghi
+
+# Cloud Run fournit $PORT (INF-05).
+ENV PORT=8080
+EXPOSE 8080
+
+CMD ["sh", "-c", "exec uvicorn delonghi.api.main:create --factory --host 0.0.0.0 --port ${PORT}"]

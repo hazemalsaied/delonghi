@@ -197,3 +197,52 @@ def test_api_image_never_bundles_docling_or_tesseract() -> None:
     api_section = content.split("google_cloud_run_v2_job")[0]
     assert "docling" not in api_section
     assert "tesseract" not in api_section
+
+
+def test_each_worker_job_selects_its_own_entry_point() -> None:
+    """Vérifie ARCH-41 : chaque Cloud Run Job passe le module qu'il doit exécuter.
+
+    `Dockerfile.worker` a pour `ENTRYPOINT` `python -m` et pour `CMD` l'analyse : sans
+    `args` explicites, le job `worker-generation` exécuterait la séquence A.
+    """
+    content = _read("modules", "run", "main.tf")
+    assert 'args = ["delonghi.worker.${each.value}"]' in content
+    assert "WORKER_ENTRYPOINT" not in content
+
+
+def test_the_scheduler_overrides_the_args_to_run_the_resume_module() -> None:
+    """Vérifie ARCH-44, SCH-05 : la tâche Scheduler exécute `delonghi.worker.resume`.
+
+    Elle cible le job `worker-generation`, dont les `args` lancent la séquence B :
+    sans surcharge, la reprise relancerait l'analyse.
+    """
+    content = _read("modules", "scheduler", "main.tf")
+    assert '"delonghi.worker.resume"' in content
+    assert "containerOverrides" in content
+
+
+def test_the_containers_receive_the_environment_variables_the_code_requires() -> None:
+    """Vérifie ARCH-07, CFG-01 : les noms de variables sont ceux que lit `gcp_runtime`.
+
+    `GOOGLE_CLOUD_PROJECT` et `DELONGHI_RUNS_BUCKET` sont obligatoires (sinon
+    `ConfigError` au démarrage), et `DELONGHI_PRICING` conditionne SCH-03 : sans
+    grille tarifaire, aucun job `off_peak` n'est jamais reporté.
+    """
+    content = _read("modules", "run", "main.tf")
+    for name in (
+        "GOOGLE_CLOUD_PROJECT",
+        "DELONGHI_RUNS_BUCKET",
+        "DELONGHI_CONFIG",
+        "DELONGHI_PRICING",
+    ):
+        assert f'name  = "{name}"' in content, name
+    assert 'name  = "RUNS_BUCKET"' not in content
+    assert 'name  = "DELONGHI_PRESETS_DIR"' in content
+
+
+def test_the_model_secrets_are_injected_by_reference_only() -> None:
+    """Vérifie CFG-06 : les conteneurs reçoivent une référence Secret Manager, jamais une valeur."""
+    content = _read("modules", "run", "main.tf")
+    assert "secret_key_ref" in content
+    assert "model_secret_ids" in content
+    assert "secret_data" not in content

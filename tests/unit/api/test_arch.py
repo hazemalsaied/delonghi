@@ -78,6 +78,33 @@ FORBIDDEN_CORE_MODULES = (
 )
 
 
+WIRING_MODULES = ("delonghi.api.main",)
+"""Le seul module de `delonghi.api` autorisé à importer des adaptateurs.
+
+C'est le point d'entrée ASGI de l'image : il lit l'environnement, assemble les
+adaptateurs GCP et les passe à `create_app`. Il n'est donc volontairement pas dans
+`API_MODULES` — l'exception est nommée ici pour qu'elle soit visible et vérifiée
+(`test_only_the_wiring_module_is_exempt`), et non obtenue par simple omission.
+"""
+
+
+def test_only_the_wiring_module_is_exempt() -> None:
+    """Vérifie ARCH-06 : l'exemption ne couvre que le module de câblage, et celui-ci
+    existe bien — pour qu'un module ajouté à `delonghi/api/` ne passe pas sous le
+    radar par simple oubli dans `API_MODULES`."""
+    package = Path(__file__).parents[3] / "src" / "delonghi" / "api"
+    modules = {
+        f"delonghi.api.{path.stem}" for path in package.glob("*.py") if path.stem != "__init__"
+    } | {
+        f"delonghi.api.routes.{path.stem}"
+        for path in (package / "routes").glob("*.py")
+        if path.stem != "__init__"
+    }
+    unchecked = modules - set(API_MODULES)
+    assert unchecked == set(WIRING_MODULES), unchecked
+    assert (package / "main.py").is_file()
+
+
 def _is_allowed(name: str) -> bool:
     if name in ALLOWED_CORE_EXACT:
         return True

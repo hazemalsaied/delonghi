@@ -189,3 +189,13 @@ class StateDocumentTooLargeError(DelonghiError):
     """A `StateStore` entity serializes to more than 900 KiB (DATA-12)."""
 
     code = "STATE_DOCUMENT_TOO_LARGE"
+
+
+class NothingToGenerateError(DelonghiError):
+    """A generation worker was handed a job with no sequence B and no scheduled step.
+
+    The job exists, so this is not `JOB_NOT_FOUND`: either the document never reached
+    `generation_scheduled`, or a previously scheduled step has since failed.
+    """
+
+    code = "NOTHING_TO_GENERATE"

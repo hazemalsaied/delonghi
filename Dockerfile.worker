@@ -1,0 +1,75 @@
+# Image `worker` (INF-04, P5-12) : Docling, Tesseract `fra`/`eng`/`ara` et les
+# modèles Docling téléchargés au build, pour qu'aucune étape ne télécharge à
+# l'exécution. Elle sert les trois points d'entrée de ARCH-41/ARCH-44 :
+#   worker-analysis    -> python -m delonghi.worker.analysis
+#   worker-generation  -> python -m delonghi.worker.generation
+#   reprise Scheduler  -> python -m delonghi.worker.resume
+# Le `CMD` par défaut est l'analyse ; les Cloud Run Jobs surchargent l'argument
+# (`infra/modules/run`), ce qui permet de partager une seule image (ARCH-41).
+
+FROM python:3.12-slim AS build
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+
+COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+# `--extra worker` est ce qui distingue cette image de `Dockerfile.api` (INF-04).
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-install-project --no-dev --no-editable --extra worker
+
+COPY src/ ./src/
+RUN uv sync --locked --no-dev --no-editable --extra worker
+
+# P5-12 : modèles Docling embarqués au build, dans un cache que l'image conserve.
+ENV DOCLING_ARTIFACTS_PATH=/opt/docling-models \
+    HF_HOME=/opt/hf
+COPY scripts/preload_docling_models.py ./scripts/
+RUN /app/.venv/bin/python scripts/preload_docling_models.py
+
+
+FROM python:3.12-slim AS runtime
+
+# `DELONGHI_CONFIG`/`DELONGHI_PRICING` : contrat explicite avec `gcp_runtime`. Sans
+# la grille tarifaire, le worker exécuterait chaque job `off_peak` en heures pleines
+# sans rien signaler (SCH-03) — le paquet étant installé dans `site-packages`,
+# aucune heuristique relative au module ne retrouve `config/`.
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DOCLING_ARTIFACTS_PATH=/opt/docling-models \
+    HF_HOME=/opt/hf \
+    TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
+    DELONGHI_CONFIG=/app/config/default.yaml \
+    DELONGHI_PRICING=/app/config/pricing.yaml
+
+# ADR-005 : Docling pilote l'OCR par le binaire Tesseract, d'où les trois langues
+# de NFR-ML-01 installées ici (et nulle part dans l'image `api`, INF-04).
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+        tesseract-ocr \
+        tesseract-ocr-fra \
+        tesseract-ocr-eng \
+        tesseract-ocr-ara \
+        libgl1 \
+        libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --create-home --uid 10001 delonghi
+
+WORKDIR /app
+
+COPY --from=build --chown=delonghi:delonghi /app/.venv /app/.venv
+COPY --from=build --chown=delonghi:delonghi /opt/docling-models /opt/docling-models
+COPY --from=build --chown=delonghi:delonghi /opt/hf /opt/hf
+COPY --chown=delonghi:delonghi config/ ./config/
+COPY --chown=delonghi:delonghi prompts/ ./prompts/
+COPY --chown=delonghi:delonghi schemas/ ./schemas/
+
+USER delonghi
+
+ENTRYPOINT ["python", "-m"]
+CMD ["delonghi.worker.analysis"]
