@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.16.0 |
+| Version | 1.17.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-08 |
 | Auteur | Hazem AL SAIED |
@@ -286,6 +286,7 @@ Pour un article, la dépendance de P7 envers P6 et celle de P10 et P11 envers P6
 | SEQ-09 | Une alerte de qualité DOIT être levée et la revue rendue obligatoire, quelle que soit la valeur de `review_gate`, si : la proportion d'entrées `verified` ou `shifted` de P6 est inférieure à `min_verified_ratio` ; P4 a produit une TDM vide (`TOC_NOT_FOUND`) pour un document qui n'est pas un article ; P8 a dû corriger le plan pour violation d'invariant. |
 | SEQ-10 | En mode Batch, la séquence A DOIT s'exécuter pour tous les documents, puis chaque document attend sa validation individuellement. L'interface DOIT permettre de valider plusieurs documents en une seule action (validation groupée), après consultation de leurs alertes. |
 | SEQ-11 | Un document à l'état `awaiting_validation` depuis plus de 30 jours (valeur configurable) DEVRAIT être signalé dans le tableau de bord. |
+| SEQ-13 | L'API DOIT permettre de lister les batchs d'un utilisateur et, pour un batch, les documents qu'il contient avec leur état (§5.3) et leurs alertes de qualité (SEQ-09). Un batch n'est pas une entité persistée : la liste DOIT être dérivée des jobs partageant le même `batch_id` (§14.2). L'accès DOIT respecter ROLE-13 (ses propres documents, sauf `admin`). |
 
 **États d'un document** :
 
@@ -827,6 +828,8 @@ limits:
 | POST | `/requests/{id}/reject` | admin | Refus avec motif |
 | POST | `/jobs` | oneshot | Lancement One Shot |
 | POST | `/batches` | batch | Lancement Batch |
+| GET | `/batches` | batch | Batchs de l'utilisateur (tous pour admin) |
+| GET | `/batches/{id}` | batch | Documents d'un batch, avec leur état et leurs alertes |
 | GET | `/jobs/{id}` | tester | Statut d'un job et de ses étapes |
 | POST | `/jobs/{id}/run-now` | batch | Exécution immédiate d'un job planifié |
 | POST | `/books/{slug}/steps/{step}/rerun` | oneshot | Relance d'une étape |
@@ -1202,4 +1205,5 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.13.0 | 2026-12-07 | H. AL SAIED | Configuration par défaut modifiable par l'`admin` persistée comme entité `AdminDefaults` singleton dans `StateStore` (DATA-13, DATA-11 et §14.2 étendus), nécessaire à `GET`/`PUT /admin/config` (§12) ; précédence de fusion précisée (référence < `AdminDefaults` < preset < requête) ; les presets restent des fichiers (CFG-05), non modifiables par l'API ; suit ADR-006, sans nouvel ADR |
 | 1.14.0 | 2026-12-07 | H. AL SAIED | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API appelant `jobs:run` (DEC-31, ADR-031) : nouvelle exigence API-06 (jeton OIDC du compte de service de la souscription, jamais de jeton Firebase, aucune étape exécutée, traitement idempotent), route `POST /internal/pubsub/{event}` ajoutée au §12, et API-02 amendée pour renvoyer à cette exception — un jeton OIDC Google n'étant pas un jeton Firebase, le mécanisme la contredisait tel qu'écrit |
 | 1.15.0 | 2026-12-08 | H. AL SAIED | Champ `request` sur `steps[]` (§14.2) et nouvelle exigence SCH-10 : une étape différée DOIT être reprise avec les paramètres de la demande qui l'a créée. Sans support de données, SCH-03 (report obligatoire d'une étape appelant un modèle en heures pleines), SCH-05 (reprise par Cloud Scheduler) et P11-07 (traduction d'un nœud vers une langue et un profil choisis) étaient satisfaisables séparément mais pas ensemble : une traduction ponctuelle demandée sur un job `off_peak` perdait sa cible au report et facturait une passe complète vers les langues par défaut |
+| 1.17.0 | 2026-12-08 | H. AL SAIED | Routes de lecture des batchs au §12 (`GET /batches`, `GET /batches/{id}`) et nouvelle exigence SEQ-13 : l'API DOIT permettre de lister les batchs et les documents d'un batch avec leur état et leurs alertes, la liste étant dérivée des jobs partageant le même `batch_id` (§14.2), un batch n'étant pas une entité persistée. Sans ces lectures, la validation groupée de SEQ-10 et l'écran de revue de batch d'UI-22 étaient inatteignables : `batch_id` n'existe que sur `IngestionJob`, aucune route ne liste les jobs et `GET /books` n'a aucun filtre, de sorte que `POST /batches/{id}/validate`, déjà implémentée, n'était accessible qu'avec un `batch_id` connu de la seule réponse de `POST /batches`. SEQ-10 et UI-22 inchangées : leur support manquait, pas leur énoncé. Sans suppression, sans changement du contrat de données, sans nouvel ADR (suit ADR-019 et ARCH-42). |
 | 1.16.0 | 2026-12-08 | H. AL SAIED | UI-01 nomme React Router parmi les briques du front et exige qu'un écran du §16.2 soit atteignable par une URL propre ; DEC-32 et ADR-032. Le routage était déjà présupposé par UI-02 (monopage hébergée, donc URL de lecteur partageable et rechargeable) et par UI-03 (séparation des écrans accessibles au `viewer`), sans qu'aucune exigence ne le dise. Sans suppression. |
