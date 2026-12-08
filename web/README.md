@@ -31,6 +31,31 @@ TypeScript de dériver silencieusement du contrat.
 Aucun appel `fetch` vers l'API ne s'écrit à la main : tout passe par `apiClient`
 (`src/api/client.ts`), typé par le schéma généré.
 
+### Artefacts
+
+Le lecteur ne lit pas que l'API : il charge des artefacts par URL signée (NFR-20) — le
+PDF original, le texte extrait page par page (`05_extract/pages.jsonl`) et les chunks.
+Ces objets ne sont renvoyés par aucune route, donc n'apparaissent pas dans
+`openapi.json` : leurs schémas sont exportés à part, depuis les modèles Pydantic.
+
+```bash
+uv run python scripts/export_artifact_schemas.py   # met à jour web/artifacts.openapi.json
+cd web && npm run gen:api                          # régénère src/api/artifacts.d.ts
+```
+
+Le chargeur s'appelle `src/api/artifactFiles.ts` et non `artifacts.ts` : TypeScript
+résout `./artifacts` vers un `.ts` avant un `.d.ts`, donc un module de ce nom rendrait
+les types générés inatteignables.
+
+### Comment le front atteint l'API
+
+`VITE_API_BASE_URL` vaut `/api` par défaut, une base **relative** : en développement
+Vite relaie vers l'API locale, et en production `web/firebase.json` réécrit `/api/**`
+vers le service Cloud Run `delonghi-api`. Cette règle est placée **avant** la
+réécriture `**` → `/index.html`, car Firebase applique la première règle qui
+correspond : dans l'autre ordre, un appel à l'API recevrait `index.html` en 200. Front
+et API partagent ainsi la même origine, donc aucune configuration CORS n'est requise.
+
 ## Configuration
 
 Toutes les valeurs viennent de l'environnement de build, jamais du code (CFG-06). À

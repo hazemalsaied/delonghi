@@ -1,0 +1,549 @@
+{
+  "components": {
+    "schemas": {
+      "BoundingBox": {
+        "additionalProperties": false,
+        "description": "A block's bounding box, as a fraction of the page width and height.",
+        "properties": {
+          "bottom": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Bottom",
+            "type": "number"
+          },
+          "left": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Left",
+            "type": "number"
+          },
+          "right": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Right",
+            "type": "number"
+          },
+          "top": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Top",
+            "type": "number"
+          }
+        },
+        "required": [
+          "left",
+          "top",
+          "right",
+          "bottom"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      },
+      "Chunk": {
+        "additionalProperties": false,
+        "description": "A chunk, stored one per line in JSONL (P12-04, P12-05).",
+        "properties": {
+          "char_end": {
+            "minimum": 0,
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "minimum": 0,
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Language",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_path": {
+            "description": "Titles from the root to the node.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Node Path",
+            "type": "array"
+          },
+          "oversized": {
+            "default": false,
+            "description": "Table longer than the max size.",
+            "title": "Oversized",
+            "type": "boolean"
+          },
+          "page_end": {
+            "minimum": 1,
+            "title": "Page End",
+            "type": "integer"
+          },
+          "page_start": {
+            "minimum": 1,
+            "title": "Page Start",
+            "type": "integer"
+          },
+          "rights_level": {
+            "$ref": "#/components/schemas/RightsLevel"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_hash": {
+            "description": "SHA-256 of the normalised raw text.",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Text Hash",
+            "type": "string"
+          },
+          "text_with_titles": {
+            "title": "Text With Titles",
+            "type": "string"
+          },
+          "tokens": {
+            "minimum": 0,
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit Id"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "node_id",
+          "node_path",
+          "page_start",
+          "page_end",
+          "char_start",
+          "char_end",
+          "tokens",
+          "language",
+          "text",
+          "text_with_titles",
+          "text_hash",
+          "rights_level"
+        ],
+        "title": "Chunk",
+        "type": "object"
+      },
+      "FootnoteElement": {
+        "additionalProperties": false,
+        "description": "A footnote: its call marker, text, page and (when detectable) calling block (P5-14).",
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Block Id"
+          },
+          "call": {
+            "title": "Call",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "footnote",
+            "default": "footnote",
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "page",
+          "call",
+          "text"
+        ],
+        "title": "FootnoteElement",
+        "type": "object"
+      },
+      "ImageElement": {
+        "additionalProperties": false,
+        "description": "An image or figure, extracted to its own PNG file (P5-15).",
+        "properties": {
+          "bbox": {
+            "$ref": "#/components/schemas/BoundingBox"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Caption"
+          },
+          "height": {
+            "minimum": 1,
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "figure"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "rank": {
+            "description": "k: rank on the page, from 1 (P5-15).",
+            "minimum": 1,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "width": {
+            "minimum": 1,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "page",
+          "rank",
+          "path",
+          "bbox",
+          "width",
+          "height"
+        ],
+        "title": "ImageElement",
+        "type": "object"
+      },
+      "NumberingSystem": {
+        "description": "Page numbering systems (P4-06, P6-03).",
+        "enum": [
+          "arabic",
+          "roman",
+          "arabic_indic",
+          "persian",
+          "none"
+        ],
+        "title": "NumberingSystem",
+        "type": "string"
+      },
+      "PageText": {
+        "additionalProperties": false,
+        "description": "One line of `05_extract/pages.jsonl`: cleaned flow text and its provenance.\n\n`elements` (P5-13) is typed `list[Element]`, resolved by `delonghi.core.models.elements`\nonce it is imported (`PageText.model_rebuild`), to avoid a circular import: `Element`\nis a union of `FootnoteElement`, `ImageElement` and `TableElement`, which themselves\nreference this module's `BoundingBox` and `TableCell`.",
+        "properties": {
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "elements": {
+            "description": "P5-13.",
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "figure": "#/components/schemas/ImageElement",
+                  "footnote": "#/components/schemas/FootnoteElement",
+                  "image": "#/components/schemas/ImageElement",
+                  "table": "#/components/schemas/TableElement"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FootnoteElement"
+                },
+                {
+                  "$ref": "#/components/schemas/ImageElement"
+                },
+                {
+                  "$ref": "#/components/schemas/TableElement"
+                }
+              ]
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "engine": {
+            "pattern": "^(text_layer|tesseract|vision:.+)$",
+            "title": "Engine",
+            "type": "string"
+          },
+          "index": {
+            "minimum": 1,
+            "title": "Index",
+            "type": "integer"
+          },
+          "low_confidence": {
+            "default": false,
+            "description": "Below `min_confidence`, vision fallback disabled (P5-08).",
+            "title": "Low Confidence",
+            "type": "boolean"
+          },
+          "ocr_fallback": {
+            "default": false,
+            "description": "Reprocessed by the `VisionProvider` (P5-11).",
+            "title": "Ocr Fallback",
+            "type": "boolean"
+          },
+          "printed_page_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "P5-05.",
+            "title": "Printed Page Raw"
+          },
+          "printed_page_system": {
+            "$ref": "#/components/schemas/NumberingSystem",
+            "default": "none"
+          },
+          "printed_page_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Printed Page Value"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "text": {
+            "description": "Cleaned flow text: headers/footers removed, dehyphenated, NFC (P5-04, P5-06).",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "engine",
+          "confidence"
+        ],
+        "title": "PageText",
+        "type": "object"
+      },
+      "RightsLevel": {
+        "enum": [
+          "public_domain",
+          "licensed",
+          "copyrighted"
+        ],
+        "title": "RightsLevel",
+        "type": "string"
+      },
+      "TableCell": {
+        "additionalProperties": false,
+        "description": "One cell of a `table` block, 0-based row/column of its top-left corner (P5-16).",
+        "properties": {
+          "col": {
+            "minimum": 0,
+            "title": "Col",
+            "type": "integer"
+          },
+          "col_span": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Col Span",
+            "type": "integer"
+          },
+          "row": {
+            "minimum": 0,
+            "title": "Row",
+            "type": "integer"
+          },
+          "row_span": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Row Span",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "col",
+          "text"
+        ],
+        "title": "TableCell",
+        "type": "object"
+      },
+      "TableElement": {
+        "additionalProperties": false,
+        "description": "A table: structure (rows, columns, merged cells) and its other representations\n(P5-16): also written as `tables/p{NNNN}_{k}.json` (this model), `.md`, `.html`\nand `.png`.",
+        "properties": {
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Caption"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/TableCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "cols": {
+            "minimum": 1,
+            "title": "Cols",
+            "type": "integer"
+          },
+          "html_path": {
+            "title": "Html Path",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "image_path": {
+            "title": "Image Path",
+            "type": "string"
+          },
+          "json_path": {
+            "title": "Json Path",
+            "type": "string"
+          },
+          "kind": {
+            "const": "table",
+            "default": "table",
+            "title": "Kind",
+            "type": "string"
+          },
+          "markdown_path": {
+            "title": "Markdown Path",
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "rank": {
+            "description": "k: rank on the page, from 1 (P5-16).",
+            "minimum": 1,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rows": {
+            "minimum": 1,
+            "title": "Rows",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "page",
+          "rank",
+          "rows",
+          "cols",
+          "cells",
+          "json_path",
+          "markdown_path",
+          "html_path",
+          "image_path"
+        ],
+        "title": "TableElement",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Delonghi artifacts",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {}
+}
