@@ -3,7 +3,7 @@ revue et la validation de la séquence A.
 
 Conventions retenues pour l'implémentation (routes non encore écrites) :
 - `GET /books/{slug}/review` répond 200 avec `{"toc": [...], "summary_plan": {...},
-  "alerts": [...]}` ;
+  "alerts": [...], "low_confidence_pages": [int, …]}` ;
 - `POST /books/{slug}/validate` répond 200, corps `{"changed": [str, …]}`.
 """
 
@@ -12,9 +12,11 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from delonghi.core import paths
 from delonghi.core.models import (
     IngestionJob,
     JobStep,
+    PageText,
     QualityAlert,
     SummaryPlan,
     TocEntry,
@@ -33,7 +35,7 @@ from delonghi.core.models.enums import (
 )
 from delonghi.core.models.provenance import Provenance
 from delonghi.core.steps import SEQUENCE_B
-from tests.fakes import FakeClock, FakeEventPublisher, FakeStateStore
+from tests.fakes import FakeClock, FakeEventPublisher, FakeStateStore, FakeStorage
 from tests.unit.api.conftest import auth_header, register_book, register_user
 
 SLUG = "livre-11111111"
@@ -110,6 +112,64 @@ def test_review_returns_toc_plan_and_alerts(
     assert [entry["id"] for entry in body["toc"]] == ["t1"]
     assert body["summary_plan"]["strategy"] == "chapters"
     assert [alert["code"] for alert in body["alerts"]] == ["TOC_LOW_CONFIDENCE"]
+
+
+def test_review_reports_the_low_confidence_pages_of_the_extraction(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_clock: FakeClock,
+    fake_storage: FakeStorage,
+) -> None:
+    """Vérifie P5-08, §12 : la synthèse de revue signale les pages à faible confiance.
+
+    Le repli vision est désactivé par défaut : P5 marque alors `low_confidence: true` la
+    page qu'il a mal lue au lieu de la retraiter, et P5-08 exige que ces pages soient
+    « signalées lors de la revue ». Une synthèse qui les tait demande à un humain
+    d'approuver une extraction en lui cachant les pages les moins sûres.
+
+    Les pages sont lues dans l'artefact de P5 par `core.review.review_summary`, la même
+    fonction que `delonghi review` : les deux ne peuvent donc pas diverger.
+    """
+    register_user(fake_state_store, "owner-1")
+    _awaiting_validation(fake_state_store, fake_clock, owner="owner-1")
+    lines = [
+        PageText(
+            index=index,
+            text="…",
+            engine="text_layer",
+            confidence=confidence,
+            low_confidence=low,
+        ).model_dump_json()
+        for index, confidence, low in [(1, 0.95, False), (2, 0.41, True), (3, 0.52, True)]
+    ]
+    fake_storage.write(
+        paths.step_file(SLUG, 1, "P5", "pages.jsonl"),
+        ("\n".join(lines) + "\n").encode("utf-8"),
+    )
+
+    response = client.get(f"/books/{SLUG}/review", headers=auth_header("owner-1"))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["low_confidence_pages"] == [2, 3]
+
+
+def test_review_without_an_extraction_reports_no_low_confidence_page(
+    client: TestClient, fake_state_store: FakeStateStore, fake_clock: FakeClock
+) -> None:
+    """Vérifie P5-08, §12 : un document dont P5 n'a pas encore écrit son artefact ne
+    signale aucune page à faible confiance, et la synthèse répond quand même.
+
+    La revue sert aussi à comprendre pourquoi un document est bloqué : la faire échouer
+    parce qu'une étape en amont n'a rien produit la rendrait inutile au moment où elle
+    est le plus utile.
+    """
+    register_user(fake_state_store, "owner-1")
+    _awaiting_validation(fake_state_store, fake_clock, owner="owner-1")
+
+    response = client.get(f"/books/{SLUG}/review", headers=auth_header("owner-1"))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["low_confidence_pages"] == []
 
 
 def test_review_of_another_users_document_is_not_found(

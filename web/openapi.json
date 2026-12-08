@@ -2125,13 +2125,20 @@
         "type": "string"
       },
       "ReviewSummary": {
-        "description": "Review digest of UI-22: verified TOC, summary plan and quality alerts.",
+        "description": "Review digest of UI-22 and §12: TOC, plan, alerts and low-confidence pages.\n\n`low_confidence_pages` is not a nicety: with the vision fallback disabled — the\ndefault — P5 marks a page it could barely read `low_confidence` instead of\nreprocessing it, and P5-08 requires those pages to be *reported at review time*. A\nreview digest without them asks a person to approve an extraction while hiding which\npages are least likely to be right.\n\nThe pages are read from P5's artifact by `core.review.review_summary`, the same\nfunction the CLI's `delonghi review` uses, so the two cannot drift.",
         "properties": {
           "alerts": {
             "items": {
               "$ref": "#/components/schemas/QualityAlert"
             },
             "title": "Alerts",
+            "type": "array"
+          },
+          "low_confidence_pages": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Low Confidence Pages",
             "type": "array"
           },
           "summary_plan": {
@@ -2155,7 +2162,8 @@
         "required": [
           "toc",
           "summary_plan",
-          "alerts"
+          "alerts",
+          "low_confidence_pages"
         ],
         "title": "ReviewSummary",
         "type": "object"
