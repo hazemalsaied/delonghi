@@ -8,7 +8,7 @@
 | 1 — Pages liminaires | Couverture, métadonnées et brouillon de TDM produits en local | T-015 à T-023 | 35 h |
 | 2 — Contenu, structure et séquence A | Séquence A complète en local, revue et validation en CLI, benchmark OCR | T-024 à T-031 | 37 h |
 | 3 — Génération (séquence B) | Pipeline complet en local (A + B), exports dont TEI, heures creuses, évaluation | T-032 à T-039 | 37 h |
-| 4 — Cloud | Pipeline sur GCP, API et workers déployables | T-040 à T-044, T-054, T-055 | 38 h |
+| 4 — Cloud | Pipeline sur GCP, API et workers déployables | T-040 à T-044, T-054 à T-056 | 41 h |
 | 5 — Front-end et vitrine | Interface web et démonstration publique pour le CV | T-045 à T-051 | 37 h |
 
 **Total estimé : 231 h.**
@@ -95,6 +95,7 @@ Livrable : Pipeline sur GCP, API et workers déployables.
 | [T-044](../tasks/T-044.md) | Workers Cloud Run, images Docker, Scheduler et déploiement | T-040, T-043, T-038 | 6 h |
 | [T-054](../tasks/T-054.md) | Découpage en tranches de pages pour P5 (> 300 pages) | T-044 | 4 h |
 | [T-055](../tasks/T-055.md) | Déclenchement Pub/Sub des workers et fidélité de la traduction | T-044 | 6 h |
+| [T-056](../tasks/T-056.md) | Statut d'un job jamais mis à jour (`GET /jobs/{id}`) | T-044 | 3 h |
 
 ## Phase 5 — Front-end et vitrine
 
