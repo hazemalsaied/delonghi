@@ -325,27 +325,6 @@ def test_the_route_table_of_section_12_is_parsed() -> None:
     assert ("DELETE", "/translation-profiles") in routes
 
 
-OWNED_BY_T058 = {
-    "GET /books/{}/toc",
-    "PUT /books/{}/toc",
-    "GET /books/{}/summary-plan",
-    "PUT /books/{}/summary-plan",
-    "PATCH /books/{}/document-kind",
-    "POST /books/{}/cover",
-    "POST /books/{}/steps/{}/rerun",
-}
-"""Les sept couples méthode/chemin que T-058 doit livrer, et pourquoi ils manquent.
-
-Ce ne sont pas des oublis : T-057 les avait écrits, et sa revue a montré qu'ils
-étaient faux — la correction n'était pas écrite dans l'artefact que l'étape suivante
-relit, l'événement publié relançait toute la séquence A, et aucun garde d'état
-n'appliquait le « pendant la revue » de SEQ-06 et de P3-10. Les livrer corrects demande
-de partager la règle avec `SequenceRunner.revise_toc` / `revise_plan` /
-`change_document_kind` et d'ajouter une relance ciblée côté worker, ce qui n'est pas du
-ressort d'un ticket d'API : voir `docs/tasks/T-058.md`.
-"""
-
-
 def test_every_route_of_section_12_is_served_by_the_application(app: FastAPI) -> None:
     """Vérifie API-01, API-03 : chaque route du tableau du §12 est servie par
     l'application.
@@ -358,17 +337,9 @@ def test_every_route_of_section_12_is_served_by_the_application(app: FastAPI) ->
     `PATCH /admin/users/{user_id}` dans le code : la même opération sur un élément de
     la collection)."""
     served = _implemented_routes(app)
-    missing = {
+    missing = sorted(
         f"{method} {path}"
         for method, path in spec_routes()
         if (method, path) not in served and (method, f"{path}/{{}}") not in served
-    }
-    unexpected = sorted(missing - OWNED_BY_T058)
-    assert not unexpected, "routes du §12 absentes de l'application : " + ", ".join(unexpected)
-
-    # L'exemption n'est pas un blanc-seing : une route de T-058 qui arrive doit sortir
-    # de cette liste, sinon l'exemption survivrait au ticket qui la justifie.
-    settled = sorted(OWNED_BY_T058 - missing)
-    assert not settled, "ces routes sont désormais servies : retirer de OWNED_BY_T058 " + ", ".join(
-        settled
     )
+    assert not missing, "routes du §12 absentes de l'application : " + ", ".join(missing)

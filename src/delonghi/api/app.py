@@ -24,6 +24,8 @@ from delonghi.api.routes import (
     batches,
     books,
     content,
+    cover,
+    document_kind,
     internal,
     jobs,
     me,
@@ -31,6 +33,9 @@ from delonghi.api.routes import (
     public,
     requests,
     review,
+    steps,
+    summary_plan,
+    toc,
     translation_profiles,
     translations,
     uploads,
@@ -100,6 +105,11 @@ def create_app(deps: ApiDeps) -> FastAPI:
     app.include_router(metadata.router)
     app.include_router(content.router)
     app.include_router(admin_demo.router)
+    app.include_router(cover.router)
+    app.include_router(toc.router)
+    app.include_router(summary_plan.router)
+    app.include_router(document_kind.router)
+    app.include_router(steps.router)
     app.include_router(translations.router)
     app.include_router(artifacts.router)
     app.include_router(usage.router)

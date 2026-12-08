@@ -201,6 +201,19 @@ class NothingToGenerateError(DelonghiError):
     code = "NOTHING_TO_GENERATE"
 
 
+class InvalidSummaryPlanError(DelonghiError):
+    """A hand-revised summary plan violates an invariant of P8-05 (P8-08).
+
+    Refused rather than silently rebuilt: rebuilding is the right answer to a bad plan
+    from a model, but a plan revised by hand is somebody's work, and replacing it
+    without a word would discard the merges and splits they just made. Accepting it
+    would be worse still, since P9 would summarize a document whose units do not
+    cover it.
+    """
+
+    code = "INVALID_SUMMARY_PLAN"
+
+
 class InvalidDemoDocumentError(DelonghiError):
     """A document whose rights level would keep it invisible to a `viewer`.
 
@@ -210,3 +223,14 @@ class InvalidDemoDocumentError(DelonghiError):
     """
 
     code = "INVALID_DEMO_DOCUMENT"
+
+
+class NothingToAnalyseError(DelonghiError):
+    """An analysis worker was handed a job with no sequence A to run and no scheduled step.
+
+    The job exists, so this is not `JOB_NOT_FOUND`: either the document is already past
+    analysis and nothing was marked to run again, or a previously scheduled step has
+    since failed. Mirrors `NothingToGenerateError` on the generation side.
+    """
+
+    code = "NOTHING_TO_ANALYSE"

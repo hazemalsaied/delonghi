@@ -87,6 +87,12 @@ def due_scheduled_steps(job: IngestionJob, now: datetime) -> list[str]:
     ]
 
 
+# Known limitation (T-058): this resume runs the steps through the orchestrator, so a
+# step carrying a `request` is run with its own default behaviour instead. Today that
+# only concerns a cover rectification, which `worker.analysis._rectify_cover` applies
+# because `CoverStep` ignores `JobStep.request` — a resume picking up that same step
+# would re-derive the default cover and lose what the person chose (SCH-10). Latent
+# while no cloud caller reaches this function; see `docs/tasks/T-058.md`.
 def resume_scheduled(
     now: datetime, store: StateStore, orchestrator: Orchestrator
 ) -> dict[str, list[StepOutcome]]:

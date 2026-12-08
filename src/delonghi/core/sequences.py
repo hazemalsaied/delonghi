@@ -19,45 +19,50 @@ from collections.abc import Callable, Sequence
 from pydantic import Field as PydanticField
 
 from delonghi.core import paths
-from delonghi.core.artifacts import read_model, write_json
-from delonghi.core.docling_text import document_text_and_page_starts
-from delonghi.core.document_kind import ARTICLE_SKIPPED_STEPS, review_scope
 from delonghi.core.errors import InvalidStateTransitionError, ValidationRequiredError
 from delonghi.core.models import (
     Book,
-    DoclingExtraction,
     DocumentKind,
     DocumentState,
     IngestionJob,
-    JobStep,
     LlmSchedule,
-    Provenance,
     QualityAlert,
     ReviewGate,
     StepStatus,
-    StructureTree,
     SummaryPlan,
-    SummaryPlanResult,
     TocEntry,
     Validation,
-    VerifiedToc,
 )
 from delonghi.core.models import Sequence as SequenceName
 from delonghi.core.models.base import CoreModel
 from delonghi.core.orchestrator import Orchestrator, StepOutcome
-from delonghi.core.plan.invariants import check_and_correct
 from delonghi.core.review import AnalysisFindings, findings_from_book, quality_alerts
+from delonghi.core.review_edits import (
+    KIND_RERUN_BOOK,
+    PLAN_FILE,
+    TOC_RERUN_STEPS,
+    VERIFIED_TOC_FILE,
+    ReviewEdit,
+    apply_document_kind,
+    apply_plan_revision,
+    apply_toc_revision,
+)
 from delonghi.core.scheduling import mark_scheduled, resume_time, steps_to_defer
 from delonghi.core.state_machine import check_transition
 from delonghi.core.steps import SEQUENCE_A, SEQUENCE_B
 
-__all__ = ["SEQUENCE_A", "SEQUENCE_B", "SequenceReport", "SequenceRunner"]
+__all__ = [
+    "KIND_RERUN_BOOK",
+    "PLAN_FILE",
+    "SEQUENCE_A",
+    "SEQUENCE_B",
+    "TOC_RERUN_STEPS",
+    "VERIFIED_TOC_FILE",
+    "SequenceReport",
+    "SequenceRunner",
+]
 
 FindingsFn = Callable[[IngestionJob, Book], AnalysisFindings]
-TOC_RERUN_STEPS = ("P7", "P8")
-KIND_RERUN_BOOK = ("P4", "P5", "P6", "P7", "P8")  # P3-10: article → book
-VERIFIED_TOC_FILE = "verified.json"
-PLAN_FILE = "plan.json"
 
 
 class SequenceReport(CoreModel):
@@ -89,110 +94,74 @@ class SequenceRunner:
     def revise_toc(self, job_id: str, toc: Sequence[TocEntry]) -> SequenceReport:
         """Apply a TOC edited during review, re-run P7 and P8, then wait again (SEQ-06)."""
         job, book = self._load(job_id)
-        if book.state is not DocumentState.AWAITING_VALIDATION:
-            raise InvalidStateTransitionError(
-                f"TOC can only be revised during review, not {book.state}"
-            )
-        if "toc" not in review_scope(book.document_kind):
-            raise InvalidStateTransitionError(
-                "an article has no table of contents to revise (SEQ-03)"
-            )
-        ports = self.orchestrator.ports
-        previous = {entry.id: entry for entry in book.toc}
-        revised = [
-            entry
-            if previous.get(entry.id) == entry
-            else entry.model_copy(update={"source": Provenance.MANUAL})
-            for entry in toc
-        ]
-        write_json(
-            ports.storage, _step_file(job, "P6", VERIFIED_TOC_FILE), VerifiedToc(entries=revised)
+        edit = apply_toc_revision(
+            self.store, self.orchestrator.ports.storage, job, book, toc, self.clock.now()
         )
-        book.toc = revised
-        book.validation = Validation(
-            changed=_merge(book.validation.changed, ["toc"]), alerts=book.validation.alerts
-        )
-        book = self._move(book, DocumentState.ANALYSIS_RUNNING)
-        outcomes = self._run(job_id, list(TOC_RERUN_STEPS), book)
-        if _failed(outcomes):
-            _, book = self._load(job_id)
-            return self._fail(book, outcomes)
-        return self._after_analysis(job_id, outcomes, allow_auto=False)
+        return self.resume_review(job_id, edit)
 
     def revise_plan(self, job_id: str, plan: SummaryPlan) -> SequenceReport:
         """Apply a summary plan edited during review (merge, split, rename), revalidated
         against P8-05, then wait again (P8-08). No step needs to re-run: P8 is the last
-        of sequence A."""
+        of sequence A.
+
+        An invalid plan raises `InvalidSummaryPlanError` rather than being rebuilt: see
+        `delonghi.core.review_edits.apply_plan_revision`.
+        """
         job, book = self._load(job_id)
-        if book.state is not DocumentState.AWAITING_VALIDATION:
-            raise InvalidStateTransitionError(
-                f"the summary plan can only be revised during review, not {book.state}"
-            )
-        ports = self.orchestrator.ports
-        tree = read_model(ports.storage, _step_file(job, "P7", "tree.json"), StructureTree)
-        docling = read_model(
-            ports.storage, _step_file(job, "P5", "docling.json"), DoclingExtraction
-        )
-        full_text, _ = document_text_and_page_starts(docling.pages)
         settings = self.config.steps.summary_plan
-        units, corrected = check_and_correct(
-            plan.units,
-            tree.roots,
-            full_text,
+        edit = apply_plan_revision(
+            self.store,
+            self.orchestrator.ports.storage,
+            job,
+            book,
+            plan,
             min_tokens=settings.min_tokens,
             max_tokens=settings.max_tokens,
         )
-        revised = plan.model_copy(
-            update={"units": units, "source": Provenance.MANUAL, "corrected": corrected}
-        )
-        write_json(
-            ports.storage,
-            _step_file(job, "P8", PLAN_FILE),
-            SummaryPlanResult(slug=book.slug, version=job.version, plan=revised),
-        )
-        book.summary_plan = revised
-        book.validation = Validation(
-            changed=_merge(book.validation.changed, ["summary_plan"]), alerts=book.validation.alerts
-        )
-        book = self._move(book, DocumentState.ANALYSIS_RUNNING)
-        return self._after_analysis(job_id, [], allow_auto=False)
+        return self.resume_review(job_id, edit)
 
     def change_document_kind(self, job_id: str, kind: DocumentKind) -> SequenceReport:
-        """Change `document_kind` during review and re-run the affected steps (P3-10).
-
-        article → book: P4 to P8 run again. book → article: P4 and P6 become `skipped`,
-        P7 and P8 run again. The document then waits for validation again.
-        """
+        """Change `document_kind` during review and re-run the affected steps (P3-10)."""
         job, book = self._load(job_id)
-        if book.state is not DocumentState.AWAITING_VALIDATION:
-            raise InvalidStateTransitionError(
-                f"document kind can only change during review, not {book.state}"
-            )
         if book.document_kind is kind:
+            self._require_review(book)
             return SequenceReport(state=book.state, alerts=book.validation.alerts)
-        if kind is DocumentKind.BOOK:
-            rerun = [s for s in KIND_RERUN_BOOK if any(j.step == s for j in job.steps)]
-            job.steps = [JobStep(step=s.step) if s.step in rerun else s for s in job.steps]
-        else:
-            rerun = list(TOC_RERUN_STEPS)
-            job.steps = [
-                JobStep(step=s.step, status=StepStatus.SKIPPED)
-                if s.step in ARTICLE_SKIPPED_STEPS
-                else s
-                for s in job.steps
-            ]
-        self.store.save_job(job)
-        book.document_kind = kind
-        book.validation = Validation(
-            changed=_merge(book.validation.changed, ["document_kind"]),
-            alerts=book.validation.alerts,
-        )
-        book = self._move(book, DocumentState.ANALYSIS_RUNNING)
-        outcomes = self._run(job_id, rerun, book)
+        edit = apply_document_kind(self.store, job, book, kind, self.clock.now())
+        return self.resume_review(job_id, edit)
+
+    def resume_review(self, job_id: str, edit: ReviewEdit) -> SequenceReport:
+        """Run what a recorded review edit invalidated, then wait for validation again.
+
+        `allow_auto=False`: a correction during review always goes back to the review,
+        even with `review_gate: auto` (SEQ-06). Letting it start sequence B would mean a
+        person's correction triggers generation they never validated.
+        """
+        book = self._move(edit.book, DocumentState.ANALYSIS_RUNNING)
+        outcomes = self._run(job_id, list(edit.rerun), book)
         if _failed(outcomes):
             _, book = self._load(job_id)
             return self._fail(book, outcomes)
         return self._after_analysis(job_id, outcomes, allow_auto=False)
+
+    def rerun_steps(self, job_id: str, steps: Sequence[str]) -> SequenceReport:
+        """Run named steps of sequence A again, without moving the document (STEP-09).
+
+        Used for a targeted re-run outside the review — a cover rectification on a
+        finished document, for instance. The document keeps its state on purpose:
+        §5.3 only allows `completed` → `analysis_pending` (a new version), and running
+        one step is not starting a sequence. The same choice as the generation side,
+        whose targeted branch does not move the document either.
+        """
+        outcomes = self.orchestrator.run_steps(job_id, list(steps))
+        # Reloaded after the run: the steps may have changed the document.
+        _, book = self._load(job_id)
+        return SequenceReport(state=book.state, outcomes=outcomes, alerts=book.validation.alerts)
+
+    def _require_review(self, book: Book) -> None:
+        if book.state is not DocumentState.AWAITING_VALIDATION:
+            raise InvalidStateTransitionError(
+                f"document kind can only change during review, not {book.state}"
+            )
 
     # --- validation ------------------------------------------------------------------------------
 

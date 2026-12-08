@@ -271,3 +271,53 @@ def _split_oversized_units(
             split_leaf(node_by_id[unit.nodes[0]], full_text, max_tokens, len(expanded) + 1)
         )
     return expanded
+
+
+def validate_plan(
+    units: Sequence[SummaryUnit],
+    roots: Sequence[Node],
+    full_text: str,
+    *,
+    min_tokens: int,
+    max_tokens: int,
+) -> list[SummaryUnit] | None:
+    """P8-08: the plan with its `tokens` recomputed and its oversized leaves split, or
+    `None` if it violates P8-05.
+
+    Unlike `check_and_correct`, this never rebuilds. A plan revised by hand is the
+    user's work: replacing it silently by the deterministic plan would discard their
+    merges and splits without saying so, so the caller refuses it instead.
+
+    What it does share with `check_and_correct` is everything else, so that a plan
+    revised by hand is held to exactly the same standard as one produced by P8:
+
+    - `tokens` is recomputed rather than trusted — from the covered nodes for an
+      ordinary unit, and from the text slice for a `split` unit. A client has no reason
+      to count tokens, and a wrong count must be neither the reason a correct plan is
+      refused nor a way to smuggle an oversized unit past the bounds;
+    - a lone node still over `max_tokens` is split at paragraph boundaries (P8-06).
+      `_is_valid_plan` tolerates such a node *because* this split follows; returning the
+      plan without it would accept a unit P9 cannot summarize.
+    """
+    flat = flatten_summarizable(roots)
+    order = {node.id: i for i, node in enumerate(flat)}
+    tokens_own = {node.id: node.tokens_own for node in flat}
+    ranges = {node.id: (node.char_start, node.char_end) for node in flat}
+    parts = part_of(roots)
+
+    normalized = [_recount(unit, tokens_own, full_text) for unit in units]
+    if not _is_valid_plan(normalized, order, tokens_own, parts, min_tokens, max_tokens, ranges):
+        return None
+    node_by_id = {node.id: node for node in flat}
+    return _split_oversized_units(normalized, node_by_id, full_text, max_tokens)
+
+
+def _recount(unit: SummaryUnit, tokens_own: dict[str, int], full_text: str) -> SummaryUnit:
+    """`unit` with its `tokens` recomputed from the document, never from the client."""
+    if unit.kind is not UnitKind.SPLIT:
+        return unit.model_copy(update={"tokens": sum(tokens_own.get(n, 0) for n in unit.nodes)})
+    if unit.char_start is None or unit.char_end is None:
+        return unit
+    return unit.model_copy(
+        update={"tokens": count_tokens(full_text[unit.char_start : unit.char_end])}
+    )
