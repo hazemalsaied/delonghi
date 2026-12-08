@@ -270,5 +270,55 @@
     "openReview": "Revue du document",
     "noAlert": "Aucune alerte de qualité.",
     "validate": "Valider les documents sélectionnés et lancer la génération"
+  },
+  "config": {
+    "empty": "Ce schéma de configuration ne propose aucune option."
+  },
+  "ingestion": {
+    "title": "Nouvelle ingestion",
+    "forbidden": "Votre rôle ne permet pas de déposer un document.",
+    "files": "Documents PDF",
+    "rights": "Déclaration de droits",
+    "rightsHint": "Indiquez le statut du document ; l'horodatage est ajouté par le serveur.",
+    "preset": "Preset",
+    "noPreset": "Aucun preset",
+    "config": "Configuration",
+    "submit": "Déposer",
+    "modes": {
+      "request": "Votre dépôt sera soumis à un administrateur pour validation.",
+      "job": "Le document sera ingéré immédiatement.",
+      "batch": "Les documents seront ingérés en un seul lot."
+    },
+    "schedule": {
+      "label": "Mode de planification",
+      "now": "Tout de suite",
+      "offPeak": "En heures creuses"
+    }
+  },
+  "jobs": {
+    "title": "Suivi de l'ingestion",
+    "documentState": "Document :",
+    "jobStatus": "Job :",
+    "sequenceLabel": "Séquence :",
+    "runNow": "Exécuter maintenant",
+    "rerun": "Relancer",
+    "rerunPlanned": "Relance planifiée :",
+    "scheduledFor": "Prévue à",
+    "startedAt": "Début",
+    "endedAt": "Fin",
+    "trace": "Voir la trace",
+    "sequence": {
+      "a": "A — Analyse",
+      "b": "B — Génération"
+    },
+    "stepStatus": {
+      "pending": "En attente",
+      "scheduled": "Planifiée",
+      "running": "En cours",
+      "review": "À relire",
+      "done": "Terminée",
+      "failed": "En échec",
+      "skipped": "Non applicable"
+    }
   }
 }

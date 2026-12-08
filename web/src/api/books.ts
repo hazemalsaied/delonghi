@@ -41,6 +41,10 @@ export function useBooks() {
 export function useBook(slug: string) {
   return useQuery<Book>({
     queryKey: ["books", slug],
+    // Un slug vide partirait sur `/books/`, que FastAPI redirige vers la liste : le
+    // client rangerait un tableau de documents là où il attend un document. Le cas se
+    // présente quand le slug dépend d'une autre requête encore en vol.
+    enabled: slug !== "",
     queryFn: async () => {
       const { data, error } = await apiClient.GET("/books/{slug}", {
         params: { path: { slug } },
