@@ -599,6 +599,7 @@ function AdminConfigRoute() {
   return (
     <Config
       config={view.data.config}
+      defaults={view.data.defaults}
       presets={view.data.presets}
       configSchema={configSchema}
       error={save.error ?? null}

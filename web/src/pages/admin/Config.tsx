@@ -39,6 +39,8 @@ type JsonSchema = Parameters<typeof ConfigForm>[0]["schema"];
 type ConfigProps = {
   /** La configuration **résolue** que l'API sert (référence < `AdminDefaults`, DATA-13). */
   config: Record<string, unknown>;
+  /** Le fragment `AdminDefaults` enregistré, `{}` s'il n'y en a aucun. */
+  defaults: Record<string, unknown>;
   /** Les presets livrés, tels que l'API les liste (CFG-05). */
   presets: string[];
   configSchema: JsonSchema;
@@ -47,9 +49,11 @@ type ConfigProps = {
   onSave: (fragment: Record<string, unknown>) => void;
 };
 
-export function Config({ config, presets, configSchema, error, onSave }: ConfigProps) {
+export function Config({ config, defaults, presets, configSchema, error, onSave }: ConfigProps) {
   const t = useT();
-  const [fragment, setFragment] = useState<Record<string, unknown> | null>(null);
+  // Le même état initial que le formulaire : celui-ci n'annonce que des modifications,
+  // donc un enregistrement sans modification doit réécrire le fragment enregistré.
+  const [fragment, setFragment] = useState<Record<string, unknown>>(defaults);
 
   return (
     <section className="space-y-6 p-4">
@@ -85,13 +89,7 @@ export function Config({ config, presets, configSchema, error, onSave }: ConfigP
         </Text>
         <Text className="text-xs text-muted-foreground">{t("admin.defaults.fragmentHint")}</Text>
         {/* Construit depuis le schéma, jamais depuis une liste écrite ici (CFG-03). */}
-        <ConfigForm schema={configSchema} onChange={setFragment} />
-      </div>
-
-      <div data-admin-config-warning role="note">
-        <Text className="text-xs text-amber-700 dark:text-amber-400">
-          {t("admin.defaults.replaceWarning")}
-        </Text>
+        <ConfigForm schema={configSchema} initial={defaults} onChange={setFragment} />
       </div>
 
       {error === null ? null : (
@@ -102,16 +100,7 @@ export function Config({ config, presets, configSchema, error, onSave }: ConfigP
         </div>
       )}
 
-      <Button
-        data-admin-config-save
-        // Rien de modifié, rien à écrire : un fragment vide effacerait les réglages.
-        disabled={fragment === null}
-        onClick={() => {
-          if (fragment !== null) {
-            onSave(fragment);
-          }
-        }}
-      >
+      <Button data-admin-config-save onClick={() => onSave(fragment)}>
         {t("admin.defaults.save")}
       </Button>
 

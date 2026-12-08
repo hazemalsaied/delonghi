@@ -179,6 +179,154 @@ def test_admin_config_requires_admin(
     assert fake_state_store.get_admin_defaults() is None
 
 
+# --- T-062 : le fragment enregistré est relisible (DATA-13, UI-21) -------------------
+#
+# `GET`/`PUT /admin/config` rendent, en plus de la configuration résolue, le fragment
+# `AdminDefaults` **brut** sous `defaults`. Sans lui, le formulaire d'administration ne
+# peut pas se préremplir : tout réglage par défaut non resaisi est effacé au premier
+# enregistrement. Le §12 décrit la route sans fixer la forme de sa réponse, et DATA-13 ne
+# parle que de la persistance et de l'ordre de fusion : le champ est donc une addition,
+# pas un changement d'exigence.
+
+NESTED_FRAGMENT = {"steps": {"chunk": {"max_tokens": 900}}}
+
+
+def test_get_config_returns_the_stored_fragment_not_the_resolved_config(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : `GET /admin/config` rend sous `defaults` le fragment
+    `AdminDefaults` brut, distinct de la configuration résolue : un réglage qui ne vient
+    que de la configuration de référence n'y apparaît pas."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+    fake_state_store.save_admin_defaults(AdminDefaults(config=FRAGMENT))
+
+    body = client.get("/admin/config", headers=auth_header("root")).json()
+
+    assert body["defaults"] == FRAGMENT
+    # `version`, `languages` et `overlap_tokens` ne sont pas dans le fragment : ils ne
+    # viennent que de la référence, et les y faire figurer les gèlerait en réglage
+    # d'administration au premier enregistrement.
+    assert "version" not in body["defaults"]
+    assert "languages" not in body["defaults"]
+    assert "overlap_tokens" not in body["defaults"]["steps"]["chunk"]
+    assert body["config"]["version"] == 1
+    assert body["config"]["steps"]["chunk"]["overlap_tokens"] == 64
+    assert body["config"]["steps"]["chunk"]["max_tokens"] == 256
+
+
+def test_get_config_returns_an_empty_fragment_when_no_defaults_are_stored(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : sans entité `AdminDefaults`, `defaults` vaut `{}` — et
+    surtout pas la configuration entière, que le formulaire renverrait telle quelle au
+    premier enregistrement, figeant toute la référence en réglage d'administration et
+    rendant les presets inopérants."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+
+    body = client.get("/admin/config", headers=auth_header("root")).json()
+
+    assert body["defaults"] == {}
+    assert body["defaults"] != body["config"]
+    assert fake_state_store.get_admin_defaults() is None
+
+
+def test_put_config_is_read_back_as_the_very_same_fragment(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : aller-retour — ce qu'un `PUT` écrit est exactement ce
+    qu'un `GET` suivant rend dans `defaults`, structure imbriquée comprise."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+
+    client.put("/admin/config", json={"config": NESTED_FRAGMENT}, headers=auth_header("root"))
+    body = client.get("/admin/config", headers=auth_header("root")).json()
+
+    assert body["defaults"] == NESTED_FRAGMENT
+    assert body["config"]["steps"]["chunk"]["max_tokens"] == 900
+
+
+def test_put_config_response_already_carries_the_written_fragment(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : la réponse du `PUT` porte déjà le fragment qu'il vient
+    d'écrire, sous la même forme que celle du `GET` ; l'écran n'a pas besoin d'un second
+    appel pour afficher l'état enregistré."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+
+    response = client.put(
+        "/admin/config", json={"config": NESTED_FRAGMENT}, headers=auth_header("root")
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["defaults"] == NESTED_FRAGMENT
+    assert (
+        body["defaults"]
+        == client.get("/admin/config", headers=auth_header("root")).json()["defaults"]
+    )
+    assert sorted(body["presets"]) == _preset_names()
+
+
+def test_put_config_replaces_the_fragment_rendered_by_defaults(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : `AdminDefaults` est unique ; `defaults` rend le dernier
+    fragment écrit, sans garder trace du précédent."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+    fake_state_store.save_admin_defaults(AdminDefaults(config={"languages": ["fra"]}))
+
+    body = client.put(
+        "/admin/config", json={"config": NESTED_FRAGMENT}, headers=auth_header("root")
+    ).json()
+
+    assert body["defaults"] == NESTED_FRAGMENT
+    assert "languages" not in body["defaults"]
+
+
+def test_a_refused_fragment_leaves_the_rendered_defaults_untouched(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie DATA-13, UI-21 : un fragment refusé n'est pas persisté ; `defaults`
+    continue de rendre le fragment précédemment enregistré, et jamais la saisie
+    rejetée."""
+    register_user(fake_state_store, "root", Role.ADMIN)
+    fake_state_store.save_admin_defaults(AdminDefaults(config=FRAGMENT))
+
+    refused = client.put(
+        "/admin/config",
+        json={"config": {"steps": {"chunk": {"max_tokens": 0}}}},
+        headers=auth_header("root"),
+    )
+
+    assert refused.status_code in REFUSED_STATUSES, refused.text
+    assert refused.json()["error"]["code"] in REFUSED_CODES
+    stored = fake_state_store.get_admin_defaults()
+    assert stored is not None
+    assert stored.config == FRAGMENT
+    assert client.get("/admin/config", headers=auth_header("root")).json()["defaults"] == FRAGMENT
+
+
+@pytest.mark.parametrize("role", [Role.TESTER, Role.ONESHOT, Role.BATCH])
+def test_the_stored_fragment_is_never_disclosed_outside_the_admin_role(
+    client: TestClient, fake_state_store: FakeStateStore, role: Role
+) -> None:
+    """Vérifie DATA-13, UI-21, ROLE-05 : rendre le fragment enregistré n'ouvre pas la
+    route ; elle reste réservée à l'`admin`, et aucune réponse servie à un autre rôle ne
+    porte `defaults`."""
+    register_user(fake_state_store, "caller", role)
+    fake_state_store.save_admin_defaults(AdminDefaults(config=FRAGMENT))
+
+    response = client.get("/admin/config", headers=auth_header("caller"))
+
+    assert response.status_code == 403
+    assert "defaults" not in response.json()
+    assert (
+        client.put(
+            "/admin/config", json={"config": NESTED_FRAGMENT}, headers=auth_header("caller")
+        ).status_code
+        == 403
+    )
+
+
 def test_get_config_uses_the_injected_presets_directory(
     api_deps: object, fake_state_store: FakeStateStore, tmp_path: Path
 ) -> None:

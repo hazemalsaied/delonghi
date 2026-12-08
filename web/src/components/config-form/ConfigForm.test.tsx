@@ -90,6 +90,17 @@ function renderForm(schema: unknown = SCHEMA) {
   return { ...result, onChange };
 }
 
+/** Le même formulaire, ouvert sur des surcharges déjà enregistrées (T-062). */
+function renderFormWithInitial(initial: Record<string, unknown>, schema: unknown = SCHEMA) {
+  const onChange = vi.fn();
+  const result = render(
+    <I18nProvider>
+      <ConfigForm schema={schema as JsonSchema} initial={initial} onChange={onChange} />
+    </I18nProvider>,
+  );
+  return { ...result, onChange };
+}
+
 function field(container: HTMLElement, path: string): HTMLElement {
   const node = container.querySelector(`[data-config-field="${path}"]`);
   expect(node, `missing field: ${path}`).not.toBeNull();
@@ -456,5 +467,64 @@ describe("ConfigForm — surcharges partielles (UI-19, CFG-03, DATA-13)", () => 
     const { container } = renderForm({ type: "object", properties: {} });
     expect(container.querySelectorAll("[data-config-field]").length).toBe(0);
     expect(container.querySelector("[data-config-empty]")).not.toBeNull();
+  });
+});
+
+describe("ConfigForm — surcharges déjà enregistrées (UI-19, UI-21, DATA-13)", () => {
+  // `initial` est la prop facultative qu'ajoute T-062 : les surcharges affichées à
+  // l'ouverture. Le volet d'administration y passe le fragment `AdminDefaults` servi par
+  // `GET /admin/config`, pour que l'`admin` relise ses réglages au lieu de les effacer en
+  // ne les resaisissant pas.
+
+  it("ouvre chaque champ sur la valeur fournie, et les autres sur le défaut du schéma", () => {
+    const { container } = renderFormWithInitial({ threshold: 0.5, knobs: { depth: 9 } });
+    expect(input(container, "threshold").value).toBe("0.5");
+    expect(input(container, "knobs.depth").value).toBe("9");
+    // Non fournies : elles restent au défaut du schéma, et ne deviennent pas des
+    // surcharges par le seul fait d'être affichées.
+    expect(input(container, "engine").value).toBe("beta");
+    expect(input(container, "knobs.gamma.shade").value).toBe("warm");
+  });
+
+  it("n'annonce jamais un fragment vide alors que des surcharges sont fournies", () => {
+    // Annoncer `{}` à l'ouverture ferait d'un enregistrement sans modification un
+    // remplacement du fragment par un fragment vide : l'effacement silencieux que T-062
+    // ferme. Le formulaire peut n'annoncer **rien** tant que l'utilisateur n'a rien
+    // touché (le parent garde alors le fragment qu'il a passé) ; ce qu'il ne peut pas,
+    // c'est annoncer moins que ce qu'il affiche.
+    const initial = { threshold: 0.5, knobs: { depth: 9 } };
+    const { onChange } = renderFormWithInitial(initial);
+    for (const call of onChange.mock.calls) {
+      expect(call[0]).toEqual(initial);
+    }
+  });
+
+  it("fusionne la modification sans perdre les surcharges non touchées", () => {
+    const { container, onChange } = renderFormWithInitial({ threshold: 0.5, knobs: { depth: 9 } });
+    fireEvent.change(input(container, "engine"), { target: { value: "alpha" } });
+    expect(overrides(onChange)).toEqual({ threshold: 0.5, engine: "alpha", knobs: { depth: 9 } });
+  });
+
+  it("retire la surcharge d'un champ fourni puis vidé", () => {
+    // Un réglage par défaut doit pouvoir être retiré : vider le champ supprime la
+    // surcharge, et les niveaux devenus vides disparaissent avec elle (DATA-13).
+    const { container, onChange } = renderFormWithInitial({ threshold: 0.5, knobs: { depth: 9 } });
+    fireEvent.change(input(container, "threshold"), { target: { value: "" } });
+    expect(overrides(onChange)).toEqual({ knobs: { depth: 9 } });
+
+    fireEvent.change(input(container, "knobs.depth"), { target: { value: "" } });
+    expect(overrides(onChange)).toEqual({});
+  });
+
+  it("ne change rien pour l'écran de dépôt, qui ne fournit aucune valeur initiale", () => {
+    // UI-19 : `POST /jobs` fusionne référence < `AdminDefaults` < preset < requête. Sans
+    // `initial`, le formulaire ne remonte que ce que l'utilisateur modifie — renvoyer
+    // davantage écraserait le preset qu'il vient de choisir.
+    const { container, onChange } = renderForm();
+    for (const call of onChange.mock.calls) {
+      expect(call[0]).toEqual({});
+    }
+    fireEvent.change(input(container, "knobs.depth"), { target: { value: "9" } });
+    expect(overrides(onChange)).toEqual({ knobs: { depth: 9 } });
   });
 });

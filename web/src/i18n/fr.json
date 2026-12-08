@@ -366,7 +366,6 @@
       "noPresets": "Aucun preset n'est servi.",
       "fragment": "Réglages par défaut de la plateforme",
       "fragmentHint": "Ces réglages s'appliquent sous le preset et sous les réglages d'un dépôt.",
-      "replaceWarning": "Enregistrer remplace les réglages par défaut en vigueur : ce qui n'est pas resaisi ici est effacé.",
       "refused": "Les réglages ont été refusés :",
       "save": "Enregistrer les réglages par défaut",
       "effective": "Configuration en vigueur"

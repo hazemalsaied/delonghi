@@ -680,6 +680,13 @@
             "title": "Config",
             "type": "object"
           },
+          "defaults": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Defaults",
+            "type": "object"
+          },
           "presets": {
             "items": {
               "type": "string"
@@ -690,7 +697,8 @@
         },
         "required": [
           "config",
-          "presets"
+          "presets",
+          "defaults"
         ],
         "title": "ConfigView",
         "type": "object"

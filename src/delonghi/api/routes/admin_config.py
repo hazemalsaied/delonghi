@@ -49,6 +49,17 @@ class ConfigBody(BaseModel):
 class ConfigView(BaseModel):
     config: dict[str, JsonValue]
     presets: list[str]
+    defaults: dict[str, JsonValue]
+    """The stored `AdminDefaults` fragment, `{}` when there is none (DATA-13).
+
+    Distinct from `config`, which is the **resolved** configuration: the fragment is
+    only what an admin chose to override. Both are needed, and for different reasons —
+    without the fragment the administration form cannot reopen on what was saved, and
+    since `PUT` replaces the fragment, every default not retyped would be erased at the
+    first save. Prefilling with the resolved configuration instead would be worse: it
+    would freeze the whole reference as an admin default and make presets inoperative,
+    presets merging *above* `AdminDefaults`.
+    """
 
 
 def presets_dir(deps: Any) -> Path:
@@ -96,13 +107,20 @@ def resolve_config(
         raise ConfigError(f"invalid configuration: {exc}") from exc
 
 
+def _view(deps: Any) -> ConfigView:
+    """The resolved configuration, the shipped presets and the stored fragment."""
+    return ConfigView(
+        config=resolve_config(deps).model_dump(mode="json"),
+        presets=preset_names(deps),
+        defaults=admin_fragment(deps),
+    )
+
+
 @router.get("/config")
 def get_config(
     _: User = Depends(require_role(Role.ADMIN)), deps: Any = Depends(get_deps)
 ) -> ConfigView:
-    return ConfigView(
-        config=resolve_config(deps).model_dump(mode="json"), presets=preset_names(deps)
-    )
+    return _view(deps)
 
 
 @router.put("/config")
@@ -119,6 +137,4 @@ def put_config(
     deps.state_store.save_admin_defaults(
         AdminDefaults(config=body.config, updated_by=user.id, updated_at=deps.clock.now())
     )
-    return ConfigView(
-        config=resolve_config(deps).model_dump(mode="json"), presets=preset_names(deps)
-    )
+    return _view(deps)

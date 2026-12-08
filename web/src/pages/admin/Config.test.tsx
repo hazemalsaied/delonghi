@@ -17,6 +17,12 @@
 // d'option, et cet écran non plus. Le schéma de ce test n'emploie aucun nom de
 // `PipelineConfig`, ce qui le prouve.
 //
+// **Le fragment enregistré est relisible (T-062).** `ConfigView` porte, en plus de la
+// configuration résolue, le fragment `AdminDefaults` brut (`defaults`, `{}` s'il n'y en a
+// pas). L'écran le passe à `ConfigForm` comme valeur initiale : le formulaire s'ouvre sur
+// les réglages en place, et un enregistrement sans modification réécrit **le même**
+// fragment au lieu de l'effacer.
+//
 // **Un refus ne doit pas effacer la saisie.** `PUT /admin/config` valide le fragment
 // fusionné et répond 400 `INVALID_CONFIG` sans rien persister : si l'écran perdait
 // l'édition, il faudrait tout ressaisir sans savoir ce qui était faux.
@@ -44,12 +50,23 @@ const PRESETS = ["arabic_scanned", "fast", "quality"];
 /** La configuration résolue que `GET /admin/config` renvoie. */
 const RESOLVED = { flux_capacitor: 42, shade: "warm" };
 
-function renderConfig(options: { error?: Error | null; presets?: string[] } = {}) {
+/** Le fragment `AdminDefaults` brut que `GET /admin/config` renvoie sous `defaults`. */
+const STORED = { flux_capacitor: 7, shade: "cold" };
+
+function renderConfig(
+  options: {
+    error?: Error | null;
+    presets?: string[];
+    defaults?: Record<string, unknown>;
+    config?: Record<string, unknown>;
+  } = {},
+) {
   const onSave = vi.fn();
   const result = render(
     <I18nProvider>
       <Config
-        config={RESOLVED}
+        config={options.config ?? RESOLVED}
+        defaults={options.defaults ?? {}}
         presets={options.presets ?? PRESETS}
         configSchema={SCHEMA as never}
         error={options.error ?? null}
@@ -123,31 +140,76 @@ describe("Config — le fragment par défaut, édité depuis le schéma (UI-21, 
     expect(onSave).toHaveBeenCalledWith({ flux_capacitor: 99 });
   });
 
-  it("n'offre pas d'enregistrer avant toute modification", () => {
-    // Un `PUT` portant `{}` remplacerait `AdminDefaults` par un fragment vide : un clic
-    // sans intention effacerait les réglages de la plateforme.
-    const { container, onSave } = renderConfig();
-    const button = saveButton(container);
-    expect(button.disabled).toBe(true);
-    fireEvent.click(button);
-    expect(onSave).not.toHaveBeenCalled();
-  });
-
-  it("avertit que l'enregistrement remplace les réglages en place", () => {
-    // `PUT /admin/config` remplace le fragment, et aucune route ne rend le fragment
-    // enregistré : ce qui n'est pas resaisi est effacé. L'avertissement est la seule
-    // atténuation de cet effacement silencieux, donc il ne doit pas pouvoir disparaître
-    // sans qu'un test tombe (T-062 porte le correctif de fond).
-    const { container } = renderConfig();
-    const warning = node(container, "[data-admin-config-warning]");
-    expect((warning.textContent ?? "").trim()).not.toBe("");
-  });
-
   it("montre la configuration résolue que l'API sert", () => {
     // La valeur effective d'une option n'est pas celle du fragment : elle vient de la
     // fusion (DATA-13). Sans elle, l'`admin` règle à l'aveugle.
     const { container } = renderConfig();
     expect(node(container, "[data-admin-config-effective]").textContent).toContain("42");
+  });
+});
+
+describe("Config — le fragment enregistré, relisible et préservé (UI-21, DATA-13)", () => {
+  it("ouvre le formulaire sur le fragment enregistré, pas sur le défaut du schéma", () => {
+    // `defaults` est le fragment `AdminDefaults` brut servi par `GET /admin/config`.
+    // Sans lui, le formulaire s'ouvrait sur les défauts du schéma (42) et l'`admin` ne
+    // voyait nulle part ce qu'il avait réglé.
+    const { container } = renderConfig({ defaults: STORED, config: { flux_capacitor: 7 } });
+    expect(input(container, "flux_capacitor").value).toBe("7");
+    expect(input(container, "shade").value).toBe("cold");
+  });
+
+  it("enregistrer sans rien modifier renvoie le même fragment, et non un fragment vide", () => {
+    // Le cœur de T-062 : `PUT /admin/config` **remplace** le fragment. Un enregistrement
+    // qui renverrait `{}` — ou seulement le champ touché — effacerait en silence tout
+    // réglage par défaut non resaisi.
+    const { container, onSave } = renderConfig({ defaults: STORED });
+    fireEvent.click(saveButton(container));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledWith(STORED);
+  });
+
+  it("renvoie le fragment fusionné quand un seul champ est modifié", () => {
+    // La valeur non touchée du fragment est conservée : c'est la différence entre
+    // modifier un réglage et réinitialiser tous les autres.
+    const { container, onSave } = renderConfig({ defaults: STORED });
+    fireEvent.change(input(container, "flux_capacitor"), { target: { value: "99" } });
+    fireEvent.click(saveButton(container));
+    expect(onSave).toHaveBeenCalledWith({ flux_capacitor: 99, shade: "cold" });
+  });
+
+  it("retire du fragment envoyé la surcharge d'un champ vidé", () => {
+    // Un réglage par défaut doit pouvoir être **retiré** volontairement : vider le champ
+    // supprime la surcharge, et l'option retombe sur la configuration de référence
+    // (DATA-13). Sans cela, un fragment ne serait plus jamais réductible.
+    const { container, onSave } = renderConfig({ defaults: STORED });
+    fireEvent.change(input(container, "flux_capacitor"), { target: { value: "" } });
+    fireEvent.click(saveButton(container));
+    expect(onSave).toHaveBeenCalledWith({ shade: "cold" });
+  });
+
+  it("offre d'enregistrer dès l'ouverture", () => {
+    // T-050 rendait l'enregistrement indisponible avant toute modification, parce qu'un
+    // `PUT` effaçait les réglages non resaisis. Le formulaire s'ouvrant désormais sur le
+    // fragment enregistré, un clic sans modification le réécrit à l'identique : il n'y a
+    // plus rien à empêcher.
+    const { container, onSave } = renderConfig({ defaults: STORED });
+    const button = saveButton(container);
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'avertit plus d'un remplacement qui n'a plus lieu", () => {
+    // Test **retourné** : T-050 exigeait `data-admin-config-warning` comme seule
+    // atténuation d'un effacement silencieux (le fragment n'était pas relisible, donc
+    // tout réglage non resaisi disparaissait). Le formulaire s'ouvrant sur le fragment
+    // enregistré, l'effacement n'a plus lieu et l'avertissement devient faux : avertir
+    // d'un danger inexistant apprend à ignorer les avertissements.
+    for (const defaults of [{}, STORED]) {
+      const { container, unmount } = renderConfig({ defaults });
+      expect(container.querySelector("[data-admin-config-warning]")).toBeNull();
+      unmount();
+    }
   });
 });
 
@@ -172,6 +234,7 @@ describe("Config — un refus du serveur (UI-21, API-05)", () => {
       <I18nProvider>
         <Config
           config={RESOLVED}
+          defaults={{}}
           presets={PRESETS}
           configSchema={SCHEMA as never}
           error={new Error("INVALID_CONFIG")}
