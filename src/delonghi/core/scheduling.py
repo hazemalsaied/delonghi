@@ -21,6 +21,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import datetime
 
+from pydantic import JsonValue
+
 from delonghi.core.models import IngestionJob, StepStatus
 from delonghi.core.orchestrator import Orchestrator, StepOutcome
 from delonghi.core.ports import StateStore
@@ -45,16 +47,30 @@ def resume_time(
 
 
 def mark_scheduled(
-    store: StateStore, job: IngestionJob, step_ids: Sequence[str], scheduled_for: datetime
+    store: StateStore,
+    job: IngestionJob,
+    step_ids: Sequence[str],
+    scheduled_for: datetime,
+    *,
+    request: dict[str, JsonValue] | None = None,
 ) -> IngestionJob:
-    """SCH-03: move `step_ids` of `job` to `scheduled`, persist, and return the job."""
+    """SCH-03: move `step_ids` of `job` to `scheduled`, persist, and return the job.
+
+    SCH-10: `request` records what the step was asked to do, so that whoever resumes
+    it later — the Cloud Scheduler task, which sees only the job — performs that work
+    and not the step's default behaviour.
+    """
     by_id = {entry.step: entry for entry in job.steps}
     for step_id in step_ids:
         entry = by_id.get(step_id)
         if entry is not None:
-            by_id[step_id] = entry.model_copy(
-                update={"status": StepStatus.SCHEDULED, "scheduled_for": scheduled_for}
-            )
+            update: dict[str, object] = {
+                "status": StepStatus.SCHEDULED,
+                "scheduled_for": scheduled_for,
+            }
+            if request is not None:
+                update["request"] = request
+            by_id[step_id] = entry.model_copy(update=update)
     job = job.model_copy(update={"steps": [by_id[entry.step] for entry in job.steps]})
     store.save_job(job)
     return job

@@ -43,3 +43,13 @@ variable "model_secret_ids" {
   type        = map(string)
   default     = {}
 }
+
+variable "trigger_audience" {
+  description = "Constant OIDC audience the trigger route verifies (API-06)."
+  type        = string
+}
+
+variable "pubsub_pusher_service_account_email" {
+  description = "API-06: the only caller the trigger route accepts."
+  type        = string
+}

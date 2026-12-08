@@ -3,7 +3,8 @@
 Logical paths are used directly as blob names, so no path translation is needed
 beyond the same validation every `Storage` adapter applies (`check_logical_path`).
 The bucket holds both pipeline artifacts (`runs/...`, NAM-10) and pre-ingestion
-uploads (`uploads/...`, T-042's `POST /uploads`): `_ALLOWED_PREFIXES` lists both.
+uploads (`uploads/...`, T-042's `POST /uploads`) and the handled-delivery markers of
+the Pub/Sub trigger (`triggers/...`, API-06): `_ALLOWED_PREFIXES` lists them all.
 
 These prefixes are deliberately duplicated as literals instead of importing
 `delonghi.core.paths.RUNS_ROOT`: this adapter keeps to
@@ -23,7 +24,7 @@ from google.api_core.exceptions import NotFound
 from delonghi.core.errors import ArtifactNotFoundError
 from delonghi.core.ports import ArtifactInfo, check_logical_path
 
-_ALLOWED_PREFIXES = ("runs/", "uploads/")
+_ALLOWED_PREFIXES = ("runs/", "uploads/", "triggers/")
 _MAX_SIGNED_URL_EXPIRY = timedelta(minutes=15)
 
 

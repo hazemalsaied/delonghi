@@ -75,6 +75,38 @@ Points précis signalés en revue, à vérifier explicitement avant application 
   `modules/iam/main.tf`) couvre bien le déclenchement d'une exécution de Cloud Run
   Job (`run.jobs.run`), pas seulement l'invocation HTTP d'un service.
 
+Ajoutés par T-055 (déclenchement Pub/Sub, ADR-031), et non vérifiés contre une API
+réelle non plus :
+
+- la **forme du corps de surcharge** de `POST .../jobs/{job}:run` —
+  `{"overrides": {"containerOverrides": [{"args": [...], "env": [{"name", "value"}]}]}}` —
+  utilisée à deux endroits qui doivent rester cohérents : la tâche Cloud Scheduler
+  (`modules/scheduler/main.tf`) et l'adaptateur
+  `delonghi.adapters.gcp.jobs.CloudRunJobLauncher` ;
+- le fait que `google_pubsub_subscription.push_config.oidc_token.audience` soit bien
+  l'audience que reçoit la route (`modules/pubsub/main.tf`). L'audience est une
+  **constante** (`var.trigger_audience`) et non l'URL du service, parce qu'un service
+  Cloud Run ne peut pas se référencer lui-même en Terraform ; les deux côtés doivent
+  donc porter la même valeur, ce que `tests/unit/test_infra.py` vérifie textuellement ;
+- que la liaison `roles/run.invoker` **limitée au service** `api`
+  (`google_cloud_run_v2_service_iam_member`, `modules/pubsub/main.tf`) suffise au
+  pousseur Pub/Sub, sans rôle au niveau du projet (INF-09).
+
+Rappel : `modules/pubsub` ne crée de souscription que pour `ingestion.requested` et
+`generation.requested`. Les cinq autres topics du §15 restent sans consommateur —
+c'est voulu, ce sont des événements d'observation.
+
+**Précision sur ADR-031 et INF-09.** L'ADR affirme qu'« aucun nouveau rôle n'est
+accordé », en raisonnant sur le compte de service de l'API (qui porte déjà
+`roles/run.invoker`). L'implémentation ajoute en réalité un compte de service
+`delonghi-pubsub-pusher` (`modules/iam`) et une liaison `roles/run.invoker`
+**limitée au service** `api` (`google_cloud_run_v2_service_iam_member`, dans
+`modules/pubsub`) : c'est Pub/Sub, et non l'API, qui appelle la route de
+déclenchement. Le choix reste conforme à l'esprit de INF-09 — moindre privilège, et
+aucune liaison au niveau du projet — mais il contredit la lettre de l'ADR, qu'on ne
+réécrit pas une fois acceptée. À garder en tête en relisant le plan : ce compte et
+cette liaison sont attendus.
+
 ## Estimation de coût (NFR-01)
 
 Objectif : rester sous 20 €/mois en usage nominal (hors pic d'usage volontaire).

@@ -74,6 +74,15 @@ class Orchestrator:
 
     # --- public API ------------------------------------------------------------------------------
 
+    def dependents_of(self, step_id: str) -> list[str]:
+        """Every step that depends on `step_id`, directly or not (STEP-09).
+
+        Exposed because a caller that re-runs one step outside the sequence — the
+        generation worker honouring an ad-hoc translation — must regenerate what it
+        made stale, and the graph is the only truthful source for that.
+        """
+        return list(self._dependents.get(step_id, ()))
+
     def run_step(self, job_id: str, step_id: str) -> StepOutcome:
         """Run one step of a job (GEN-12). Raises if the job, step or dependencies are not ready."""
         step = self._step(step_id)

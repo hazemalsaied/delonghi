@@ -15,7 +15,7 @@ Choix documentés pour l'implémentation (pas encore écrite) :
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 import pytest
@@ -53,6 +53,47 @@ class FakeTokenVerifier:
         uid = parts[1]
         email = parts[2] if len(parts) > 2 and parts[2] else None
         return Identity(uid=uid, email=email)
+
+
+@dataclass
+class LaunchCall:
+    """Un appel à `JobLauncher.launch`, tel que la route le passe (ADR-031)."""
+
+    job: str
+    args: tuple[str, ...]
+    env: dict[str, str]
+
+
+@dataclass
+class FakeJobLauncher:
+    """Faux `JobLauncher` (QA-06) : n'appelle jamais l'API Cloud Run Admin, note les
+    lancements demandés. `tests/unit/api/test_internal_trigger.py` vérifie sur eux
+    que la route se limite à démarrer le Job (API-06, ARCH-06)."""
+
+    calls: list[LaunchCall] = field(default_factory=list)
+
+    def launch(self, job, *, args=(), env={}) -> str:  # type: ignore[no-untyped-def]  # noqa: B006
+        self.calls.append(LaunchCall(job=job, args=tuple(args), env=dict(env)))
+        return f"{job}-exec-{len(self.calls)}"
+
+
+@dataclass
+class FakeOidcVerifier:
+    """Faux `OidcVerifier` (QA-06) : accepte uniquement les jetons de la forme
+    `oidc:<email>` et renvoie cet e-mail de compte de service.
+
+    Tout autre jeton lève `ValueError`, **y compris** un jeton Firebase
+    `valid:<uid>:<email>` produit par `auth_header` : un jeton Firebase n'est pas
+    signé par l'émetteur OIDC de Google pour cette audience, et API-06 interdit de
+    l'accepter sur la route de déclenchement."""
+
+    audiences: list[str] = field(default_factory=list)
+
+    def verify(self, token: str, *, audience: str) -> str:
+        self.audiences.append(audience)
+        if not token.startswith("oidc:") or not token[len("oidc:") :]:
+            raise ValueError("invalid OIDC token")
+        return token[len("oidc:") :]
 
 
 class FakeSignedStorage(FakeStorage):
@@ -101,6 +142,29 @@ def fake_pdf_reader() -> FakePdfReader:
 
 
 @pytest.fixture
+def fake_job_launcher() -> FakeJobLauncher:
+    return FakeJobLauncher()
+
+
+@pytest.fixture
+def fake_oidc_verifier() -> FakeOidcVerifier:
+    return FakeOidcVerifier()
+
+
+TRIGGER_AUDIENCE = "delonghi-pubsub-trigger"
+"""Audience OIDC constante partagée par la souscription et l'API (API-06)."""
+
+TRIGGER_SERVICE_ACCOUNT = "delonghi-pubsub-pusher@delonghi-test.iam.gserviceaccount.com"
+"""Seul appelant accepté par la route de déclenchement (API-06)."""
+
+WORKER_JOBS = {
+    "analysis": "delonghi-worker-analysis",
+    "generation": "delonghi-worker-generation",
+}
+"""Nom du Cloud Run Job de chaque séquence (ARCH-41)."""
+
+
+@pytest.fixture
 def api_deps(  # type: ignore[no-untyped-def]
     fake_state_store,
     fake_storage,
@@ -109,12 +173,17 @@ def api_deps(  # type: ignore[no-untyped-def]
     fake_event_publisher,
     fake_usage_ledger,
     fake_pdf_reader,
+    fake_job_launcher,
+    fake_oidc_verifier,
 ):
     """`ApiDeps` avec tous les ports injectés.
 
     T-043 ajoute `event_publisher` (ARCH-40, publication des événements),
     `usage_ledger` (NFR-41, coûts du tableau de bord) et `pdf_reader` (NAM-02,
     lecture du seul titre XMP pour calculer le même slug que P0) aux champs de T-042.
+
+    T-055 ajoute le déclenchement Pub/Sub (API-06, ADR-031) : `job_launcher`,
+    `oidc_verifier`, `trigger_audience`, `trigger_service_account` et `worker_jobs`.
     """
     from delonghi.api.app import ApiDeps
 
@@ -126,6 +195,11 @@ def api_deps(  # type: ignore[no-untyped-def]
         event_publisher=fake_event_publisher,
         usage_ledger=fake_usage_ledger,
         pdf_reader=fake_pdf_reader,
+        job_launcher=fake_job_launcher,
+        oidc_verifier=fake_oidc_verifier,
+        trigger_audience=TRIGGER_AUDIENCE,
+        trigger_service_account=TRIGGER_SERVICE_ACCOUNT,
+        worker_jobs=WORKER_JOBS,
     )
 
 

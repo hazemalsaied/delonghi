@@ -14,6 +14,20 @@ resource "google_storage_bucket" "runs" {
   versioning {
     enabled = false
   }
+
+  # API-06 : les marques de livraisons Pub/Sub déjà traitées (`triggers/`) ne servent
+  # qu'à l'idempotence, bien au-delà du `message_retention_duration` de la
+  # souscription (24 h). Sans cette règle, un objet vide s'accumulerait par message
+  # traité, indéfiniment (NFR-01). Les artefacts de `runs/` ne sont pas concernés.
+  lifecycle_rule {
+    condition {
+      age            = 7
+      matches_prefix = ["triggers/"]
+    }
+    action {
+      type = "Delete"
+    }
+  }
 }
 
 resource "google_storage_bucket" "demo_exports" {

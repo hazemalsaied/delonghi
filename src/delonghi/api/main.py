@@ -30,8 +30,22 @@ missing directory answers 500 rather than reporting an empty preset list.
 """
 
 
+def _worker_jobs() -> dict[str, str]:
+    """ARCH-41: the Cloud Run job of each sequence, as the deployment named them."""
+    return {
+        sequence: name
+        for sequence, name in (
+            ("analysis", os.environ.get("DELONGHI_WORKER_JOB_ANALYSIS", "")),
+            ("generation", os.environ.get("DELONGHI_WORKER_JOB_GENERATION", "")),
+        )
+        if name
+    }
+
+
 def build_deps() -> ApiDeps:
+    from delonghi.adapters.gcp.jobs import CloudRunJobLauncher
     from delonghi.adapters.registry import gcp_runtime
+    from delonghi.api.launcher import GoogleOidcVerifier
 
     # ARCH-06: the API never runs a step, so it does not load the step registry
     # either — that would pull the whole pipeline into the API process for nothing.
@@ -47,6 +61,15 @@ def build_deps() -> ApiDeps:
         usage_ledger=ports.usage_ledger,
         pdf_reader=ports.pdf_reader,
         presets_dir=Path(presets) if presets else CHECKOUT_PRESETS,
+        # API-06, ADR-031: the Pub/Sub trigger.
+        job_launcher=CloudRunJobLauncher(
+            project_id=runtime.project_id,
+            region=os.environ.get("DELONGHI_REGION", "europe-west1"),
+        ),
+        oidc_verifier=GoogleOidcVerifier(),
+        trigger_audience=os.environ.get("DELONGHI_TRIGGER_AUDIENCE", ""),
+        trigger_service_account=os.environ.get("DELONGHI_TRIGGER_SERVICE_ACCOUNT", ""),
+        worker_jobs=_worker_jobs(),
     )
 
 

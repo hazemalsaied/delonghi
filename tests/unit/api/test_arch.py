@@ -24,6 +24,8 @@ API_MODULES = [
     "delonghi.api.auth",
     "delonghi.api.permissions",
     "delonghi.api.errors",
+    "delonghi.api.launcher",
+    "delonghi.api.routes.internal",
     "delonghi.api.routes.public",
     "delonghi.api.routes.me",
     "delonghi.api.routes.books",

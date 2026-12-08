@@ -240,6 +240,111 @@ def test_the_containers_receive_the_environment_variables_the_code_requires() ->
     assert 'name  = "DELONGHI_PRESETS_DIR"' in content
 
 
+# --- T-055 : déclenchement Pub/Sub des workers (API-06, ARCH-40, DEC-31) -----------------------
+
+
+def _subscription_blocks() -> list[str]:
+    """Les corps des ressources `google_pubsub_subscription` du module `pubsub`."""
+    content = _read("modules", "pubsub", "main.tf")
+    return content.split('resource "google_pubsub_subscription"')[1:]
+
+
+def test_each_triggering_event_has_a_push_subscription_to_the_internal_route() -> None:
+    """Vérifie ARCH-40, INF-02 : `ingestion.requested` et `generation.requested` ont une
+    souscription push vers `POST /internal/pubsub/{event}` — sans elle, aucun document
+    n'est traité sans déclenchement manuel."""
+    content = _read("modules", "pubsub", "main.tf")
+    assert '"ingestion-requested"  = "ingestion.requested"' in content
+    assert '"generation-requested" = "generation.requested"' in content
+    assert 'push_endpoint = "${var.api_url}/internal/pubsub/${each.value}"' in content
+
+
+def test_only_the_two_triggering_events_have_a_subscription() -> None:
+    """Vérifie INF-02 : les autres topics du §15 sont des événements d'observation ;
+    leur donner une souscription enverrait l'API démarrer un Job pour rien."""
+    content = _read("modules", "pubsub", "main.tf")
+    triggering = content.split("triggering = {")[1].split("}")[0]
+    for observed in ("step-completed", "analysis-completed", "book-ingested", "book-updated"):
+        assert observed not in triggering
+    assert len(_subscription_blocks()) == 1
+    assert "for_each = local.triggering" in content
+
+
+def test_no_push_subscription_is_left_without_an_oidc_token() -> None:
+    """Vérifie API-06 : une souscription push sans `oidc_token` appellerait la route de
+    déclenchement sans jeton, c'est-à-dire l'ouvrirait à tout le monde."""
+    blocks = _subscription_blocks()
+    assert blocks
+    for block in blocks:
+        assert "oidc_token" in block
+        assert "service_account_email = var.pusher_service_account_email" in block
+
+
+def test_the_subscription_and_the_api_share_one_constant_audience() -> None:
+    """Vérifie API-06 : l'audience que Pub/Sub signe est exactement celle que la route
+    vérifie — deux valeurs différentes feraient refuser tous les déclenchements."""
+    import re
+
+    root = _read("main.tf")
+    # Asserted on meaning, not on alignment: `terraform fmt` re-aligns `=` by group,
+    # so pinning the exact run of spaces would make this test break on formatting.
+    passed_to = set(re.findall(r"trigger_audience\s*=\s*var\.trigger_audience", root))
+    assert passed_to, "no module receives var.trigger_audience"
+    assert root.count("trigger_audience") >= 2, "both `run` and `pubsub` must receive it"
+    assert "audience = var.trigger_audience" in _read("modules", "pubsub", "main.tf")
+    assert "value = var.trigger_audience" in _read("modules", "run", "main.tf")
+
+
+def test_the_pusher_service_account_exists_and_holds_no_project_wide_role() -> None:
+    """Vérifie INF-09, API-06 : le compte de service de la souscription existe et son
+    seul droit est d'invoquer le service `api`, accordé au niveau du service."""
+    iam = _read("modules", "iam", "main.tf")
+    assert 'account_id   = "delonghi-pubsub-pusher"' in iam
+    project_grants = [
+        block
+        for block in iam.split('resource "')[1:]
+        if block.startswith("google_project_iam_member")
+    ]
+    assert project_grants
+    for block in project_grants:
+        assert "pubsub_pusher" not in block.split("\n}")[0]
+
+    pubsub = _read("modules", "pubsub", "main.tf")
+    assert 'resource "google_cloud_run_v2_service_iam_member" "pubsub_pusher_invoker"' in pubsub
+    assert "name     = var.api_service_name" in pubsub
+    assert 'role     = "roles/run.invoker"' in pubsub
+
+
+def test_the_api_container_receives_what_the_trigger_route_reads() -> None:
+    """Vérifie API-06, CFG-01 : le conteneur `api` reçoit l'audience, le compte de
+    service attendu et le nom des Jobs, sous les noms que `delonghi.api.main` lit."""
+    import inspect
+
+    from delonghi.api import main as api_main
+
+    source = inspect.getsource(api_main)
+    api_section = _read("modules", "run", "main.tf").split("google_cloud_run_v2_job")[0]
+    for name in (
+        "DELONGHI_TRIGGER_AUDIENCE",
+        "DELONGHI_TRIGGER_SERVICE_ACCOUNT",
+        "DELONGHI_WORKER_JOB_ANALYSIS",
+        "DELONGHI_WORKER_JOB_GENERATION",
+        "DELONGHI_REGION",
+    ):
+        assert f'name  = "{name}"' in api_section, name
+        assert name in source, name
+
+
+def test_the_worker_job_names_given_to_the_api_are_the_ones_terraform_creates() -> None:
+    """Vérifie ARCH-41, API-06 : le nom passé à l'API est celui du Job créé ; un écart
+    ferait échouer `jobs:run` sur un job inexistant."""
+    content = _read("modules", "run", "main.tf")
+    assert 'name     = "delonghi-worker-${each.value}"' in content
+    assert 'for_each = toset(["analysis", "generation"])' in content
+    for sequence in ("analysis", "generation"):
+        assert f'value = "delonghi-worker-{sequence}"' in content
+
+
 def test_the_model_secrets_are_injected_by_reference_only() -> None:
     """Vérifie CFG-06 : les conteneurs reçoivent une référence Secret Manager, jamais une valeur."""
     content = _read("modules", "run", "main.tf")

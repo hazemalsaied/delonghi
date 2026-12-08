@@ -57,6 +57,28 @@ resource "google_cloud_run_v2_service" "api" {
         value = var.environment
       }
 
+      # API-06 : ce que la route de déclenchement vérifie et ce qu'elle démarre.
+      env {
+        name  = "DELONGHI_TRIGGER_AUDIENCE"
+        value = var.trigger_audience
+      }
+      env {
+        name  = "DELONGHI_TRIGGER_SERVICE_ACCOUNT"
+        value = var.pubsub_pusher_service_account_email
+      }
+      env {
+        name  = "DELONGHI_WORKER_JOB_ANALYSIS"
+        value = "delonghi-worker-analysis"
+      }
+      env {
+        name  = "DELONGHI_WORKER_JOB_GENERATION"
+        value = "delonghi-worker-generation"
+      }
+      env {
+        name  = "DELONGHI_REGION"
+        value = var.region
+      }
+
       # CFG-06: only the reference is here; the value never leaves Secret Manager.
       dynamic "env" {
         for_each = var.model_secret_ids

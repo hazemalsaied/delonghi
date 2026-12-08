@@ -134,3 +134,21 @@ def test_signed_url_rejects_more_than_fifteen_minutes() -> None:
 
     with pytest.raises(ValueError):
         storage.signed_url(path, expires_in=timedelta(minutes=15, seconds=1))
+
+
+def test_the_trigger_markers_live_under_their_own_prefix() -> None:
+    """Vérifie API-06 : les marques de livraisons déjà traitées s'écrivent sous
+    `triggers/`, un préfixe distinct de `runs/` (artefacts) et de `uploads/`.
+
+    Sans cette autorisation, `_remember` ne pourrait rien écrire et le déclenchement
+    perdrait son idempotence sur l'adaptateur réel — les faux, eux, n'appliquent que
+    `check_logical_path` et ne l'auraient pas montré.
+    """
+    storage = _storage()
+    path = "triggers/1234567890"
+
+    storage.write(path, b"")
+
+    assert storage.exists(path)
+    with pytest.raises(ValueError):
+        storage.write("ailleurs/1234567890", b"")

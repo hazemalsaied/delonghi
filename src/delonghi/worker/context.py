@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from delonghi.adapters.registry import gcp_runtime
 from delonghi.core.config import PipelineConfig
 from delonghi.core.container import Ports
-from delonghi.core.models import DocumentState, StepStatus
+from delonghi.core.models import DocumentState, IngestionJob, StepStatus
 from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.sequences import SequenceRunner
 from delonghi.core.steps import REGISTRY
@@ -64,6 +64,42 @@ def task_share(items: Sequence[str]) -> list[str]:
     if not 0 <= index < count:
         raise ValueError(f"CLOUD_RUN_TASK_INDEX={index} outside of 0..{count - 1}")
     return [item for position, item in enumerate(items) if position % count == index]
+
+
+@dataclass(frozen=True)
+class TranslationRequest:
+    """P11-07: the single target an ad-hoc translation asked for.
+
+    Persisted on the `JobStep` by the API (SCH-10): a Cloud Run Job never sees the
+    event payload, and a deferred step is resumed by Cloud Scheduler, which knows
+    nothing of the original request either.
+    """
+
+    node_id: str
+    target_lang: str
+    profile_id: str | None = None
+
+
+def translation_request(job: IngestionJob, step_id: str) -> TranslationRequest | None:
+    """SCH-10: the request persisted on `step_id`, if it carries one.
+
+    Read from the job rather than from the environment, so a step deferred to the
+    next off-peak window (SCH-03) is resumed by Cloud Scheduler with the parameters
+    that were asked for — the resume sees the job, never the original HTTP call.
+    """
+    entry = next((s for s in job.steps if s.step == step_id), None)
+    if entry is None or not entry.request:
+        return None
+    node_id = entry.request.get("node_id")
+    target_lang = entry.request.get("target_lang")
+    if not isinstance(node_id, str) or not isinstance(target_lang, str):
+        return None
+    profile = entry.request.get("profile_id")
+    return TranslationRequest(
+        node_id=node_id,
+        target_lang=target_lang,
+        profile_id=profile if isinstance(profile, str) and profile else None,
+    )
 
 
 def job_ids(ctx: WorkerContext) -> list[str]:

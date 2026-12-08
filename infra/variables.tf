@@ -67,3 +67,9 @@ variable "alert_notification_channels" {
   type        = list(string)
   default     = []
 }
+
+variable "trigger_audience" {
+  description = "Audience OIDC constante partagée par la souscription Pub/Sub et la route de déclenchement (API-06, ADR-031)."
+  type        = string
+  default     = "delonghi-pubsub-trigger"
+}

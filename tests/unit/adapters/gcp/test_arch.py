@@ -16,6 +16,7 @@ GCP_ADAPTER_MODULES = [
     "delonghi.adapters.gcp.firestore_state",
     "delonghi.adapters.gcp.firestore_ledger",
     "delonghi.adapters.gcp.pubsub",
+    "delonghi.adapters.gcp.jobs",
 ]
 
 # Only these `delonghi.core` sub-packages may be imported from a GCP adapter (ARCH-03).

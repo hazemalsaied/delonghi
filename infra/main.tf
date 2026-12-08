@@ -82,6 +82,14 @@ module "firestore" {
 module "pubsub" {
   source     = "./modules/pubsub"
   project_id = var.project_id
+  region     = var.region
+
+  # ADR-031 : les souscriptions push visent la route interne de l'API, d'où la
+  # dépendance sur le module `run` (l'URL du service et son nom).
+  api_url                      = module.run.api_url
+  api_service_name             = module.run.api_service_name
+  trigger_audience             = var.trigger_audience
+  pusher_service_account_email = module.iam.pubsub_pusher_service_account_email
 
   depends_on = [google_project_service.required]
 }
@@ -118,6 +126,10 @@ module "run" {
   worker_service_account_email = module.iam.worker_service_account_email
 
   runs_bucket_name = module.storage.runs_bucket_name
+
+  # API-06 : ce que la route de déclenchement accepte comme appelant et comme audience.
+  trigger_audience                   = var.trigger_audience
+  pubsub_pusher_service_account_email = module.iam.pubsub_pusher_service_account_email
 
   # CFG-06 : les conteneurs reçoivent la référence du secret, jamais sa valeur.
   model_secret_ids = {

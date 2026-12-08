@@ -32,6 +32,14 @@ class JobStep(CoreModel):
     ended_at: AwareDatetime | None = None
     artifact_uris: list[str] = PydanticField(default_factory=list)
     error: StepError | None = None
+    request: dict[str, JsonValue] | None = None
+    """SCH-10: the parameters of the request that created this step, if any.
+
+    Empty for a step running in the normal course of a sequence. It exists so a
+    deferred step can be resumed with what was actually asked for: a one-off
+    translation (P11-07) must be deferred when the job is `off_peak` and the hour
+    is peak (SCH-03), and the Cloud Scheduler resume (SCH-05) only sees the job.
+    """
 
 
 class IngestionJob(PersistedModel):

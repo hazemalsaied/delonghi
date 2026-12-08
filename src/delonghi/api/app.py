@@ -6,13 +6,15 @@ only read and write through `StateStore`/`Storage`, never the orchestrator.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from fastapi import FastAPI
 
 from delonghi.api.auth import TokenVerifier
 from delonghi.api.errors import install_exception_handlers
+from delonghi.api.launcher import JobLauncher, OidcVerifier
 from delonghi.api.routes import (
     admin_config,
     admin_dashboard,
@@ -20,6 +22,7 @@ from delonghi.api.routes import (
     artifacts,
     batches,
     books,
+    internal,
     jobs,
     me,
     public,
@@ -60,6 +63,22 @@ class ApiDeps:
     presets_dir: Path | None = None
     """Where `config/presets/` was copied; `None` falls back to the repository layout."""
 
+    # API-06, ADR-031: the Pub/Sub trigger. Defaulted so a deployment that does not
+    # expose the trigger (local runs, tests of the other routes) needs none of it;
+    # `POST /internal/pubsub/{event}` answers 500 rather than guessing if it is used
+    # without a configured Cloud Run job.
+    job_launcher: JobLauncher | None = None
+    oidc_verifier: OidcVerifier | None = None
+    trigger_audience: str = ""
+    trigger_service_account: str = ""
+    """Only this service account may call the trigger route (API-06).
+
+    Left empty, the route refuses **everyone**: accepting any verified OIDC caller
+    would open job triggering to every Google service account in existence, so an
+    unconfigured deployment fails closed rather than open."""
+    worker_jobs: Mapping[str, str] = field(default_factory=dict)
+    """Cloud Run job name per sequence (`analysis`, `generation`)."""
+
 
 def create_app(deps: ApiDeps) -> FastAPI:
     app = FastAPI(title="Delonghi API")
@@ -81,4 +100,6 @@ def create_app(deps: ApiDeps) -> FastAPI:
     app.include_router(translation_profiles.router)
     app.include_router(admin_config.router)
     app.include_router(admin_dashboard.router)
+    # API-06: the Pub/Sub trigger, authenticated by OIDC and not by Firebase.
+    app.include_router(internal.router)
     return app

@@ -9,7 +9,7 @@ n'est jamais exécuté « pour de vrai » : les tests construisent eux-mêmes un
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
@@ -113,14 +113,22 @@ def make_world(
     book_state: DocumentState = DocumentState.ANALYSIS_PENDING,
     pricing_grid: PricingGrid | None = None,
     failing: str | None = None,
+    depends: Mapping[str, Sequence[str]] | None = None,
 ) -> WorkerWorld:
-    """Un `WorkerContext` équivalent à celui de `worker_context()`, mais sur les faux."""
+    """Un `WorkerContext` équivalent à celui de `worker_context()`, mais sur les faux.
+
+    `depends` donne leurs dépendances aux étapes factices (vide par défaut) : sans
+    elles, `run_step` n'invalide rien et STEP-09 n'est pas observable.
+    """
     config = load_config()
     ports = build_ports(config, fake_registry(), pricing_grid=pricing_grid)
     clock = ports.clock
     assert isinstance(clock, FakeClock)
     log: list[str] = []
-    steps = [Recorder(s, s.lower(), (), log, fail=(s == failing)) for s in ALL_STEPS]
+    graph = depends or {}
+    steps = [
+        Recorder(s, s.lower(), tuple(graph.get(s, ())), log, fail=(s == failing)) for s in ALL_STEPS
+    ]
 
     job_list = list(jobs) if jobs is not None else [make_job()]
     for slug in sorted({job.slug for job in job_list}):

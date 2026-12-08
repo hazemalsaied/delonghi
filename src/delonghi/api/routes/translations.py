@@ -67,7 +67,21 @@ def request_translation(
         raise JobNotFoundError(f"no job for document {slug!r}")
 
     now = deps.clock.now()
-    mark_scheduled(deps.state_store, job, [TRANSLATION_STEP], now)
+    # SCH-10: the request is persisted on the step, so that whoever runs it — the
+    # generation worker now, or the Cloud Scheduler resume after an off-peak
+    # deferral (SCH-03), which sees only the job — translates this target and not
+    # the document's default languages (P11-07).
+    mark_scheduled(
+        deps.state_store,
+        job,
+        [TRANSLATION_STEP],
+        now,
+        request={
+            "node_id": body.node_id,
+            "target_lang": body.target_lang,
+            "profile_id": body.profile_id,
+        },
+    )
     deps.event_publisher.publish(
         Event(
             event=GENERATION_REQUESTED,
