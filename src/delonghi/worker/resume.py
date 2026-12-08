@@ -21,6 +21,7 @@ from __future__ import annotations
 import logging
 import sys
 
+from delonghi.core.logging import configure_logging
 from delonghi.core.scheduling import due_scheduled_steps
 from delonghi.worker.context import WorkerContext, run_each, task_share, worker_context
 from delonghi.worker.generation import generate_or_defer
@@ -47,5 +48,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    configure_logging()
     sys.exit(main())

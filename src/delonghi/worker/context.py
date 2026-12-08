@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from delonghi.adapters.registry import gcp_runtime
 from delonghi.core.config import PipelineConfig
 from delonghi.core.container import Ports
+from delonghi.core.logging import log_context
 from delonghi.core.models import CoverRectification, DocumentState, IngestionJob, StepStatus
 from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.sequences import SequenceRunner
@@ -132,17 +133,21 @@ def run_each(ids: Sequence[str], action: str, run: object) -> int:
     """
     failures = 0
     for job_id in ids:
-        try:
-            report = run(job_id)  # type: ignore[operator]
-            _LOGGER.info("%s %s -> %s", action, job_id, report.state.value)
-            # A targeted re-run never touches `Book.state`, so the document stays
-            # `completed` and only the step outcome carries the failure.
-            step_failed = any(o.status is StepStatus.FAILED for o in report.outcomes)
-            if report.state is DocumentState.FAILED or step_failed:
+        # NFR-40: the job is bound here, not only inside `run_step`. The line that
+        # matters most — the failure of one document of a batch — is emitted outside any
+        # step, and a `job_id` interpolated into the message text is not queryable.
+        with log_context(job_id=job_id):
+            try:
+                report = run(job_id)  # type: ignore[operator]
+                _LOGGER.info("%s -> %s", action, report.state.value)
+                # A targeted re-run never touches `Book.state`, so the document stays
+                # `completed` and only the step outcome carries the failure.
+                step_failed = any(o.status is StepStatus.FAILED for o in report.outcomes)
+                if report.state is DocumentState.FAILED or step_failed:
+                    failures += 1
+            except Exception:
                 failures += 1
-        except Exception:
-            failures += 1
-            _LOGGER.exception("%s %s failed", action, job_id)
+                _LOGGER.exception("%s failed", action)
     return failures
 
 

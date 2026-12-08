@@ -115,6 +115,7 @@ Livrable : Interface web et démonstration publique pour le CV.
 | [T-059](../tasks/T-059.md) | Front : actions conditionnées au rôle et au propriétaire | T-047 | 3 h |
 | [T-060](../tasks/T-060.md) | Revue groupée d'un batch | T-048 | 3 h |
 | [T-061](../tasks/T-061.md) | Découvrabilité des jobs et navigation (bloqué : route §12 manquante) | T-049 | 3 h |
+| [T-062](../tasks/T-062.md) | Réglages par défaut relisibles (plus d'effacement silencieux) | T-050 | 2 h |
 
 ## Points ouverts bloquants
 
