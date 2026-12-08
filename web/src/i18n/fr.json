@@ -1,7 +1,10 @@
 {
   "app": {
     "title": "Delonghi",
-    "tagline": "Ingestion de livres et de documents PDF"
+    "tagline": "Ingestion de livres et de documents PDF",
+    "library": "Bibliothèque",
+    "loading": "Chargement…",
+    "error": "Le chargement a échoué."
   },
   "auth": {
     "signIn": "Se connecter avec Google",
@@ -12,5 +15,55 @@
   "generated": {
     "badge": "Contenu généré",
     "hint": "Ce contenu a été produit par un modèle de langue et n'a pas été relu."
+  },
+  "library": {
+    "title": "Bibliothèque",
+    "empty": "Aucun document ne correspond aux filtres.",
+    "coverAlt": "Couverture du document",
+    "filters": {
+      "all": "Tous",
+      "language": "Langue",
+      "state": "Statut",
+      "author": "Auteur",
+      "theme": "Thème",
+      "rights": "Niveau de droits"
+    },
+    "states": {
+      "analysisPending": "Analyse en attente",
+      "analysisRunning": "Analyse en cours",
+      "awaitingValidation": "À valider",
+      "generationScheduled": "Génération planifiée",
+      "generationRunning": "Génération en cours",
+      "completed": "Terminé",
+      "failed": "En échec"
+    },
+    "rights": {
+      "publicDomain": "Domaine public",
+      "licensed": "Sous licence",
+      "copyrighted": "Sous droits"
+    },
+    "languages": {
+      "undetermined": "Langue indéterminée"
+    }
+  },
+  "reader": {
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageNotExtracted": "Le contenu de cette page n'a pas été extrait.",
+    "noSource": "Le PDF original de ce document est introuvable.",
+    "empty": "Rien à afficher pour ce document.",
+    "themes": "Thèmes",
+    "toc": "Table des matières",
+    "structure": "Structure",
+    "summaryPlan": "Plan de résumés",
+    "summaries": "Résumés",
+    "metadata": "Métadonnées",
+    "translations": "Traductions",
+    "chunks": "Chunks",
+    "unsupportedValue": "Valeur non affichable ici"
+  },
+  "elements": {
+    "image": "Image",
+    "figure": "Figure"
   }
 }

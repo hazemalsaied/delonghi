@@ -1,20 +1,21 @@
 /**
- * Coquille de l'application (UI-01). Les écrans eux-mêmes arrivent avec les tickets
- * suivants : ici seulement l'en-tête, la connexion Google et la démonstration du
- * repère de contenu généré (UI-05).
+ * Coquille de l'application (UI-01) : en-tête, connexion Google et routage des écrans
+ * (bibliothèque et lecteur, UI-11 et UI-12).
  */
 
-import { GeneratedBadge } from "@/components/GeneratedBadge";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+
 import { useAuth } from "@/auth/AuthProvider";
+import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
+import { AppRoutes } from "@/routes";
 
 export function App() {
   const t = useT();
   const { user, loading, signInWithGoogle, signOutUser } = useAuth();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
         <div>
           <h1 className="text-lg font-semibold" dir="auto">
@@ -25,7 +26,10 @@ export function App() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <nav className="flex items-center gap-3">
+          <Link to="/library" className="text-sm hover:underline">
+            {t("app.library")}
+          </Link>
           <span className="text-sm text-muted-foreground" dir="auto">
             {loading ? t("auth.loading") : (user?.email ?? t("auth.anonymous"))}
           </span>
@@ -38,11 +42,11 @@ export function App() {
               {t("auth.signOut")}
             </Button>
           )}
-        </div>
+        </nav>
       </header>
 
-      <main className="px-6 py-8">
-        <GeneratedBadge />
+      <main className="min-h-0 flex-1">
+        <AppRoutes />
       </main>
     </div>
   );

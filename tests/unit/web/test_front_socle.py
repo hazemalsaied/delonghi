@@ -21,47 +21,25 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-WEB = ROOT / "web"
-SRC = WEB / "src"
-
-
-# --- outils de lecture ---------------------------------------------------------------
-
-
-def read(path: Path) -> str:
-    """Le texte d'un fichier du front, avec un message explicite s'il manque."""
-    assert path.is_file(), f"missing front-end file: {path.relative_to(ROOT)}"
-    return path.read_text(encoding="utf-8")
-
-
-def package_json() -> dict[str, Any]:
-    data: dict[str, Any] = json.loads(read(WEB / "package.json"))
-    return data
-
-
-def tsx_sources(*, include_tests: bool = False) -> dict[Path, str]:
-    """Les sources TSX/TS de `web/src/`, hors fichiers de test par défaut."""
-    assert SRC.is_dir(), "missing front-end sources: web/src/"
-    files = sorted(p for p in SRC.rglob("*.ts*") if p.suffix in {".ts", ".tsx"})
-    if not include_tests:
-        files = [p for p in files if not p.name.endswith((".test.tsx", ".test.ts"))]
-    # Sans cette garde, les tests qui balaient les sources (textes en dur, clés de
-    # traduction) passeraient à vide tant que le front n'est pas écrit.
-    assert files, "no TypeScript source found under web/src/ (apart from test files)"
-    return {p: p.read_text(encoding="utf-8") for p in files}
-
-
-def strip_comments(text: str) -> str:
-    """Retire les commentaires `//` et `/* */` : un commentaire n'est pas du JSX."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
-    return re.sub(r"(?m)^\s*//.*$", " ", text)
-
+from tests.unit.web._front import (
+    JSX_ATTRIBUTE,
+    JSX_TEXT,
+    ROOT,
+    SRC,
+    WEB,
+    hand_written_fetch,
+    hardcoded_strings,
+    hosting_config,
+    looks_like_human_text,
+    package_json,
+    read,
+    translation_keys_used,
+    translations,
+)
 
 # --- UI-01 : React + TypeScript + Vite + shadcn/ui + TanStack Query + pdf.js ---------
 
@@ -145,13 +123,7 @@ def test_firebase_hosting_serves_the_vite_build_as_a_single_page_app() -> None:
     """Vérifie UI-02 : `web/firebase.json` décrit un hébergement Firebase dont le
     répertoire public est la sortie de Vite (`dist`) et qui réécrit toutes les routes
     vers `/index.html`, sans quoi une URL profonde d'une monopage renvoie 404."""
-    config = json.loads(read(WEB / "firebase.json"))
-    hosting = config.get("hosting")
-    assert hosting is not None, "firebase.json must declare a `hosting` section (UI-02)"
-    if isinstance(hosting, list):
-        assert len(hosting) == 1
-        hosting = hosting[0]
-
+    hosting = hosting_config()
     assert hosting.get("public") == "dist", "Firebase Hosting must serve the Vite build (dist/)"
 
     rewrites = hosting.get("rewrites", [])
@@ -161,31 +133,6 @@ def test_firebase_hosting_serves_the_vite_build_as_a_single_page_app() -> None:
 
 
 # --- UI-04 : interface en français, textes dans les fichiers de traduction ----------
-
-
-# Les clés d'un fichier de traduction peuvent être imbriquées : on les compare aplaties
-# en notation pointée, qui est la forme passée à `t("…")`.
-def flatten(data: dict[str, Any], prefix: str = "") -> dict[str, str]:
-    flat: dict[str, str] = {}
-    for key, value in data.items():
-        path = f"{prefix}{key}"
-        if isinstance(value, dict):
-            flat.update(flatten(value, f"{path}."))
-        else:
-            flat[path] = str(value)
-    return flat
-
-
-def translations() -> dict[str, str]:
-    return flatten(json.loads(read(SRC / "i18n" / "fr.json")))
-
-
-T_CALL = re.compile(r"\bt\(\s*[\"'`]([^\"'`]+)[\"'`]\s*[,)]")
-
-
-def translation_keys_used() -> dict[Path, set[str]]:
-    """Les clés passées à `t("…")` dans chaque source, fichiers de test exclus."""
-    return {path: set(T_CALL.findall(text)) for path, text in tsx_sources().items()}
 
 
 def test_french_translation_file_is_valid_json_and_not_empty() -> None:
@@ -222,46 +169,6 @@ def test_no_translation_key_is_orphan() -> None:
 # Caractères qui n'apparaissent pas dans une phrase destinée à l'humain et qui
 # signalent du code capté par erreur entre deux chevrons (`() => …`, générique
 # TypeScript, fin d'instruction).
-CODE_CHARACTERS = set('();=/[]"`$\\|')
-HUMAN_ATTRIBUTES = ("placeholder", "title", "aria-label", "alt")
-# `(?<!=)` écarte la flèche d'une fonction : dans `signInWithGoogle: () => Promise<void>`,
-# le `>` appartient à `=>` et le texte capté serait « Promise ». Une balise JSX ne se
-# termine jamais par `=>`, donc la règle ne fait perdre aucune détection.
-JSX_TEXT = re.compile(r"(?<!=)>([^<>{}]+)<")
-JSX_ATTRIBUTE = re.compile(
-    r"\b(" + "|".join(HUMAN_ATTRIBUTES) + r")\s*=\s*[\"']([^\"']*)[\"']",
-)
-
-
-def looks_like_human_text(value: str) -> bool:
-    """Vrai si `value` est un texte destiné à être lu : il contient au moins une lettre,
-    fait plus d'un caractère et ne ressemble pas à du code."""
-    text = value.strip()
-    if len(text) < 2 or not any(char.isalpha() for char in text):
-        return False
-    return not (CODE_CHARACTERS & set(text))
-
-
-def hardcoded_strings() -> dict[str, list[str]]:
-    """Les textes en dur trouvés dans le JSX : contenu entre balises et attributs
-    destinés à l'humain. Les expressions entre accolades (`{t("…")}`) sont ignorées
-    par construction, puisque `{` et `}` sont exclus de la capture."""
-    found: dict[str, list[str]] = {}
-    for path, text in tsx_sources().items():
-        if path.suffix != ".tsx":
-            continue
-        source = strip_comments(text)
-        offenders = [m.strip() for m in JSX_TEXT.findall(source) if looks_like_human_text(m)]
-        offenders += [
-            f"{name}={value!r}"
-            for name, value in JSX_ATTRIBUTE.findall(source)
-            if looks_like_human_text(value)
-        ]
-        if offenders:
-            found[path.relative_to(WEB).as_posix()] = offenders
-    return found
-
-
 def test_components_contain_no_hardcoded_visible_text() -> None:
     """Vérifie UI-04 : aucun texte visible n'est écrit en dur dans le JSX des
     composants — tout libellé passe par `t("…")` et `fr.json`.
@@ -414,10 +321,6 @@ def test_generated_api_schema_is_marked_as_generated() -> None:
     assert any(warning in header for warning in warnings), header
 
 
-FETCH_CALL = re.compile(r"\bfetch\s*\(")
-FETCH_ALLOWED = ("api/client.ts",)
-
-
 def test_no_module_calls_fetch_outside_the_generated_client() -> None:
     """Vérifie API-04 : aucun appel `fetch` vers l'API n'est écrit à la main — tout
     passe par le client typé par le schéma généré, sans quoi un chemin ou un corps
@@ -425,11 +328,7 @@ def test_no_module_calls_fetch_outside_the_generated_client() -> None:
 
     Seul `web/src/api/client.ts` peut nommer `fetch` : c'est lui qui le fournit à
     `openapi-fetch`. Les fichiers de test en sont exclus (ils le bouchonnent)."""
-    offenders = {
-        path.relative_to(WEB).as_posix(): FETCH_CALL.findall(strip_comments(text))
-        for path, text in tsx_sources().items()
-        if not path.as_posix().endswith(FETCH_ALLOWED) and FETCH_CALL.search(strip_comments(text))
-    }
+    offenders = hand_written_fetch()
     assert not offenders, f"hand-written fetch call to the API (use apiClient): {offenders}"
 
 
