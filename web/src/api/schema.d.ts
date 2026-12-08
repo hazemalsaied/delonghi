@@ -4,6 +4,29 @@
  */
 
 export interface paths {
+    "/admin/books/{slug}/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark As Demo
+         * @description ROLE-01, ROLE-13: mark or unmark a document as a demonstration document.
+         *
+         *     An `admin` sees every document, so the lookup is direct; a slug that does not exist
+         *     is a 404 like anywhere else.
+         */
+        post: operations["mark_as_demo_admin_books__slug__demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/config": {
         parameters: {
             query?: never;
@@ -173,6 +196,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{slug}/chunks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chunks
+         * @description P12-08: one page of chunks, read from the JSONL artifact, cursor-paginated.
+         *
+         *     There is no index to query: `Book` holds only `chunk_count` and `chunks_uri`, so
+         *     the route reads the file. A document whose chunks were never produced, or whose
+         *     artifact is gone, answers 404 rather than an empty page — an empty page would read
+         *     as "this document has no chunks", which is a different statement.
+         */
+        get: operations["list_chunks_books__slug__chunks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/exports/{export_format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Export
+         * @description P13-01, NFR-20: a time-limited signed URL for one export, never its bytes.
+         *
+         *     A format that was not enabled for this document has no artifact, and answers 404:
+         *     a URL pointing at nothing would fail later, in the browser, with nothing to explain
+         *     why.
+         */
+        get: operations["get_export_books__slug__exports__export_format__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Metadata
+         * @description P3-07, P10-05, GEN-15: edit explicit and implicit metadata by hand.
+         *
+         *     Correcting a metadata value runs no step and does not move the document (ARCH-06):
+         *     a title is not an analysis.
+         */
+        patch: operations["patch_metadata_books__slug__metadata_patch"];
+        trace?: never;
+    };
     "/books/{slug}/review": {
         parameters: {
             query?: never;
@@ -182,6 +277,26 @@ export interface paths {
         };
         /** Get Review */
         get: operations["get_review_books__slug__review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/summaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Summaries
+         * @description §12: the summaries of the document, as P9 recorded them.
+         */
+        get: operations["list_summaries_books__slug__summaries_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -625,6 +740,67 @@ export interface components {
             validation?: components["schemas"]["Validation"];
         };
         /**
+         * Chunk
+         * @description A chunk, stored one per line in JSONL (P12-04, P12-05).
+         */
+        Chunk: {
+            /** Char End */
+            char_end: number;
+            /** Char Start */
+            char_start: number;
+            /** Id */
+            id: string;
+            /** Language */
+            language: string;
+            /** Node Id */
+            node_id: string;
+            /**
+             * Node Path
+             * @description Titles from the root to the node.
+             */
+            node_path: string[];
+            /**
+             * Oversized
+             * @description Table longer than the max size.
+             * @default false
+             */
+            oversized: boolean;
+            /** Page End */
+            page_end: number;
+            /** Page Start */
+            page_start: number;
+            rights_level: components["schemas"]["RightsLevel"];
+            /**
+             * Schema Version
+             * @default 1.0.0
+             */
+            schema_version: string;
+            /** Slug */
+            slug: string;
+            /** Text */
+            text: string;
+            /**
+             * Text Hash
+             * @description SHA-256 of the normalised raw text.
+             */
+            text_hash: string;
+            /** Text With Titles */
+            text_with_titles: string;
+            /** Tokens */
+            tokens: number;
+            /** Unit Id */
+            unit_id?: string | null;
+            /** Version */
+            version: number;
+        };
+        /** ChunkPage */
+        ChunkPage: {
+            /** Items */
+            items: components["schemas"]["Chunk"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
          * ConfigBody
          * @description `extra="forbid"`: a body that also tries to set `presets` is refused (CFG-05).
          */
@@ -729,6 +905,14 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** DemoFlag */
+        DemoFlag: {
+            /**
+             * Is Demo
+             * @default true
+             */
+            is_demo: boolean;
+        };
         /**
          * DocType
          * @description Native, scanned or mixed document (P0-07).
@@ -747,6 +931,15 @@ export interface components {
          * @enum {string}
          */
         DocumentState: "analysis_pending" | "analysis_running" | "awaiting_validation" | "generation_scheduled" | "generation_running" | "completed" | "failed";
+        /** ExportLink */
+        ExportLink: {
+            /** Format */
+            format: string;
+            /** Path */
+            path: string;
+            /** Signed Url */
+            signed_url: string;
+        };
         /**
          * Field
          * @description A metadata value with its provenance (P3-07, GEN-14).
@@ -976,6 +1169,23 @@ export interface components {
          * @enum {string}
          */
         LlmSchedule: "now" | "off_peak";
+        /**
+         * MetadataPatch
+         * @description Bare values, not `Field`s: the provenance is the route's to set, not the client's.
+         *
+         *     An explicit field set to `null` is deleted. An implicit category absent from the
+         *     body is left untouched; an empty list empties it (P10-05).
+         */
+        MetadataPatch: {
+            /** Explicit */
+            explicit?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /** Implicit */
+            implicit?: {
+                [key: string]: string[];
+            } | null;
+        };
         /**
          * Node
          * @description A node of the structure tree. Its id is `{slug}/n01/n03/...` (P7-04).
@@ -1541,6 +1751,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    mark_as_demo_admin_books__slug__demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoFlag"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_config_admin_config_get: {
         parameters: {
             query?: never;
@@ -1819,6 +2064,107 @@ export interface operations {
             };
         };
     };
+    list_chunks_books__slug__chunks_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChunkPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_export_books__slug__exports__export_format__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                export_format: "json" | "jsonl" | "markdown" | "tei";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportLink"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_metadata_books__slug__metadata_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetadataPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_review_books__slug__review_get: {
         parameters: {
             query?: never;
@@ -1837,6 +2183,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_summaries_books__slug__summaries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"][];
                 };
             };
             /** @description Validation Error */
