@@ -112,6 +112,7 @@ Livrable : Interface web et démonstration publique pour le CV.
 | [T-049](../tasks/T-049.md) | Nouvelle ingestion et suivi des jobs | T-045, T-043 | 5 h |
 | [T-050](../tasks/T-050.md) | Administration, tableau de bord et journaux | T-049, T-044 | 5 h |
 | [T-051](../tasks/T-051.md) | Démonstration statique, accueil public et vitrine | T-046 | 5 h |
+| [T-059](../tasks/T-059.md) | Front : actions conditionnées au rôle et au propriétaire | T-047 | 3 h |
 
 ## Points ouverts bloquants
 

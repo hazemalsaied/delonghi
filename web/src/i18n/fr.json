@@ -4,7 +4,8 @@
     "tagline": "Ingestion de livres et de documents PDF",
     "library": "Bibliothèque",
     "loading": "Chargement…",
-    "error": "Le chargement a échoué."
+    "error": "Le chargement a échoué.",
+    "actionFailed": "L'action a été refusée :"
   },
   "auth": {
     "signIn": "Se connecter avec Google",
@@ -65,5 +66,121 @@
   "elements": {
     "image": "Image",
     "figure": "Figure"
+  },
+  "book": {
+    "save": "Enregistrer les métadonnées",
+    "links": {
+      "reader": "Ouvrir dans le lecteur",
+      "cover": "Couverture",
+      "translations": "Traductions"
+    },
+    "field": {
+      "source": "Provenance :",
+      "confidence": "Confiance :",
+      "noConfidence": "non mesurée"
+    },
+    "explicit": {
+      "title": "Métadonnées explicites",
+      "empty": "Aucune métadonnée explicite n'a été relevée."
+    },
+    "implicit": {
+      "title": "Métadonnées implicites",
+      "themes": "Thèmes",
+      "subjects": "Sujets",
+      "disciplines": "Disciplines",
+      "keywords": "Mots-clés",
+      "periods": "Périodes",
+      "places": "Lieux",
+      "persons": "Personnes",
+      "organizations": "Organisations",
+      "works": "Œuvres"
+    },
+    "usage": {
+      "title": "Registre de consommation",
+      "empty": "Aucun appel de modèle n'a encore été enregistré pour ce document.",
+      "byStep": "Par étape",
+      "byModel": "Par modèle",
+      "step": "Étape",
+      "model": "Modèle",
+      "calls": "Appels",
+      "inputTokens": "Tokens d'entrée",
+      "cachedInputTokens": "Tokens d'entrée en cache",
+      "outputTokens": "Tokens de sortie",
+      "pages": "Pages",
+      "cost": "Coût (USD)"
+    }
+  },
+  "cover": {
+    "title": "Couverture",
+    "current": "Couverture actuelle",
+    "currentAlt": "Couverture actuelle du document",
+    "none": "Ce document n'a pas encore de couverture.",
+    "gallery": "Pages analysées",
+    "noThumbnail": "Aucune vignette n'est disponible pour ce document.",
+    "pageAlt": "Vignette d'une page du document",
+    "selectPage": "Utiliser la page sélectionnée",
+    "crop": "Recadrage",
+    "cropHint": "Les bords sont exprimés en fractions de la page, entre 0 et 1.",
+    "applyCrop": "Appliquer le recadrage",
+    "upload": "Téléversement d'une image",
+    "applyUpload": "Utiliser l'image téléversée",
+    "isbn": "Récupération par ISBN",
+    "isbnPlaceholder": "ISBN-10 ou ISBN-13",
+    "applyIsbn": "Récupérer la couverture",
+    "side": {
+      "left": "Gauche",
+      "top": "Haut",
+      "right": "Droite",
+      "bottom": "Bas"
+    }
+  },
+  "translations": {
+    "title": "Traductions",
+    "launch": "Traduire un nœud",
+    "node": "Nœud",
+    "chooseNode": "Choisir un nœud…",
+    "targetLang": "Langue cible",
+    "chooseLang": "Choisir une langue…",
+    "profile": "Profil",
+    "defaultProfile": "Profil par défaut",
+    "submit": "Lancer la traduction",
+    "existing": "Traductions existantes",
+    "empty": "Ce document n'a encore aucune traduction.",
+    "languages": {
+      "fra": "Français",
+      "eng": "Anglais",
+      "ara": "Arabe"
+    }
+  },
+  "profiles": {
+    "title": "Profils de traduction",
+    "new": "Nouveau profil",
+    "empty": "Aucun profil de traduction n'est disponible.",
+    "sharedFlag": "Partagé",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "createTitle": "Créer un profil",
+    "editTitle": "Modifier le profil",
+    "save": "Enregistrer le profil",
+    "fields": {
+      "id": "Identifiant",
+      "name": "Nom",
+      "model": "Modèle",
+      "shared": "Partagé avec tous",
+      "instructions": "Consignes de traduction"
+    },
+    "glossary": {
+      "title": "Glossaire",
+      "add": "Ajouter une entrée",
+      "import": "Importer un CSV",
+      "export": "Exporter en CSV",
+      "empty": "Ce profil n'a pas encore de glossaire.",
+      "format": "Colonnes attendues :",
+      "sourceTerm": "Terme source",
+      "sourceLang": "Langue source",
+      "targetTerm": "Terme cible",
+      "targetLang": "Langue cible",
+      "note": "Note"
+    }
   }
 }

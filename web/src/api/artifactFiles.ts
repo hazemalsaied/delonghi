@@ -25,11 +25,14 @@ import type { components } from "./artifacts";
 
 export type PageText = components["schemas"]["PageText"];
 export type Chunk = components["schemas"]["Chunk"];
+export type AnalyzedPage = components["schemas"]["AnalyzedPage"];
+export type PreanalysisResult = components["schemas"]["PreanalysisResult"];
 export type ArtifactLink = api["schemas"]["ArtifactLink"];
 
 /** Noms de dossiers d'étapes de §6 (`delonghi.core.paths.STEP_DIRS`). */
 export const PAGES_FILE = "05_extract/pages.jsonl";
 export const CHUNKS_FILE = "12_chunks/chunks.jsonl";
+export const PREANALYSIS_FILE = "01_preanalysis/pages.json";
 export const SOURCE_PDF = "source.pdf";
 
 /**
@@ -71,6 +74,37 @@ async function readText(url: string): Promise<string> {
     throw new Error(`artifact fetch failed with ${response.status}: ${url}`);
   }
   return response.text();
+}
+
+/**
+ * Dépose un fichier sur l'URL signée obtenue de `POST /uploads` (API-03, NFR-20).
+ *
+ * C'est ici et non dans `api/documents.ts` parce qu'une URL signée Cloud Storage n'est
+ * pas l'API : elle n'apparaît dans aucun schéma OpenAPI, le client généré ne peut donc
+ * pas la servir, et ce module est l'un des deux seuls autorisés à nommer `fetch`.
+ * L'API ne voit jamais les octets du fichier, seulement l'`upload_uri` qui en résulte.
+ */
+export async function putToSignedUrl(signedUrl: string, file: File): Promise<void> {
+  const response = await fetch(signedUrl, { method: "PUT", body: file });
+  if (!response.ok) {
+    throw new Error(`upload failed with ${response.status}`);
+  }
+}
+
+/**
+ * Les pages analysées par P1, avec le chemin de leur vignette (UI-15).
+ *
+ * `01_preanalysis/pages.json` est un JSON, pas un JSONL : P1 l'écrit d'un bloc. Seules
+ * les pages analysées y figurent — les `n` premières et les `m` dernières (P1-01,
+ * P1-02) —, ce qui est exactement la galerie que l'écran de couverture propose.
+ */
+export async function loadPreanalysisPages(index: ArtifactIndex): Promise<AnalyzedPage[]> {
+  const url = index.versionFile(PREANALYSIS_FILE);
+  if (url === undefined) {
+    return [];
+  }
+  const result = JSON.parse(await readText(url)) as PreanalysisResult;
+  return result.pages;
 }
 
 /** Les lignes d'un artefact JSONL, décodées une par une (une page, un chunk). */

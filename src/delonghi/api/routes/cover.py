@@ -14,7 +14,6 @@ rectification plans nothing at all.
 
 from __future__ import annotations
 
-import re
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends
@@ -26,17 +25,15 @@ from delonghi.api.routes.books import owned_book
 from delonghi.api.routes.jobs import latest_job_for
 from delonghi.core.errors import InvalidRectificationError, JobNotFoundError
 from delonghi.core.events import INGESTION_REQUESTED
+from delonghi.core.isbn import as_isbn
 from delonghi.core.models import Book, CoverOperation, CoverRectification, JobStep, User
 from delonghi.core.models.enums import Role, StepStatus
-from delonghi.core.paths import document_dir
+from delonghi.core.paths import document_dir, upload_dir
 from delonghi.core.ports import Event
 
 router = APIRouter(tags=["cover"])
 
 COVER_STEP = "P2"
-
-_ISBN = re.compile(r"^(\d{9}[\dX]|\d{13})$")
-"""ISBN-10 or ISBN-13, digits only — same shape as `delonghi.core.cover_ops`."""
 
 
 class CoverPlanned(BaseModel):
@@ -47,7 +44,7 @@ class CoverPlanned(BaseModel):
     scheduled_for: str
 
 
-def _validate(rectification: CoverRectification, book: Book) -> None:
+def _validate(rectification: CoverRectification, book: Book, user: User) -> None:
     """P2-04: refuse a rectification the worker could not carry out.
 
     Deliberately the same checks as `cover_ops.rectify`, which stays the authority:
@@ -67,12 +64,25 @@ def _validate(rectification: CoverRectification, book: Book) -> None:
         case CoverOperation.UPLOAD:
             if not rectification.upload_uri:
                 raise InvalidRectificationError("upload needs an uploaded image")
-            if not rectification.upload_uri.startswith(document_dir(book.slug)):
-                raise InvalidRectificationError("the uploaded image must belong to this document")
+            # Either an image already filed under the document, or the caller's own
+            # upload (`uploads/{user_id}/`, NAM-10). Demanding `runs/{slug}/` alone made
+            # the rectification unreachable: `POST /uploads` is the only route that hands
+            # out a signed URL to write with, and it writes under `uploads/`. This is the
+            # authorization boundary — the owner is read from the token, never from the
+            # body — so `cover_ops` can then trust the path it was given.
+            allowed = (document_dir(book.slug), upload_dir(user.id))
+            if not rectification.upload_uri.startswith(allowed):
+                raise InvalidRectificationError(
+                    "the uploaded image must belong to this document or to your own uploads"
+                )
         case CoverOperation.ISBN:
             if not rectification.isbn:
                 raise InvalidRectificationError("isbn needs an ISBN")
-            if not _ISBN.match(rectification.isbn):
+            # Through `isbn.as_isbn`, shared with `cover_ops`, and not against the raw
+            # string: an ISBN is printed with hyphens, which is the form a person copies
+            # from the back of a book. Matching the pattern on the raw string refused
+            # almost every real ISBN while the worker would have accepted it.
+            if as_isbn(rectification.isbn) is None:
                 raise InvalidRectificationError(f"not an ISBN: {rectification.isbn!r}")
 
     # A page beyond the document would render nothing. `page_count` is set by P0, so an
@@ -98,7 +108,7 @@ def rectify_cover(
     (P2-07): the rectification targets a document, never a job mode.
     """
     book = owned_book(deps, slug, user)
-    _validate(rectification, book)
+    _validate(rectification, book, user)
 
     job = latest_job_for(deps, slug)
     if job is None:

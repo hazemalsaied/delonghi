@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from delonghi.core.models.chunk import Chunk
 from delonghi.core.models.extraction import PageText
+from delonghi.core.models.preanalysis import PreanalysisResult
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = REPO_ROOT / "web" / "artifacts.openapi.json"
@@ -33,11 +34,15 @@ REF_TEMPLATE = "#/components/schemas/{model}"
 """Pydantic points its `$ref`s at `$defs` by default; an OpenAPI document keeps its
 schemas in `components.schemas`, so the sub-models are hoisted there (see below)."""
 
-MODELS: tuple[type[BaseModel], ...] = (PageText, Chunk)
-"""The artifacts the reader loads by signed URL.
+MODELS: tuple[type[BaseModel], ...] = (PageText, Chunk, PreanalysisResult)
+"""The artifacts the front-end loads by signed URL.
 
 `PageText` drags in the page elements of UI-23 (`FootnoteElement`, `ImageElement`,
 `TableElement`) and their own dependencies through `$defs`, so naming it is enough.
+
+`PreanalysisResult` is `01_preanalysis/pages.json`: the cover screen (UI-15) needs the
+thumbnails P1 wrote (`AnalyzedPage.thumbnail`) to offer the gallery of pages, and the
+page classes to say which page P1 took for the cover.
 """
 
 

@@ -8,8 +8,6 @@ job or a batch (P2-07).
 
 from __future__ import annotations
 
-import re
-
 from delonghi.core import paths
 from delonghi.core.container import Ports
 from delonghi.core.errors import (
@@ -17,11 +15,11 @@ from delonghi.core.errors import (
     DocumentNotFoundError,
     InvalidRectificationError,
 )
+from delonghi.core.isbn import as_isbn
 from delonghi.core.models import Book, Cover, CoverOperation, CoverRectification, Provenance
 from delonghi.core.steps.p2_cover import render_dpi, render_page, write_cover
 
 MAX_CROP_DPI = 600
-_ISBN = re.compile(r"^(\d{9}[\dX]|\d{13})$")
 
 
 def _book(ports: Ports, slug: str) -> Book:
@@ -48,8 +46,8 @@ def _render(ports: Ports, slug: str, page: int, *, zoom: float = 1.0) -> bytes:
 
 
 def _by_isbn(ports: Ports, isbn: str) -> bytes:
-    digits = re.sub(r"[^0-9Xx]", "", isbn).upper()
-    if not _ISBN.match(digits):
+    digits = as_isbn(isbn)
+    if digits is None:
         raise InvalidRectificationError(f"not an ISBN-10 or ISBN-13: {isbn!r}")
     for source in ports.metadata_sources:
         image = source.cover_image(digits)
@@ -87,7 +85,13 @@ def rectify(slug: str, rectification: CoverRectification, *, ports: Ports) -> Co
         case CoverOperation.UPLOAD:
             if not rectification.upload_uri:
                 raise InvalidRectificationError("upload needs an uploaded image")
-            if not rectification.upload_uri.startswith(paths.document_dir(slug)):
+            # The document's own files, or an upload (`uploads/{user_id}/`, NAM-10).
+            # Which user may use which upload is decided where the caller is known — the
+            # API route, which read the owner from the token before storing this request
+            # on the step. Here there is no caller: the worker runs what was approved.
+            if not rectification.upload_uri.startswith(
+                (paths.document_dir(slug), f"{paths.UPLOAD_ROOT}/")
+            ):
                 raise InvalidRectificationError("the uploaded image must belong to this document")
             image = ports.storage.read(rectification.upload_uri)
         case CoverOperation.ISBN:

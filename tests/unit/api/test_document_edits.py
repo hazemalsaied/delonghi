@@ -378,6 +378,105 @@ def test_post_cover_accepts_the_four_rectifications_and_plans_them_with_their_pa
     assert fake_event_publisher.events[-1].payload["job_id"] == "job-1"
 
 
+def test_post_cover_accepts_the_upload_uri_that_the_upload_route_hands_out(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_clock: FakeClock,
+    fake_storage: FakeStorage,
+) -> None:
+    """Vérifie P2-04, UI-15 : la rectification « téléversement » est réalisable depuis un
+    client réel, c'est-à-dire avec l'`upload_uri` que `POST /uploads` renvoie.
+
+    Ce test enchaîne les deux routes au lieu de fabriquer l'URI à la main. C'est la seule
+    forme qui prouve quoi que ce soit : `/uploads` est la **seule** route qui remette une
+    URL signée en écriture, et elle écrit sous `uploads/{user_id}/`, alors que la route
+    couverture n'acceptait que `runs/{slug}/`. Tout téléversement fait depuis l'interface
+    était donc refusé, et aucun test ne le voyait — chacun partait d'une URI écrite à la
+    main sous `runs/`, que nul client ne peut obtenir.
+    """
+    _ready_for_cover(fake_state_store, fake_clock, fake_storage)
+
+    created = client.post(
+        "/uploads", json={"filename": "couverture.png"}, headers=auth_header(OWNER)
+    )
+    assert created.status_code == 200, created.text
+    upload_uri = created.json()["upload_uri"]
+
+    response = client.post(
+        f"/books/{SLUG}/cover",
+        json={"operation": "upload", "upload_uri": upload_uri},
+        headers=auth_header(OWNER),
+    )
+
+    assert response.status_code == 202, response.text
+    request = _step(fake_state_store, "P2").request
+    assert request is not None
+    assert request["upload_uri"] == upload_uri
+
+
+def test_post_cover_refuses_the_upload_of_another_user(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_clock: FakeClock,
+    fake_storage: FakeStorage,
+) -> None:
+    """Vérifie P2-04, ROLE-11 : accepter `uploads/` ne veut pas dire accepter le dépôt de
+    n'importe qui.
+
+    Le propriétaire est un segment du chemin et il est lu dans le jeton, jamais dans le
+    corps : désigner le téléversement d'un autre utilisateur comme couverture de son
+    propre document est refusé, et rien n'est planifié.
+    """
+    _ready_for_cover(fake_state_store, fake_clock, fake_storage)
+
+    response = client.post(
+        f"/books/{SLUG}/cover",
+        json={"operation": "upload", "upload_uri": f"{paths.upload_dir('someone-else')}x/c.png"},
+        headers=auth_header(OWNER),
+    )
+
+    assert response.status_code == 400, response.text
+    assert response.json()["error"]["code"] == "INVALID_RECTIFICATION"
+    assert _step(fake_state_store, "P2").status is not StepStatus.SCHEDULED
+
+
+@pytest.mark.parametrize(
+    "printed",
+    ["978-2-0812-3456-7", "978 2 0812 3456 7", "2-0704-1311-9", "2-07-041311-X"],
+    ids=["isbn13-hyphens", "isbn13-spaces", "isbn10-hyphens", "isbn10-check-letter"],
+)
+def test_post_cover_accepts_an_isbn_as_it_is_printed_on_the_book(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_clock: FakeClock,
+    fake_storage: FakeStorage,
+    printed: str,
+) -> None:
+    """Vérifie P2-04 : un ISBN est accepté sous la forme imprimée au dos du livre,
+    séparateurs compris.
+
+    La route et `cover_ops` appliquaient la même expression régulière, mais la route la
+    confrontait à la chaîne **brute** : elle refusait donc tout ISBN tiretté — c'est-à-dire
+    presque tous — alors que le worker l'aurait accepté. Les deux passent maintenant par
+    `delonghi.core.isbn.as_isbn`, qui est la règle, en un seul endroit.
+    """
+    _ready_for_cover(fake_state_store, fake_clock, fake_storage)
+
+    response = client.post(
+        f"/books/{SLUG}/cover",
+        json={"operation": "isbn", "isbn": printed},
+        headers=auth_header(OWNER),
+    )
+
+    assert response.status_code == 202, response.text
+    # L'ISBN est transmis tel qu'il a été saisi : c'est `cover_ops` qui le normalise au
+    # moment d'interroger la source, et conserver la saisie garde la trace de ce qui a
+    # été demandé (P2-05).
+    request = _step(fake_state_store, "P2").request
+    assert request is not None
+    assert request["isbn"] == printed
+
+
 def test_post_cover_does_not_apply_the_rectification_in_the_request(
     client: TestClient,
     fake_state_store: FakeStateStore,
