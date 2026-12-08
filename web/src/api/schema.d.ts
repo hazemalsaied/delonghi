@@ -103,13 +103,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Batches
+         * @description SEQ-13: the caller's batches, most recent first; all of them for an `admin`.
+         */
+        get: operations["list_batches_batches_get"];
         put?: never;
         /**
          * Start Batch
          * @description ARCH-42: one job per document, all sharing a `batch_id`; the worker runs them.
          */
         post: operations["start_batch_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Batch
+         * @description SEQ-13, SEQ-09: the documents of one batch, with their state and their alerts.
+         */
+        get: operations["get_batch_batches__batch_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -129,8 +153,18 @@ export interface paths {
          * Validate Batch
          * @description SEQ-10: validate several documents of one batch in a single action.
          *
-         *     Every slug is checked against the batch before anything is written, so a slug
-         *     from outside the batch leaves the whole call without effect.
+         *     **Everything is checked before anything is written**, because SEQ-10 asks for a
+         *     validation « en une seule action »: a call that wrote the first two documents and
+         *     then failed on the third would have started sequence B for part of the lot while
+         *     reporting failure, and nothing in the response would say for which ones.
+         *
+         *     Both checks go through the same door as the write itself. The batch is read from the
+         *     jobs the caller may see, and each document through `owned_book`, which answers 404
+         *     for somebody else's document (ROLE-13). Reading the document directly here would
+         *     make the answer depend on its state — 404 for a foreign document awaiting
+         *     validation, 400 `INVALID_STATE_TRANSITION` for a foreign document already validated
+         *     — and that difference alone tells a caller the state of a document that is not
+         *     theirs.
          */
         post: operations["validate_batch_batches__batch_id__validate_post"];
         delete?: never;
@@ -733,6 +767,23 @@ export interface components {
             /** Jobs */
             jobs: components["schemas"]["BatchJob"][];
         };
+        /**
+         * BatchDocument
+         * @description One document of a batch, with what the grouped review needs to decide (SEQ-13).
+         *
+         *     The state says which one is waiting; the alerts say what the person must have read
+         *     before validating (SEQ-10, « après consultation de leurs alertes »). The original
+         *     file name comes along because a slug is not readable.
+         */
+        BatchDocument: {
+            /** Alerts */
+            alerts: components["schemas"]["QualityAlert"][];
+            /** Original Filename */
+            original_filename: string;
+            /** Slug */
+            slug: string;
+            state: components["schemas"]["DocumentState"];
+        };
         /** BatchItem */
         BatchItem: {
             /** Original Filename */
@@ -763,6 +814,27 @@ export interface components {
             preset?: string | null;
             review_gate?: components["schemas"]["ReviewGate"] | null;
         };
+        /**
+         * BatchSummary
+         * @description One line of `GET /batches` (SEQ-13).
+         *
+         *     `awaiting_validation` is not a nicety: SEQ-10 makes every document of a batch wait
+         *     for its own validation, so without that count one would have to open each batch to
+         *     find the one that is actually waiting for something.
+         */
+        BatchSummary: {
+            /** Awaiting Validation */
+            awaiting_validation: number;
+            /** Batch Id */
+            batch_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Documents */
+            documents: number;
+        };
         /** BatchValidateRequest */
         BatchValidateRequest: {
             /**
@@ -777,6 +849,13 @@ export interface components {
         BatchValidated: {
             /** Validated */
             validated: string[];
+        };
+        /** BatchView */
+        BatchView: {
+            /** Batch Id */
+            batch_id: string;
+            /** Documents */
+            documents: components["schemas"]["BatchDocument"][];
         };
         /**
          * Book
@@ -2133,6 +2212,26 @@ export interface operations {
             };
         };
     };
+    list_batches_batches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchSummary"][];
+                };
+            };
+        };
+    };
     start_batch_batches_post: {
         parameters: {
             query?: never;
@@ -2153,6 +2252,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_batch_batches__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchView"];
                 };
             };
             /** @description Validation Error */

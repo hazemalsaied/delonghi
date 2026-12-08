@@ -18,6 +18,7 @@ import { Link } from "react-router-dom";
 import type { components } from "@/api/schema";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { useDocumentStateLabel } from "@/lib/documentState";
 
 type Book = components["schemas"]["Book"];
 
@@ -92,17 +93,12 @@ export function Library({ books }: { books: Book[] }) {
   const t = useT();
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
 
-  // Les libellés des énumérations du domaine : une entrée de traduction par valeur,
-  // écrite en clair, pour que `fr.json` reste le reflet exact de ce que l'on affiche.
-  const stateLabels: Record<string, string> = {
-    analysis_pending: t("library.states.analysisPending"),
-    analysis_running: t("library.states.analysisRunning"),
-    awaiting_validation: t("library.states.awaitingValidation"),
-    generation_scheduled: t("library.states.generationScheduled"),
-    generation_running: t("library.states.generationRunning"),
-    completed: t("library.states.completed"),
-    failed: t("library.states.failed"),
-  };
+  // Les libellés des états viennent de `lib/documentState.ts` : la revue groupée d'un
+  // lot (UI-22) montre les mêmes, et deux copies de la table dériveraient à la première
+  // valeur ajoutée au domaine.
+  const stateLabel = useDocumentStateLabel();
+  // Les autres libellés d'énumération : une entrée de traduction par valeur, écrite en
+  // clair, pour que `fr.json` reste le reflet exact de ce que l'on affiche.
   const rightsLabels: Record<string, string> = {
     public_domain: t("library.rights.publicDomain"),
     licensed: t("library.rights.licensed"),
@@ -126,7 +122,7 @@ export function Library({ books }: { books: Book[] }) {
       label: t("library.filters.language"),
       format: (v) => languageName(v, t("library.languages.undetermined")),
     },
-    { name: "state", label: t("library.filters.state"), format: (v) => stateLabels[v] ?? v },
+    { name: "state", label: t("library.filters.state"), format: (v) => stateLabel(v) },
     { name: "author", label: t("library.filters.author"), format: (v) => v },
     { name: "theme", label: t("library.filters.theme"), format: (v) => v },
     { name: "rights", label: t("library.filters.rights"), format: (v) => rightsLabels[v] ?? v },
@@ -187,7 +183,7 @@ export function Library({ books }: { books: Book[] }) {
                 </Text>
               </Link>
               <Text className="text-xs text-muted-foreground">
-                {stateLabels[book.state] ?? book.state}
+                {stateLabel(book.state)}
               </Text>
             </li>
           ))}

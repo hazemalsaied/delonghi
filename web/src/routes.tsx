@@ -15,6 +15,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
+import { useBatch, useBatches, useValidateBatch } from "@/api/batches";
 import { useBook, useBooks, useReaderArtifacts } from "@/api/books";
 import {
   useCoverPages,
@@ -45,6 +46,8 @@ import {
 } from "@/api/review";
 import { PlanEditor } from "@/components/plan/PlanEditor";
 import { TocEditor } from "@/components/toc/TocEditor";
+import { BatchReview } from "@/pages/BatchReview";
+import { Batches } from "@/pages/Batches";
 import { Library } from "@/pages/Library";
 import { Reader } from "@/pages/Reader";
 import { Review } from "@/pages/Review";
@@ -348,6 +351,47 @@ function ReviewRoute() {
   );
 }
 
+/** Liste des lots (SEQ-13) : c'est elle qui rend un `batch_id` retrouvable. */
+function BatchesRoute() {
+  const t = useT();
+  const batches = useBatches();
+
+  if (batches.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (batches.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (batches.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return <Batches batches={batches.data} />;
+}
+
+/** Revue groupée d'un lot (UI-22 seconde moitié, SEQ-10). */
+function BatchReviewRoute() {
+  const t = useT();
+  const { batchId = "" } = useParams();
+  const batch = useBatch(batchId);
+  const validate = useValidateBatch(batchId);
+
+  if (batch.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (batch.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (batch.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[validate.error ?? null]} />
+      <BatchReview batch={batch.data} onValidate={validate.mutate} />
+    </>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -360,6 +404,8 @@ export function AppRoutes() {
       <Route path="/books/:slug/toc" element={<TocRoute />} />
       <Route path="/books/:slug/plan" element={<PlanRoute />} />
       <Route path="/books/:slug/review" element={<ReviewRoute />} />
+      <Route path="/batches" element={<BatchesRoute />} />
+      <Route path="/batches/:batchId/review" element={<BatchReviewRoute />} />
       <Route path="/translation-profiles" element={<TranslationProfilesRoute />} />
     </Routes>
   );
