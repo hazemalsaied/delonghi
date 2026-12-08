@@ -1500,11 +1500,22 @@ export interface components {
         ReviewGate: "required" | "auto";
         /**
          * ReviewSummary
-         * @description Review digest of UI-22: verified TOC, summary plan and quality alerts.
+         * @description Review digest of UI-22 and §12: TOC, plan, alerts and low-confidence pages.
+         *
+         *     `low_confidence_pages` is not a nicety: with the vision fallback disabled — the
+         *     default — P5 marks a page it could barely read `low_confidence` instead of
+         *     reprocessing it, and P5-08 requires those pages to be *reported at review time*. A
+         *     review digest without them asks a person to approve an extraction while hiding which
+         *     pages are least likely to be right.
+         *
+         *     The pages are read from P5's artifact by `core.review.review_summary`, the same
+         *     function the CLI's `delonghi review` uses, so the two cannot drift.
          */
         ReviewSummary: {
             /** Alerts */
             alerts: components["schemas"]["QualityAlert"][];
+            /** Low Confidence Pages */
+            low_confidence_pages: number[];
             summary_plan: components["schemas"]["SummaryPlan"] | null;
             /** Toc */
             toc: components["schemas"]["TocEntry"][];

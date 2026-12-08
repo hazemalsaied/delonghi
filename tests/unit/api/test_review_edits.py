@@ -47,6 +47,7 @@ from delonghi.core.models.enums import (
     JobMode,
     LlmSchedule,
     NodeKind,
+    NumberingSystem,
     ReviewGate,
     Sequence,
     StepStatus,
@@ -146,6 +147,11 @@ P6_ENTRY = TocEntry(
     title="Chapitre I",
     level=1,
     declared_page_raw="1",
+    # Le système de numérotation est **dérivé** du numéro imprimé par `parse_page_number`,
+    # que P4 applique déjà (P4-06) : une entrée réelle portant « 1 » ne peut pas avoir le
+    # système `none`. L'omettre ici rendait la fixture infidèle sur ce champ, du même
+    # défaut que celui dont sa propre note met en garde ci-dessous.
+    declared_page_system=NumberingSystem.ARABIC,
     declared_page_value=1,
     pdf_page=7,
     status=TocEntryStatus.VERIFIED,
@@ -244,6 +250,66 @@ def test_put_toc_writes_the_artifact_that_p7_reads(
     )
     assert [entry.title for entry in verified.entries] == ["Chapitre premier", "الباب الثاني"]
     assert all(entry.source is Provenance.MANUAL for entry in verified.entries)
+
+
+@pytest.mark.parametrize(
+    ("printed", "value", "system"),
+    [
+        ("xii", 12, "roman"),
+        ("٣٥", 35, "arabic_indic"),
+        ("60", 60, "arabic"),
+        ("sans numéro", None, "none"),
+    ],
+    ids=["roman", "arabic-indic", "arabic", "not-a-number"],
+)
+def test_put_toc_rederives_the_declared_page_from_the_printed_number(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_clock: FakeClock,
+    fake_storage: FakeStorage,
+    printed: str,
+    value: int | None,
+    system: str,
+) -> None:
+    """Vérifie P4-06, P6-04 : le numéro déclaré est relu par le noyau, jamais pris du client.
+
+    Le numéro **imprimé** est ce qu'un humain corrige (« xii », « ٣٥ »). Sa valeur
+    numérique et son système de numérotation en sont *dérivés* par `parse_page_number`,
+    la fonction que P4 applique déjà : les accepter du client laisserait une entrée
+    contradictoire — « xii » avec le système `arabic` et aucune valeur — que P6 écarte
+    ensuite des points de décalage (P6-04, P6-07) et que tous les exports traînent.
+
+    Un client ne peut pas les dériver sans dupliquer l'analyseur de numérotation du
+    noyau ; c'est donc le noyau qui le fait, en un seul endroit partagé par la route et
+    la CLI.
+    """
+    _under_review(fake_state_store, fake_clock, fake_storage)
+
+    response = client.put(
+        f"/books/{SLUG}/toc",
+        json={
+            "entries": [
+                {
+                    "id": "e1",
+                    "title": "Chapitre I",
+                    "level": 1,
+                    "declared_page_raw": printed,
+                    # Ce que le client prétend : délibérément faux, pour que le test
+                    # échoue si la route lui faisait confiance.
+                    "declared_page_system": "none",
+                    "declared_page_value": 999,
+                    "pdf_page": 7,
+                }
+            ]
+        },
+        headers=auth_header(OWNER),
+    )
+
+    assert response.status_code == 200, response.text
+    book = fake_state_store.get_book(SLUG)
+    assert book is not None
+    assert book.toc[0].declared_page_value == value
+    assert book.toc[0].declared_page_system.value == system
 
 
 def test_put_toc_only_marks_the_entries_that_changed_as_manual(

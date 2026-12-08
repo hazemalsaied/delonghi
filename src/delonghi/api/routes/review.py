@@ -33,17 +33,29 @@ from delonghi.core.models import (
 )
 from delonghi.core.models.enums import Role
 from delonghi.core.ports import Event
+from delonghi.core.review import review_summary
 from delonghi.core.state_machine import check_transition
 
 router = APIRouter(tags=["review"])
 
 
 class ReviewSummary(BaseModel):
-    """Review digest of UI-22: verified TOC, summary plan and quality alerts."""
+    """Review digest of UI-22 and §12: TOC, plan, alerts and low-confidence pages.
+
+    `low_confidence_pages` is not a nicety: with the vision fallback disabled — the
+    default — P5 marks a page it could barely read `low_confidence` instead of
+    reprocessing it, and P5-08 requires those pages to be *reported at review time*. A
+    review digest without them asks a person to approve an extraction while hiding which
+    pages are least likely to be right.
+
+    The pages are read from P5's artifact by `core.review.review_summary`, the same
+    function the CLI's `delonghi review` uses, so the two cannot drift.
+    """
 
     toc: list[TocEntry]
     summary_plan: SummaryPlan | None
     alerts: list[QualityAlert]
+    low_confidence_pages: list[int]
 
 
 class ValidateRequest(BaseModel):
@@ -122,8 +134,12 @@ def get_review(
     deps: Any = Depends(get_deps),
 ) -> ReviewSummary:
     book = visible_book(deps, slug, user)
+    summary = review_summary(deps.storage, book, book.current_version)
     return ReviewSummary(
-        toc=book.toc, summary_plan=book.summary_plan, alerts=book.validation.alerts
+        toc=summary.toc,
+        summary_plan=summary.plan,
+        alerts=summary.alerts,
+        low_confidence_pages=summary.low_confidence_pages,
     )
 
 

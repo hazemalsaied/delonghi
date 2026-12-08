@@ -70,6 +70,11 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.config",
     # NAM-02: reading the XMP title to name the document, not diagnosing it.
     "delonghi.core.pdf_metadata",
+    # T-048: the review digest (§12, UI-22). `review` reads P5's artifact through the
+    # `Storage` port to list the low-confidence pages, and derives the quality alerts
+    # from the `Book`. It runs no step and calls no provider; it is the same function
+    # `delonghi review` uses, which is the point of sharing it.
+    "delonghi.core.review",
     # T-047: recognising an ISBN typed by a person before refusing a cover
     # rectification (P2-04). Pure regular expressions, shared with `cover_ops` so that
     # the route cannot refuse what the worker would accept.

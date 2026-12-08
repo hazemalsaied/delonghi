@@ -182,5 +182,78 @@
       "targetLang": "Langue cible",
       "note": "Note"
     }
+  },
+  "toc": {
+    "title": "Table des matières",
+    "save": "Enregistrer la table et relancer les étapes suivantes",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "pageAlt": "Page de la table des matières",
+    "noPageImage": "Aucune page de table des matières n'a été rendue pour ce document.",
+    "noSource": "Le PDF original de ce document est introuvable.",
+    "pdfPane": "Page du PDF original",
+    "openPdfPage": "Voir la page",
+    "status": {
+      "verified": "Vérifiée",
+      "shifted": "Décalée",
+      "fuzzy": "Appariement approximatif",
+      "missing": "Introuvable",
+      "unknown": "Statut inconnu"
+    },
+    "fields": {
+      "title": "Titre",
+      "level": "Niveau",
+      "declaredPage": "Numéro imprimé",
+      "pdfPage": "Page du PDF"
+    },
+    "reloaded": "La table a été régénérée : vos modifications en cours ont été écartées."
+  },
+  "plan": {
+    "title": "Plan de résumés",
+    "strategy": "Stratégie",
+    "tokens": "Tokens :",
+    "unitTitle": "Titre de l'unité",
+    "select": "Sélectionner",
+    "deselect": "Désélectionner",
+    "merge": "Fusionner les unités sélectionnées",
+    "splitHint": "Scinder : choisir le nœud qui ouvrira la seconde unité.",
+    "splitHere": "Scinder ici",
+    "save": "Enregistrer le plan",
+    "errors": {
+      "notConsecutive": "Une unité ne peut regrouper que des unités voisines : la sélection n'est pas continue.",
+      "splitUnit": "Une unité issue d'une scission ne peut pas être fusionnée : ses morceaux portent le même nœud.",
+      "duplicateNode": "La fusion couvrirait deux fois le même nœud, ce que le plan interdit."
+    },
+    "reloaded": "Le plan a été reconstruit : vos modifications en cours ont été écartées.",
+    "strategies": {
+      "chapters": "Un résumé par chapitre",
+      "aggregateSmallChapters": "Regroupement des chapitres courts",
+      "aggregateSections": "Regroupement des sections",
+      "splitLargeChapters": "Scission des chapitres longs",
+      "mixed": "Stratégie mixte",
+      "single": "Unité unique"
+    },
+    "levels": {
+      "unit": "Par unité",
+      "part": "Par partie",
+      "book": "Sur l'ouvrage"
+    }
+  },
+  "review": {
+    "title": "Revue et validation",
+    "alerts": "Alertes de qualité",
+    "noAlert": "Aucune alerte de qualité n'a été levée pour ce document.",
+    "documentKind": "Type de document",
+    "metadata": "Métadonnées",
+    "lowConfidence": "Pages à faible confiance",
+    "noLowConfidence": "Aucune page n'a été signalée comme douteuse par l'extraction.",
+    "page": "Page",
+    "noPlan": "Ce document n'a pas encore de plan de résumés.",
+    "notPending": "Ce document n'est pas en attente de validation.",
+    "validate": "Valider et lancer la génération",
+    "kind": {
+      "book": "Livre",
+      "article": "Article"
+    }
   }
 }

@@ -33,8 +33,21 @@ import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
 import { Book } from "@/pages/Book";
 import { Cover } from "@/pages/Cover";
+import {
+  usePatchDocumentKind,
+  useReplaceSummaryPlan,
+  useReplaceToc,
+  useReview,
+  useSourcePdf,
+  useSummaryPlan,
+  useToc,
+  useValidate,
+} from "@/api/review";
+import { PlanEditor } from "@/components/plan/PlanEditor";
+import { TocEditor } from "@/components/toc/TocEditor";
 import { Library } from "@/pages/Library";
 import { Reader } from "@/pages/Reader";
+import { Review } from "@/pages/Review";
 import { TranslationProfiles } from "@/pages/TranslationProfiles";
 import { Translations } from "@/pages/Translations";
 
@@ -230,6 +243,111 @@ function TranslationProfilesRoute() {
   );
 }
 
+/**
+ * Écran de correction de la TDM (UI-14), adressable pour lui-même.
+ *
+ * Le même composant est monté dans l'écran de revue (UI-22) : UI-01 exige que chaque
+ * écran du §16.2 ait son URL, et UI-22 en réunit plusieurs.
+ */
+function TocRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useBook(slug);
+  const toc = useToc(slug);
+  const pdf = useSourcePdf(book.data);
+  const replace = useReplaceToc(slug);
+
+  if (book.isError || toc.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (book.isPending || toc.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (toc.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[replace.error ?? null]} />
+      <TocEditor
+        entries={toc.data.entries}
+        pageImages={toc.data.page_images}
+        pdfUrl={pdf.data}
+        onSave={replace.mutate}
+      />
+    </>
+  );
+}
+
+/** Éditeur du plan de résumés (UI-16), adressable pour lui-même. */
+function PlanRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const plan = useSummaryPlan(slug);
+  const replace = useReplaceSummaryPlan(slug);
+
+  if (plan.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (plan.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (plan.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  // Le refus du serveur est passé au composant, qui le montre sans perdre l'édition :
+  // un plan révisé est refusé, jamais réparé (P8-05).
+  return <PlanEditor plan={plan.data} error={replace.error ?? null} onSave={replace.mutate} />;
+}
+
+/** Revue et validation d'un document (UI-22, document seul ; le batch est T-060). */
+function ReviewRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useBook(slug);
+  const review = useReview(slug);
+  const toc = useToc(slug);
+  const pdf = useSourcePdf(book.data);
+  const saveToc = useReplaceToc(slug);
+  const savePlan = useReplaceSummaryPlan(slug);
+  const changeKind = usePatchDocumentKind(slug);
+  const validate = useValidate(slug);
+
+  if (book.isError || review.isError || toc.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (book.isPending || review.isPending || toc.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (book.data === undefined || review.data === undefined || toc.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures
+        errors={[
+          saveToc.error ?? null,
+          savePlan.error ?? null,
+          changeKind.error ?? null,
+          validate.error ?? null,
+        ]}
+      />
+      <Review
+        book={book.data}
+        toc={toc.data}
+        plan={review.data.summary_plan ?? null}
+        planError={savePlan.error ?? null}
+        lowConfidencePages={review.data.low_confidence_pages}
+        pdfUrl={pdf.data}
+        onSaveToc={saveToc.mutate}
+        onSavePlan={savePlan.mutate}
+        onChangeKind={changeKind.mutate}
+        onValidate={validate.mutate}
+      />
+    </>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -239,6 +357,9 @@ export function AppRoutes() {
       <Route path="/books/:slug/document" element={<BookRoute />} />
       <Route path="/books/:slug/cover" element={<CoverRoute />} />
       <Route path="/books/:slug/translations" element={<TranslationsRoute />} />
+      <Route path="/books/:slug/toc" element={<TocRoute />} />
+      <Route path="/books/:slug/plan" element={<PlanRoute />} />
+      <Route path="/books/:slug/review" element={<ReviewRoute />} />
       <Route path="/translation-profiles" element={<TranslationProfilesRoute />} />
     </Routes>
   );

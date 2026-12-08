@@ -48,6 +48,7 @@ from delonghi.core.models import (
 )
 from delonghi.core.plan.invariants import validate_plan
 from delonghi.core.ports import StateStore, Storage
+from delonghi.core.text.numerals import parse_page_number
 
 TOC_RERUN_STEPS: tuple[str, ...] = ("P7", "P8")
 """SEQ-06: what a corrected table of contents invalidates."""
@@ -173,6 +174,23 @@ def _mark_due(job: IngestionJob, steps: Sequence[str], now: datetime) -> Ingesti
     )
 
 
+def _rederive_declared_page(entry: TocEntry) -> TocEntry:
+    """Re-read `declared_page_value` and `declared_page_system` from the printed number.
+
+    The printed number is what a person corrects — « xii », « ٣٥ », « 60 ». Its numeric
+    value and its numbering system are *derived* from it by `parse_page_number`, the same
+    function P4 uses (P4-06). Taking them from the client instead would let a correction
+    leave a contradictory entry behind: « xii » with the system `arabic` and no value,
+    which P6 then drops from the offset decision points (P6-04, P6-07) and which every
+    export would carry.
+
+    A client cannot derive them itself without duplicating the parser, so it does not
+    try; this is the one place the rule lives, shared by the API route and the CLI.
+    """
+    value, system = parse_page_number(entry.declared_page_raw or "")
+    return entry.model_copy(update={"declared_page_value": value, "declared_page_system": system})
+
+
 def apply_toc_revision(
     store: StateStore,
     storage: Storage,
@@ -197,7 +215,8 @@ def apply_toc_revision(
 
     previous = {entry.id: entry for entry in book.toc}
     revised: list[TocEntry] = []
-    for entry in entries:
+    for incoming in entries:
+        entry = _rederive_declared_page(incoming)
         known = previous.get(entry.id)
         if known is not None and _same_entry(known, entry):
             # Untouched: kept exactly as the pipeline left it, provenance included.
