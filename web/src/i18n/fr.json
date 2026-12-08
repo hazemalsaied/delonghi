@@ -1,0 +1,16 @@
+{
+  "app": {
+    "title": "Delonghi",
+    "tagline": "Ingestion de livres et de documents PDF"
+  },
+  "auth": {
+    "signIn": "Se connecter avec Google",
+    "signOut": "Se déconnecter",
+    "anonymous": "Non connecté",
+    "loading": "Vérification de la session…"
+  },
+  "generated": {
+    "badge": "Contenu généré",
+    "hint": "Ce contenu a été produit par un modèle de langue et n'a pas été relu."
+  }
+}
