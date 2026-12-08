@@ -16,6 +16,7 @@ from delonghi.core.container import Ports, build_ports
 from delonghi.core.errors import (
     DependencyNotSatisfiedError,
     InvalidStateTransitionError,
+    InvalidSummaryPlanError,
     ValidationRequiredError,
 )
 from delonghi.core.models import (
@@ -829,10 +830,15 @@ def test_plan_edit_during_review_is_revalidated_and_marked_manual() -> None:
     assert stored.plan.source is Provenance.MANUAL
 
 
-def test_plan_edit_with_missing_coverage_is_corrected() -> None:
+def test_plan_edit_with_missing_coverage_is_refused() -> None:
     """Vérifie P8-08, P8-05 : un plan modifié à la main qui viole un invariant (ici une
-    couverture incomplète) est corrigé par la reconstruction déterministe, et marqué
-    `corrected`, tout en restant de provenance `manual`."""
+    couverture incomplète) est **refusé**, et le plan enregistré reste inchangé.
+
+    P8-05 autorise « corriger ou rejeter ». Reconstruire est la bonne réponse à la
+    sortie d'un modèle, qui n'a personne à prévenir ; devant un plan révisé à la main,
+    c'est jeter en silence les fusions et les scissions que la personne vient de faire.
+    Elle doit l'apprendre, et son travail ne doit pas être remplacé (décision de T-058,
+    partagée par la CLI et l'API)."""
     world = _world()
     world.runner.run_analysis("job-1")
     _write_tree_and_docling(world, ["Chapitre un", "Chapitre deux"])
@@ -853,13 +859,12 @@ def test_plan_edit_with_missing_coverage_is_corrected() -> None:
         source=Provenance.EXTRACTED,
     )
 
-    world.runner.revise_plan("job-1", edited)
+    before = _book(world).summary_plan
 
-    book = _book(world)
-    assert book.summary_plan is not None
-    assert book.summary_plan.source is Provenance.MANUAL
-    assert book.summary_plan.corrected is True
-    assert {n for u in book.summary_plan.units for n in u.nodes} == {"n1", "n2"}
+    with pytest.raises(InvalidSummaryPlanError):
+        world.runner.revise_plan("job-1", edited)
+
+    assert _book(world).summary_plan == before
 
 
 def test_plan_can_only_be_revised_during_review() -> None:

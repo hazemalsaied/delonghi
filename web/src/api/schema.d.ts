@@ -221,6 +221,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{slug}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rectify Cover
+         * @description P2-04, P2-05, P2-07, SCH-10: plan a rectification with its parameters.
+         *
+         *     Works the same for a document that came from a batch as for a one-shot one
+         *     (P2-07): the rectification targets a document, never a job mode.
+         */
+        post: operations["rectify_cover_books__slug__cover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/document-kind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Document Kind
+         * @description P3-10, SEQ-05: change the document kind during the review and plan the reruns.
+         */
+        patch: operations["patch_document_kind_books__slug__document_kind_patch"];
+        trace?: never;
+    };
     "/books/{slug}/exports/{export_format}": {
         parameters: {
             query?: never;
@@ -285,6 +328,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{slug}/steps/{step}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun Step
+         * @description STEP-09, ARCH-06: plan the rerun of `step` and invalidate what depends on it.
+         */
+        post: operations["rerun_step_books__slug__steps__step__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/books/{slug}/summaries": {
         parameters: {
             query?: never;
@@ -298,6 +361,54 @@ export interface paths {
          */
         get: operations["list_summaries_books__slug__summaries_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/summary-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Summary Plan */
+        get: operations["get_summary_plan_books__slug__summary_plan_get"];
+        /**
+         * Replace Summary Plan
+         * @description P8-08, P8-05: record a revised plan, or refuse it with `INVALID_SUMMARY_PLAN`.
+         *
+         *     No step runs again: P8 is the last step of sequence A, so there is nothing
+         *     downstream to invalidate and no event to publish.
+         */
+        put: operations["replace_summary_plan_books__slug__summary_plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books/{slug}/toc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Toc
+         * @description §12: the verified table of contents and the URLs of its page images.
+         */
+        get: operations["get_toc_books__slug__toc_get"];
+        /**
+         * Replace Toc
+         * @description SEQ-06, SEQ-05, SEQ-03: record a corrected table of contents and plan P7 and P8.
+         */
+        put: operations["replace_toc_books__slug__toc_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -837,6 +948,18 @@ export interface components {
          */
         CoverOperation: "select_page" | "crop" | "upload" | "isbn";
         /**
+         * CoverPlanned
+         * @description What the client gets back: where to look for the result, not the result.
+         */
+        CoverPlanned: {
+            /** Job Id */
+            job_id: string;
+            /** Scheduled For */
+            scheduled_for: string;
+            /** Step */
+            step: string;
+        };
+        /**
          * CoverRectification
          * @description Manual cover rectification and its parameters (P2-04, P2-05).
          */
@@ -925,6 +1048,10 @@ export interface components {
          * @enum {string}
          */
         DocumentKind: "book" | "article";
+        /** DocumentKindPatch */
+        DocumentKindPatch: {
+            document_kind: components["schemas"]["DocumentKind"];
+        };
         /**
          * DocumentState
          * @description State of a document across sequences A and B (§5.3).
@@ -1245,6 +1372,27 @@ export interface components {
             /** To Pdf Page */
             to_pdf_page: number;
         };
+        /**
+         * PlanInput
+         * @description A plan as a user may revise it: merges, splits and renamings (P8-08).
+         *
+         *     Not a `SummaryPlan`: that model requires a `source`, which is the core's to set.
+         *     Each unit's `tokens` is accepted but recomputed from the structure — a client has no
+         *     reason to count tokens, and a wrong count must not be why a correct plan is refused.
+         */
+        PlanInput: {
+            /** Levels */
+            levels?: components["schemas"]["SummaryLevel"][];
+            /** Rationale */
+            rationale: string;
+            strategy: components["schemas"]["SummaryStrategy"];
+            /** Units */
+            units?: components["schemas"]["SummaryUnit"][];
+        };
+        /** PlanReplacement */
+        PlanReplacement: {
+            plan: components["schemas"]["PlanInput"];
+        };
         /** ProfileCreate */
         ProfileCreate: {
             /**
@@ -1333,6 +1481,17 @@ export interface components {
          * @enum {string}
          */
         RequestStatus: "pending" | "approved" | "rejected";
+        /** RerunPlanned */
+        RerunPlanned: {
+            /** Invalidated */
+            invalidated: string[];
+            /** Job Id */
+            job_id: string;
+            /** Scheduled For */
+            scheduled_for: string;
+            /** Step */
+            step: string;
+        };
         /**
          * ReviewGate
          * @description Validation gate between sequences (SEQ-08).
@@ -1515,11 +1674,60 @@ export interface components {
             title: string;
         };
         /**
+         * TocEntryInput
+         * @description An entry as a user may edit it (UI-14): title, level, printed page, PDF page.
+         *
+         *     Deliberately **not** a `TocEntry`: that model requires a `source`, and a client able
+         *     to send one could pass a hand-typed entry off as an extracted one. The provenance is
+         *     set by the core, and only on the entries that actually changed. `match_score` and
+         *     `matched_text` are P6's own measurements and are not accepted from a client either.
+         */
+        TocEntryInput: {
+            /** Declared Page Raw */
+            declared_page_raw?: string | null;
+            /** @default none */
+            declared_page_system: components["schemas"]["NumberingSystem"];
+            /** Declared Page Value */
+            declared_page_value?: number | null;
+            /** Id */
+            id: string;
+            kind?: components["schemas"]["NodeKind"] | null;
+            /** Level */
+            level: number;
+            /** Pdf Page */
+            pdf_page?: number | null;
+            status?: components["schemas"]["TocEntryStatus"] | null;
+            /** Title */
+            title: string;
+        };
+        /**
          * TocEntryStatus
          * @description Verification status of a table of contents entry (P6-06).
          * @enum {string}
          */
         TocEntryStatus: "verified" | "shifted" | "fuzzy" | "missing";
+        /**
+         * TocPageImage
+         * @description A rendered page of the table of contents, handed over as a signed URL.
+         */
+        TocPageImage: {
+            /** Path */
+            path: string;
+            /** Signed Url */
+            signed_url: string;
+        };
+        /** TocReplacement */
+        TocReplacement: {
+            /** Entries */
+            entries: components["schemas"]["TocEntryInput"][];
+        };
+        /** TocView */
+        TocView: {
+            /** Entries */
+            entries: components["schemas"]["TocEntry"][];
+            /** Page Images */
+            page_images: components["schemas"]["TocPageImage"][];
+        };
         /**
          * Translation
          * @description A translated element, referencing its source (P11-08).
@@ -2098,6 +2306,76 @@ export interface operations {
             };
         };
     };
+    rectify_cover_books__slug__cover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverRectification"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverPlanned"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_document_kind_books__slug__document_kind_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentKindPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_export_books__slug__exports__export_format__get: {
         parameters: {
             query?: never;
@@ -2196,6 +2474,38 @@ export interface operations {
             };
         };
     };
+    rerun_step_books__slug__steps__step__rerun_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                step: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunPlanned"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_summaries_books__slug__summaries_get: {
         parameters: {
             query?: never;
@@ -2214,6 +2524,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Summary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_plan_books__slug__summary_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_summary_plan_books__slug__summary_plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanReplacement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_toc_books__slug__toc_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TocView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_toc_books__slug__toc_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TocReplacement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
                 };
             };
             /** @description Validation Error */

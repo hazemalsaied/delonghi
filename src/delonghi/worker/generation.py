@@ -52,6 +52,7 @@ from delonghi.worker.context import (
     WorkerContext,
     job_ids,
     run_each,
+    scheduled_steps,
     task_share,
     translation_request,
     worker_context,
@@ -67,11 +68,6 @@ def awaits_generation(job: IngestionJob, book: Book) -> bool:
     if book.state is DocumentState.GENERATION_SCHEDULED:
         return True
     return book.state is DocumentState.FAILED and job.sequence is SequenceName.B
-
-
-def scheduled_steps(job: IngestionJob) -> list[str]:
-    """Steps the API or a previous deferral left `scheduled`, in sequence order."""
-    return [entry.step for entry in job.steps if entry.status is StepStatus.SCHEDULED]
 
 
 def _defer(ctx: WorkerContext, job: IngestionJob, book: Book, steps: list[str]) -> SequenceReport:

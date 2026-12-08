@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from delonghi.adapters.registry import gcp_runtime
 from delonghi.core.config import PipelineConfig
 from delonghi.core.container import Ports
-from delonghi.core.models import DocumentState, IngestionJob, StepStatus
+from delonghi.core.models import CoverRectification, DocumentState, IngestionJob, StepStatus
 from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.sequences import SequenceRunner
 from delonghi.core.steps import REGISTRY
@@ -154,3 +154,27 @@ def _int_env(name: str, default: int) -> int:
         return int(raw)
     except ValueError as exc:
         raise ValueError(f"{name} must be an integer, got {raw!r}") from exc
+
+
+def scheduled_steps(job: IngestionJob) -> list[str]:
+    """Steps the API or a previous deferral left `scheduled`, in sequence order.
+
+    Shared by both workers: the API marks what it wants run and publishes an event,
+    and whichever worker wakes up reads the marks off the job (SCH-10).
+    """
+    return [entry.step for entry in job.steps if entry.status is StepStatus.SCHEDULED]
+
+
+def cover_request(job: IngestionJob, step_id: str) -> CoverRectification | None:
+    """P2-04, SCH-10: the cover rectification persisted on `step_id`, if it carries one.
+
+    Same reasoning as `translation_request`: `cover_ops.rectify` is not a `Step`, so the
+    operation the person chose cannot be inferred from the job — it has to be carried on
+    the step itself.
+    """
+    entry = next((s for s in job.steps if s.step == step_id), None)
+    if entry is None or not entry.request:
+        return None
+    if "operation" not in entry.request:
+        return None
+    return CoverRectification.model_validate(entry.request)

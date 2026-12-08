@@ -38,6 +38,11 @@ API_MODULES = [
     "delonghi.api.routes.metadata",
     "delonghi.api.routes.content",
     "delonghi.api.routes.admin_demo",
+    "delonghi.api.routes.cover",
+    "delonghi.api.routes.toc",
+    "delonghi.api.routes.summary_plan",
+    "delonghi.api.routes.document_kind",
+    "delonghi.api.routes.steps",
     "delonghi.api.routes.translations",
     "delonghi.api.routes.artifacts",
     "delonghi.api.routes.usage",
@@ -65,6 +70,15 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.config",
     # NAM-02: reading the XMP title to name the document, not diagnosing it.
     "delonghi.core.pdf_metadata",
+    # T-058: the review edits. `review_edits` records a correction — guards, the
+    # artifact the next step reads, the document, and the steps to run again — without
+    # running anything, so the API, the CLI and the worker share one rule. It pulls in
+    # `artifacts` (JSON through the `Storage` port) and `plan.invariants` (arithmetic
+    # over the structure, hence `tokens`/`tiktoken`). None of them runs a step or calls
+    # a provider.
+    "delonghi.core.review_edits",
+    "delonghi.core.artifacts",
+    "delonghi.core.plan",
 )
 
 # `delonghi.core.steps` is allowed only as the package itself, never by prefix: its

@@ -669,6 +669,30 @@
         "title": "CoverOperation",
         "type": "string"
       },
+      "CoverPlanned": {
+        "description": "What the client gets back: where to look for the result, not the result.",
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "scheduled_for": {
+            "title": "Scheduled For",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "step",
+          "scheduled_for"
+        ],
+        "title": "CoverPlanned",
+        "type": "object"
+      },
       "CoverRectification": {
         "additionalProperties": false,
         "description": "Manual cover rectification and its parameters (P2-04, P2-05).",
@@ -879,6 +903,18 @@
         ],
         "title": "DocumentKind",
         "type": "string"
+      },
+      "DocumentKindPatch": {
+        "properties": {
+          "document_kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          }
+        },
+        "required": [
+          "document_kind"
+        ],
+        "title": "DocumentKindPatch",
+        "type": "object"
       },
       "DocumentState": {
         "description": "State of a document across sequences A and B (§5.3).",
@@ -1761,6 +1797,50 @@
         "title": "OffsetSegment",
         "type": "object"
       },
+      "PlanInput": {
+        "description": "A plan as a user may revise it: merges, splits and renamings (P8-08).\n\nNot a `SummaryPlan`: that model requires a `source`, which is the core's to set.\nEach unit's `tokens` is accepted but recomputed from the structure — a client has no\nreason to count tokens, and a wrong count must not be why a correct plan is refused.",
+        "properties": {
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryLevel"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SummaryStrategy"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryUnit"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "strategy",
+          "rationale"
+        ],
+        "title": "PlanInput",
+        "type": "object"
+      },
+      "PlanReplacement": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlanInput"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "PlanReplacement",
+        "type": "object"
+      },
       "ProfileCreate": {
         "properties": {
           "glossary": {
@@ -2003,6 +2083,37 @@
         ],
         "title": "RequestStatus",
         "type": "string"
+      },
+      "RerunPlanned": {
+        "properties": {
+          "invalidated": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Invalidated",
+            "type": "array"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "scheduled_for": {
+            "title": "Scheduled For",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "step",
+          "scheduled_for",
+          "invalidated"
+        ],
+        "title": "RerunPlanned",
+        "type": "object"
       },
       "ReviewGate": {
         "description": "Validation gate between sequences (SEQ-08).",
@@ -2465,6 +2576,89 @@
         "title": "TocEntry",
         "type": "object"
       },
+      "TocEntryInput": {
+        "description": "An entry as a user may edit it (UI-14): title, level, printed page, PDF page.\n\nDeliberately **not** a `TocEntry`: that model requires a `source`, and a client able\nto send one could pass a hand-typed entry off as an extracted one. The provenance is\nset by the core, and only on the entries that actually changed. `match_score` and\n`matched_text` are P6's own measurements and are not accepted from a client either.",
+        "properties": {
+          "declared_page_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Page Raw"
+          },
+          "declared_page_system": {
+            "$ref": "#/components/schemas/NumberingSystem",
+            "default": "none"
+          },
+          "declared_page_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Page Value"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "pdf_page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Page"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TocEntryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "level"
+        ],
+        "title": "TocEntryInput",
+        "type": "object"
+      },
       "TocEntryStatus": {
         "description": "Verification status of a table of contents entry (P6-06).",
         "enum": [
@@ -2475,6 +2669,65 @@
         ],
         "title": "TocEntryStatus",
         "type": "string"
+      },
+      "TocPageImage": {
+        "description": "A rendered page of the table of contents, handed over as a signed URL.",
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "signed_url": {
+            "title": "Signed Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "signed_url"
+        ],
+        "title": "TocPageImage",
+        "type": "object"
+      },
+      "TocReplacement": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TocEntryInput"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "TocReplacement",
+        "type": "object"
+      },
+      "TocView": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TocEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "page_images": {
+            "items": {
+              "$ref": "#/components/schemas/TocPageImage"
+            },
+            "title": "Page Images",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries",
+          "page_images"
+        ],
+        "title": "TocView",
+        "type": "object"
       },
       "Translation": {
         "additionalProperties": false,
@@ -3462,6 +3715,112 @@
         ]
       }
     },
+    "/books/{slug}/cover": {
+      "post": {
+        "description": "P2-04, P2-05, P2-07, SCH-10: plan a rectification with its parameters.\n\nWorks the same for a document that came from a batch as for a one-shot one\n(P2-07): the rectification targets a document, never a job mode.",
+        "operationId": "rectify_cover_books__slug__cover_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverRectification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverPlanned"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rectify Cover",
+        "tags": [
+          "cover"
+        ]
+      }
+    },
+    "/books/{slug}/document-kind": {
+      "patch": {
+        "description": "P3-10, SEQ-05: change the document kind during the review and plan the reruns.",
+        "operationId": "patch_document_kind_books__slug__document_kind_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentKindPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Document Kind",
+        "tags": [
+          "document-kind"
+        ]
+      }
+    },
     "/books/{slug}/exports/{export_format}": {
       "get": {
         "description": "P13-01, NFR-20: a time-limited signed URL for one export, never its bytes.\n\nA format that was not enabled for this document has no artifact, and answers 404:\na URL pointing at nothing would fail later, in the browser, with nothing to explain\nwhy.",
@@ -3615,6 +3974,58 @@
         ]
       }
     },
+    "/books/{slug}/steps/{step}/rerun": {
+      "post": {
+        "description": "STEP-09, ARCH-06: plan the rerun of `step` and invalidate what depends on it.",
+        "operationId": "rerun_step_books__slug__steps__step__rerun_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "step",
+            "required": true,
+            "schema": {
+              "title": "Step",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RerunPlanned"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rerun Step",
+        "tags": [
+          "steps"
+        ]
+      }
+    },
     "/books/{slug}/summaries": {
       "get": {
         "description": "§12: the summaries of the document, as P9 recorded them.",
@@ -3659,6 +4070,193 @@
         "summary": "List Summaries",
         "tags": [
           "content"
+        ]
+      }
+    },
+    "/books/{slug}/summary-plan": {
+      "get": {
+        "operationId": "get_summary_plan_books__slug__summary_plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Summary Plan",
+        "tags": [
+          "summary-plan"
+        ]
+      },
+      "put": {
+        "description": "P8-08, P8-05: record a revised plan, or refuse it with `INVALID_SUMMARY_PLAN`.\n\nNo step runs again: P8 is the last step of sequence A, so there is nothing\ndownstream to invalidate and no event to publish.",
+        "operationId": "replace_summary_plan_books__slug__summary_plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReplacement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Summary Plan",
+        "tags": [
+          "summary-plan"
+        ]
+      }
+    },
+    "/books/{slug}/toc": {
+      "get": {
+        "description": "§12: the verified table of contents and the URLs of its page images.",
+        "operationId": "get_toc_books__slug__toc_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TocView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Toc",
+        "tags": [
+          "toc"
+        ]
+      },
+      "put": {
+        "description": "SEQ-06, SEQ-05, SEQ-03: record a corrected table of contents and plan P7 and P8.",
+        "operationId": "replace_toc_books__slug__toc_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TocReplacement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Toc",
+        "tags": [
+          "toc"
         ]
       }
     },
