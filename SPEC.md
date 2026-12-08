@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.14.0 |
+| Version | 1.15.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-07 |
 | Auteur | Hazem AL SAIED |
@@ -670,6 +670,7 @@ runs/{slug}/
 | SCH-07 | Le mode par défaut DOIT être `off_peak` pour les jobs Batch et `now` pour les jobs One Shot. |
 | SCH-08 | Un utilisateur `batch` DOIT pouvoir forcer l'exécution immédiate d'un job planifié (« urgent »). |
 | SCH-09 | En mode local, la CLI DOIT accepter `--llm-schedule off-peak` : elle DOIT alors afficher l'heure de reprise et PEUT attendre la fenêtre (option `--wait`) ou s'arrêter en laissant les étapes `scheduled`. |
+| SCH-10 | Une étape différée DOIT être reprise avec les paramètres de la demande qui l'a créée. |
 
 ---
 
@@ -929,7 +930,9 @@ limits:
 
 **Chunk** : voir P12-05.
 
-**IngestionJob** : `id`, `slug`, `version`, `user_id`, `mode` (`oneshot`, `batch`), `batch_id`, `config`, `llm_schedule`, `review_gate`, `status`, `sequence` (`A`, `B`), `steps[]` (`step`, `status`, `scheduled_for`, `started_at`, `ended_at`, `artifact_uris[]`, `error`), `created_at`.
+**IngestionJob** : `id`, `slug`, `version`, `user_id`, `mode` (`oneshot`, `batch`), `batch_id`, `config`, `llm_schedule`, `review_gate`, `status`, `sequence` (`A`, `B`), `steps[]` (`step`, `status`, `scheduled_for`, `started_at`, `ended_at`, `artifact_uris[]`, `error`, `request`), `created_at`.
+
+`request` porte les paramètres de la demande qui a créé l'étape, quand elle en a (par exemple le nœud, la langue et le profil d'une traduction ponctuelle, P11-07). Il est vide pour une étape exécutée dans le cours normal d'une séquence. C'est ce qui permet de reprendre une étape différée avec les paramètres demandés (SCH-10).
 
 **IngestionRequest** : `id`, `user_id`, `upload_uri`, `config`, `rights_declaration` (texte et horodatage), `status` (`pending`, `approved`, `rejected`), `admin_comment`, `job_id`.
 
@@ -1197,3 +1200,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.12.0 | 2026-12-03 | H. AL SAIED | `lxml` (requis par P13-05) autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI, sans port dédié ; DEC-30 et ADR-030 |
 | 1.13.0 | 2026-12-07 | H. AL SAIED | Configuration par défaut modifiable par l'`admin` persistée comme entité `AdminDefaults` singleton dans `StateStore` (DATA-13, DATA-11 et §14.2 étendus), nécessaire à `GET`/`PUT /admin/config` (§12) ; précédence de fusion précisée (référence < `AdminDefaults` < preset < requête) ; les presets restent des fichiers (CFG-05), non modifiables par l'API ; suit ADR-006, sans nouvel ADR |
 | 1.14.0 | 2026-12-07 | H. AL SAIED | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API appelant `jobs:run` (DEC-31, ADR-031) : nouvelle exigence API-06 (jeton OIDC du compte de service de la souscription, jamais de jeton Firebase, aucune étape exécutée, traitement idempotent), route `POST /internal/pubsub/{event}` ajoutée au §12, et API-02 amendée pour renvoyer à cette exception — un jeton OIDC Google n'étant pas un jeton Firebase, le mécanisme la contredisait tel qu'écrit |
+| 1.15.0 | 2026-12-08 | H. AL SAIED | Champ `request` sur `steps[]` (§14.2) et nouvelle exigence SCH-10 : une étape différée DOIT être reprise avec les paramètres de la demande qui l'a créée. Sans support de données, SCH-03 (report obligatoire d'une étape appelant un modèle en heures pleines), SCH-05 (reprise par Cloud Scheduler) et P11-07 (traduction d'un nœud vers une langue et un profil choisis) étaient satisfaisables séparément mais pas ensemble : une traduction ponctuelle demandée sur un job `off_peak` perdait sa cible au report et facturait une passe complète vers les langues par défaut |
