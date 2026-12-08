@@ -5,7 +5,8 @@
     "library": "Bibliothèque",
     "loading": "Chargement…",
     "error": "Le chargement a échoué.",
-    "actionFailed": "L'action a été refusée :"
+    "actionFailed": "L'action a été refusée :",
+    "adminOnly": "Cet écran est réservé aux administrateurs."
   },
   "auth": {
     "signIn": "Se connecter avec Google",
@@ -319,6 +320,89 @@
       "done": "Terminée",
       "failed": "En échec",
       "skipped": "Non applicable"
+    }
+  },
+  "admin": {
+    "requests": {
+      "title": "Demandes d'ingestion",
+      "empty": "Aucune demande n'attend de décision.",
+      "status": {
+        "pending": "En attente de décision",
+        "approved": "Approuvée",
+        "rejected": "Refusée"
+      },
+      "job": "Voir le suivi du job",
+      "declaredAt": "Déclarée le",
+      "preset": "Preset appliqué",
+      "noPreset": "Aucun preset",
+      "config": "Configuration du job créé",
+      "approve": "Approuver",
+      "reason": "Motif du refus",
+      "reject": "Refuser"
+    },
+    "users": {
+      "title": "Utilisateurs, rôles et quotas",
+      "role": "Rôle",
+      "roles": {
+        "viewer": "Visiteur — documents de démonstration seulement",
+        "tester": "Testeur — dépose des demandes à valider",
+        "oneshot": "Dépôt unitaire — lance un document à la fois",
+        "batch": "Lots — lance plusieurs documents et les valide ensemble",
+        "admin": "Administrateur — gère les comptes et la plateforme"
+      },
+      "disabled": "Compte désactivé",
+      "selfLocked": "Votre propre compte : rôle et activation verrouillés.",
+      "saveQuotas": "Enregistrer les quotas",
+      "quotas": {
+        "pages": "Pages par mois",
+        "cost": "Coût par mois (USD)",
+        "pending": "Demandes en attente"
+      }
+    },
+    "defaults": {
+      "title": "Configuration par défaut",
+      "presets": "Presets livrés",
+      "presetsHint": "Les presets sont des fichiers livrés avec l'application : ils ne s'éditent pas ici.",
+      "noPresets": "Aucun preset n'est servi.",
+      "fragment": "Réglages par défaut de la plateforme",
+      "fragmentHint": "Ces réglages s'appliquent sous le preset et sous les réglages d'un dépôt.",
+      "replaceWarning": "Enregistrer remplace les réglages par défaut en vigueur : ce qui n'est pas resaisi ici est effacé.",
+      "refused": "Les réglages ont été refusés :",
+      "save": "Enregistrer les réglages par défaut",
+      "effective": "Configuration en vigueur"
+    },
+    "profiles": {
+      "title": "Profils de traduction partagés",
+      "empty": "Aucun profil de traduction n'existe.",
+      "isShared": "Partagé",
+      "isPersonal": "Personnel",
+      "edit": "Modifier",
+      "create": "Créer un profil partagé",
+      "identifier": "Identifiant",
+      "name": "Nom",
+      "model": "Modèle",
+      "shared": "Partagé avec tous les utilisateurs",
+      "instructions": "Consignes de traduction",
+      "save": "Enregistrer le profil"
+    },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "noData": "Donnée indisponible",
+      "errorRate": "Taux d'erreur des étapes",
+      "pages": "Pages traitées",
+      "manualToc": "Entrées de table des matières corrigées à la main",
+      "visionFallback": "Pages extraites par repli vision",
+      "byState": "Documents par statut",
+      "byStep": "Durée cumulée par étape (secondes)",
+      "totalSeconds": "Cumul",
+      "average": "Moyenne",
+      "runs": "Exécutions chronométrées par étape",
+      "costByDocument": "Coût par document (USD)",
+      "costByModel": "Coût par modèle (USD)",
+      "costByMonth": "Coût par mois (USD)",
+      "stale": "Documents en attente de validation depuis trop longtemps",
+      "staleHint": "Au-delà du délai configuré, une validation humaine n'est jamais venue : la génération n'a pas démarré.",
+      "noStale": "Aucun document n'attend sa validation depuis trop longtemps."
     }
   }
 }

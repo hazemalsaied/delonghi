@@ -105,6 +105,25 @@ def stale_documents(store: StateStore, *, now: datetime, stale_after_days: int) 
     return stale
 
 
+def vision_fallback_pages(storage: Storage, slug: str, version: int) -> tuple[int, int]:
+    """Pages reprocessed by the `VisionProvider`, out of the pages P5 extracted (P5-11).
+
+    The flag is per page (`PageText.ocr_fallback`) and P5 persists it in
+    `05_extract/pages.jsonl`, the same file `review_summary` reads for the
+    low-confidence pages — so NFR-41's share needs no new field.
+
+    The denominator is the number of **extracted** pages, not `Book.page_count`: a
+    document whose P5 has not run has no extracted page, and counting its pages would
+    make the share fall with every new upload, as if the vision fallback were receding.
+    A document without the artefact therefore contributes nothing at all.
+    """
+    try:
+        pages = read_jsonl(storage, paths.step_file(slug, version, "P5", "pages.jsonl"), PageText)
+    except ArtifactNotFoundError:
+        return 0, 0
+    return sum(1 for page in pages if page.ocr_fallback), len(pages)
+
+
 class ReviewSummary(CoreModel):
     """Everything a human reviews before validating a document (`delonghi review`)."""
 

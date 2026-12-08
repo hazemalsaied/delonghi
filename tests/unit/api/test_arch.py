@@ -88,6 +88,11 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.review_edits",
     "delonghi.core.artifacts",
     "delonghi.core.plan",
+    # T-050 : les journaux structurés (NFR-40). `log_context` lie le document et le job
+    # sur les lignes qu'une route émet ; `configure_logging` installe le formateur au
+    # point d'entrée. Du `logging` de la bibliothèque standard et un `ContextVar` :
+    # aucune étape, aucun appel de modèle, aucun port.
+    "delonghi.core.logging",
 )
 
 # `delonghi.core.steps` is allowed only as the package itself, never by prefix: its

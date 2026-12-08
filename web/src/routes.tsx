@@ -15,6 +15,16 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
+import {
+  useAdminConfig,
+  useApproveRequest,
+  useDashboard,
+  useRejectRequest,
+  useRequests,
+  useSaveAdminConfig,
+  useUpdateUser,
+  useUsers,
+} from "@/api/admin";
 import { useBatch, useBatches, useValidateBatch } from "@/api/batches";
 import { useBook, useBooks, useReaderArtifacts } from "@/api/books";
 import { useMe, useSubmitIngestion } from "@/api/ingestion";
@@ -36,7 +46,12 @@ import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
 import { atLeast } from "@/lib/roles";
 import { Book } from "@/pages/Book";
+import { Config } from "@/pages/admin/Config";
 import { Cover } from "@/pages/Cover";
+import { Dashboard } from "@/pages/admin/Dashboard";
+import { Requests } from "@/pages/admin/Requests";
+import { SharedProfiles } from "@/pages/admin/SharedProfiles";
+import { Users } from "@/pages/admin/Users";
 import {
   usePatchDocumentKind,
   useReplaceSummaryPlan,
@@ -471,6 +486,172 @@ function JobRoute() {
   );
 }
 
+/**
+ * L'administration n'est offerte qu'au rôle `admin` (ROLE-05).
+ *
+ * Les routes `/admin/*` exigent de toute façon ce rôle côté serveur : ce qui se décide
+ * ici est seulement ce que l'interface **propose**. Offrir un écran dont chaque lecture
+ * répondrait 403 est un piège à clics, et l'erreur affichée ne dirait pas pourquoi.
+ *
+ * Le rôle vient de `GET /me`, jamais d'un jeton décodé dans le front (API-02), et la
+ * comparaison passe par `atLeast` : les rôles sont cumulatifs (ROLE-10), et une égalité
+ * écrite en dur casserait au premier rôle ajouté au-dessus d'`admin`.
+ */
+function AdminOnly({ children }: { children: ReactNode }) {
+  const t = useT();
+  const me = useMe();
+
+  if (me.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (me.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (!atLeast(me.data?.role, "admin")) {
+    return (
+      <div data-admin-forbidden>
+        <Status>{t("app.adminOnly")}</Status>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
+/** Volet « demandes » (UI-21) : les demandes, et les noms de leurs demandeurs. */
+function RequestsRoute() {
+  const t = useT();
+  const requests = useRequests();
+  // Les utilisateurs servent à nommer les demandeurs : leur absence ne doit pas masquer
+  // la file, qui est la seule chose qu'un `tester` attend.
+  const users = useUsers();
+  const approve = useApproveRequest();
+  const reject = useRejectRequest();
+
+  if (requests.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (requests.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (requests.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[approve.error ?? null, reject.error ?? null]} />
+      <Requests
+        requests={requests.data}
+        users={users.data ?? []}
+        presets={presets}
+        configSchema={configSchema}
+        onApprove={(id, body) => approve.mutate({ id, body })}
+        onReject={(id, reason) => reject.mutate({ id, reason })}
+      />
+    </>
+  );
+}
+
+/** Volet « utilisateurs, rôles et quotas » (UI-21, ROLE-14). */
+function UsersRoute() {
+  const t = useT();
+  const users = useUsers();
+  const me = useMe();
+  const update = useUpdateUser();
+
+  if (users.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (users.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (users.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[update.error ?? null]} />
+      <Users
+        users={users.data}
+        currentUserId={me.data?.id ?? ""}
+        onUpdate={(id, patch) => update.mutate({ id, patch })}
+      />
+    </>
+  );
+}
+
+/** Volet « configuration par défaut et presets » (UI-21, DATA-13, CFG-05). */
+function AdminConfigRoute() {
+  const t = useT();
+  const view = useAdminConfig();
+  const save = useSaveAdminConfig();
+
+  if (view.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (view.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (view.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  // Le refus est passé à l'écran, qui le montre sans perdre l'édition : rien n'est
+  // persisté par un `PUT` refusé.
+  return (
+    <Config
+      config={view.data.config}
+      presets={view.data.presets}
+      configSchema={configSchema}
+      error={save.error ?? null}
+      onSave={save.mutate}
+    />
+  );
+}
+
+/** Volet « profils partagés » (UI-21, ROLE-05). */
+function SharedProfilesRoute() {
+  const t = useT();
+  const profiles = useTranslationProfiles();
+  const create = useCreateProfile();
+  const update = useUpdateProfile();
+
+  if (profiles.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (profiles.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (profiles.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[create.error ?? null, update.error ?? null]} />
+      <SharedProfiles
+        profiles={profiles.data}
+        onCreate={create.mutate}
+        onUpdate={(id, patch) => update.mutate({ id, patch })}
+      />
+    </>
+  );
+}
+
+/** Volet « tableau de bord » (UI-21, NFR-41, SEQ-11). */
+function DashboardRoute() {
+  const t = useT();
+  const dashboard = useDashboard();
+
+  if (dashboard.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (dashboard.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (dashboard.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return <Dashboard dashboard={dashboard.data} />;
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -488,6 +669,50 @@ export function AppRoutes() {
       <Route path="/batches" element={<BatchesRoute />} />
       <Route path="/batches/:batchId/review" element={<BatchReviewRoute />} />
       <Route path="/translation-profiles" element={<TranslationProfilesRoute />} />
+
+      {/* Un volet par URL (UI-01) : chaque écran d'administration est partageable et
+          rechargeable, et une erreur sur l'un n'emporte pas les autres. */}
+      <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <AdminOnly>
+            <DashboardRoute />
+          </AdminOnly>
+        }
+      />
+      <Route
+        path="/admin/requests"
+        element={
+          <AdminOnly>
+            <RequestsRoute />
+          </AdminOnly>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <AdminOnly>
+            <UsersRoute />
+          </AdminOnly>
+        }
+      />
+      <Route
+        path="/admin/config"
+        element={
+          <AdminOnly>
+            <AdminConfigRoute />
+          </AdminOnly>
+        }
+      />
+      <Route
+        path="/admin/profiles"
+        element={
+          <AdminOnly>
+            <SharedProfilesRoute />
+          </AdminOnly>
+        }
+      />
     </Routes>
   );
 }

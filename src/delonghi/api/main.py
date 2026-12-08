@@ -19,6 +19,7 @@ from fastapi import FastAPI
 
 from delonghi.api.app import ApiDeps, create_app
 from delonghi.api.auth import FirebaseTokenVerifier
+from delonghi.core.logging import configure_logging
 
 CHECKOUT_PRESETS = Path(__file__).resolve().parents[3] / "config" / "presets"
 """CFG-05: fallback for a source checkout only.
@@ -74,5 +75,12 @@ def build_deps() -> ApiDeps:
 
 
 def create() -> FastAPI:
-    """Application factory: `uvicorn delonghi.api.main:create --factory`."""
+    """Application factory: `uvicorn delonghi.api.main:create --factory`.
+
+    NFR-40: the JSON handler is installed here, before the ports are assembled, so
+    that a failure to assemble them is itself reported as a structured line. Doing
+    it in the factory rather than at import keeps the module importable without
+    touching the process's logging — which is what makes it testable.
+    """
+    configure_logging()
     return create_app(build_deps())

@@ -33,6 +33,7 @@ from delonghi.core.errors import (
     NothingToGenerateError,
     UnsupportedLanguageError,
 )
+from delonghi.core.logging import configure_logging, log_context
 from delonghi.core.models import (
     Book,
     DocumentState,
@@ -73,7 +74,7 @@ def awaits_generation(job: IngestionJob, book: Book) -> bool:
 def _defer(ctx: WorkerContext, job: IngestionJob, book: Book, steps: list[str]) -> SequenceReport:
     scheduled_for = resume_time(ctx.ports.pricing_grid, ctx.ports.clock.now())  # type: ignore[arg-type]
     mark_scheduled(ctx.ports.state_store, job, steps, scheduled_for)  # type: ignore[arg-type]
-    _LOGGER.info("deferred %s of %s to %s", steps, job.id, scheduled_for)
+    _LOGGER.info("deferred %s to %s", steps, scheduled_for)
     return SequenceReport(state=book.state, alerts=book.validation.alerts)
 
 
@@ -94,38 +95,43 @@ def generate_or_defer(ctx: WorkerContext, job_id: str) -> SequenceReport:
     if book is None:
         raise JobNotFoundError(f"job {job_id!r} points at the unknown document {job.slug!r}")
 
-    if awaits_generation(job, book):
-        if _should_defer(ctx, job):
-            return _defer(ctx, job, book, steps_to_defer(SEQUENCE_B))
-        return ctx.runner.run_generation(job_id)
+    # NFR-40: the document is bound here, around everything this job does. The work
+    # that is not a `Step` — a cover rectification, a deferral, an ad-hoc
+    # translation — is journalled outside the orchestrator, so without this the
+    # failure of one document would not be findable by its `slug`.
+    with log_context(slug=job.slug):
+        if awaits_generation(job, book):
+            if _should_defer(ctx, job):
+                return _defer(ctx, job, book, steps_to_defer(SEQUENCE_B))
+            return ctx.runner.run_generation(job_id)
 
-    targeted = scheduled_steps(job)
-    if not targeted:
-        raise NothingToGenerateError(
-            f"job {job_id!r} has nothing to generate: {book.slug} is {book.state.value} "
-            "and no step is scheduled"
-        )
-    # SCH-04 forbids deferring a step that is not billed by window, so only the
-    # billed subset is ever postponed; if none is billed, the work runs now.
-    billed = steps_to_defer(targeted)
-    if billed and _should_defer(ctx, job):
-        return _defer(ctx, job, book, billed)
+        targeted = scheduled_steps(job)
+        if not targeted:
+            raise NothingToGenerateError(
+                f"job {job_id!r} has nothing to generate: {book.slug} is {book.state.value} "
+                "and no step is scheduled"
+            )
+        # SCH-04 forbids deferring a step that is not billed by window, so only the
+        # billed subset is ever postponed; if none is billed, the work runs now.
+        billed = steps_to_defer(targeted)
+        if billed and _should_defer(ctx, job):
+            return _defer(ctx, job, book, billed)
 
-    request = translation_request(job, TRANSLATION_STEP)
-    if request is not None and targeted == [TRANSLATION_STEP]:
-        outcomes = _translate_one_target(ctx, job, request)
-    else:
-        # GEN-12: a step runs in isolation from the artifacts of the previous ones.
-        outcomes = ctx.runner.orchestrator.run_steps(job_id, targeted)
-        _LOGGER.info("re-ran %s of %s on %s", targeted, job_id, book.slug)
+        request = translation_request(job, TRANSLATION_STEP)
+        if request is not None and targeted == [TRANSLATION_STEP]:
+            outcomes = _translate_one_target(ctx, job, request)
+        else:
+            # GEN-12: a step runs in isolation from the artifacts of the previous ones.
+            outcomes = ctx.runner.orchestrator.run_steps(job_id, targeted)
+            _LOGGER.info("re-ran %s", targeted)
 
-    # Only regenerate when the targeted work succeeded: a dependent of a `failed`
-    # step cannot run anyway (its dependency is unsatisfied), and trying would
-    # replace a precise failure with a confusing one.
-    if all(outcome.status is not StepStatus.FAILED for outcome in outcomes):
-        outcomes += _regenerate_downstream(ctx, job_id, targeted)
-    book = store.get_book(job.slug) or book
-    return SequenceReport(state=book.state, outcomes=outcomes, alerts=book.validation.alerts)
+        # Only regenerate when the targeted work succeeded: a dependent of a `failed`
+        # step cannot run anyway (its dependency is unsatisfied), and trying would
+        # replace a precise failure with a confusing one.
+        if all(outcome.status is not StepStatus.FAILED for outcome in outcomes):
+            outcomes += _regenerate_downstream(ctx, job_id, targeted)
+        book = store.get_book(job.slug) or book
+        return SequenceReport(state=book.state, outcomes=outcomes, alerts=book.validation.alerts)
 
 
 def _translate_one_target(
@@ -257,5 +263,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    configure_logging()
     sys.exit(main())

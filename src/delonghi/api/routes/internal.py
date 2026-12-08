@@ -24,6 +24,7 @@ from pydantic import BaseModel, ValidationError
 from delonghi.api.auth import get_deps
 from delonghi.api.errors import APIError
 from delonghi.core.events import GENERATION_REQUESTED, INGESTION_REQUESTED
+from delonghi.core.logging import log_context
 from delonghi.core.ports import Event
 
 router = APIRouter(prefix="/internal", tags=["internal"])
@@ -138,50 +139,57 @@ def trigger(
 ) -> TriggerResult:
     envelope = _decode(body)
 
-    if envelope.event != event:
-        raise APIError(
-            422,
-            "VALIDATION_ERROR",
-            f"route is {event!r} but the envelope carries {envelope.event!r}",
-        )
+    # NFR-40: the document and the job are bound onto every line emitted from here,
+    # rather than interpolated into each message. An ignored event or a failed launch
+    # is then findable by `slug` or by `job_id`, which is how one looks for it.
+    with log_context(slug=envelope.slug):
+        if envelope.event != event:
+            raise APIError(
+                422,
+                "VALIDATION_ERROR",
+                f"route is {event!r} but the envelope carries {envelope.event!r}",
+            )
 
-    sequence = EVENT_SEQUENCE.get(envelope.event)
-    if sequence is None:
-        # Acknowledge, so Pub/Sub stops redelivering an event nothing acts on.
-        _LOGGER.info("ignored %s for %s", envelope.event, envelope.slug)
-        return TriggerResult(status="ignored")
+        sequence = EVENT_SEQUENCE.get(envelope.event)
+        if sequence is None:
+            # Acknowledge, so Pub/Sub stops redelivering an event nothing acts on.
+            _LOGGER.info("ignored event %s", envelope.event)
+            return TriggerResult(status="ignored")
 
-    job_id = envelope.payload.get("job_id")
-    if not isinstance(job_id, str) or not job_id:
-        raise APIError(422, "VALIDATION_ERROR", f"{envelope.event} carries no job_id")
+        job_id = envelope.payload.get("job_id")
+        if not isinstance(job_id, str) or not job_id:
+            raise APIError(422, "VALIDATION_ERROR", f"{envelope.event} carries no job_id")
 
-    if deps.state_store.get_job(job_id) is None:
-        # Acknowledge rather than retry: the job was purged, or never existed, and
-        # launching would pay for an execution that has nothing to process.
-        _LOGGER.warning("ignored %s: no job %s", envelope.event, job_id)
-        return TriggerResult(status="ignored")
+        with log_context(job_id=job_id):
+            if deps.state_store.get_job(job_id) is None:
+                # Acknowledge rather than retry: the job was purged, or never existed, and
+                # launching would pay for an execution that has nothing to process.
+                _LOGGER.warning("ignored event %s: the job no longer exists", envelope.event)
+                return TriggerResult(status="ignored")
 
-    if _already_handled(deps, body.message.messageId):
-        _LOGGER.info("job %s already started, ignoring %s", job_id, body.message.messageId)
-        return TriggerResult(status="already-started")
+            if _already_handled(deps, body.message.messageId):
+                _LOGGER.info("job already started, ignoring delivery %s", body.message.messageId)
+                return TriggerResult(status="already-started")
 
-    # Only the job ids travel here. A one-off translation's parameters live on the
-    # `JobStep` (SCH-10), so they survive an off-peak deferral, which an override
-    # would not: the Cloud Scheduler resume never sees this request.
-    env = {"DELONGHI_JOB_IDS": job_id}
+            # Only the job ids travel here. A one-off translation's parameters live on the
+            # `JobStep` (SCH-10), so they survive an off-peak deferral, which an override
+            # would not: the Cloud Scheduler resume never sees this request.
+            env = {"DELONGHI_JOB_IDS": job_id}
 
-    job_name = deps.worker_jobs.get(sequence)
-    if not job_name:
-        raise APIError(500, "TRIGGER_UNCONFIGURED", f"no Cloud Run job for {sequence!r}")
-    if deps.job_launcher is None:
-        raise APIError(500, "TRIGGER_UNCONFIGURED", "no job launcher is configured")
+            job_name = deps.worker_jobs.get(sequence)
+            if not job_name:
+                raise APIError(500, "TRIGGER_UNCONFIGURED", f"no Cloud Run job for {sequence!r}")
+            if deps.job_launcher is None:
+                raise APIError(500, "TRIGGER_UNCONFIGURED", "no job launcher is configured")
 
-    execution = deps.job_launcher.launch(job_name, args=[f"delonghi.worker.{sequence}"], env=env)
-    # Remembered only after a successful launch, so a failed one is still retried.
-    # A Cloud Run Job takes seconds to start and set its own status, while the
-    # subscription's `minimum_backoff` is 10s: without this marker a redelivery in
-    # that window would start a second, concurrent execution, re-running the
-    # model-calling steps and doubling their cost (USE-06, NFR-01).
-    _remember(deps, body.message.messageId)
-    _LOGGER.info("%s started %s for job %s", caller, job_name, job_id)
-    return TriggerResult(status="started", execution=execution)
+            execution = deps.job_launcher.launch(
+                job_name, args=[f"delonghi.worker.{sequence}"], env=env
+            )
+            # Remembered only after a successful launch, so a failed one is still retried.
+            # A Cloud Run Job takes seconds to start and set its own status, while the
+            # subscription's `minimum_backoff` is 10s: without this marker a redelivery in
+            # that window would start a second, concurrent execution, re-running the
+            # model-calling steps and doubling their cost (USE-06, NFR-01).
+            _remember(deps, body.message.messageId)
+            _LOGGER.info("%s started %s", caller, job_name)
+            return TriggerResult(status="started", execution=execution)

@@ -926,6 +926,17 @@
             },
             "title": "Runs By Step",
             "type": "object"
+          },
+          "stale_awaiting_validation": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stale Awaiting Validation",
+            "type": "array"
+          },
+          "vision_fallback_ratio": {
+            "title": "Vision Fallback Ratio",
+            "type": "number"
           }
         },
         "required": [
@@ -937,7 +948,9 @@
           "runs_by_step",
           "error_rate",
           "pages_processed",
-          "manual_toc_ratio"
+          "manual_toc_ratio",
+          "vision_fallback_ratio",
+          "stale_awaiting_validation"
         ],
         "title": "Dashboard",
         "type": "object"

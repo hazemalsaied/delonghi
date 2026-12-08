@@ -27,6 +27,7 @@ from delonghi.core.errors import (
     JobNotFoundError,
     UnknownStepError,
 )
+from delonghi.core.logging import log_context
 from delonghi.core.models import IngestionJob, JobStep, StepError, StepStatus
 from delonghi.core.models.base import CoreModel
 from delonghi.core.prompts import PromptRegistry
@@ -120,10 +121,15 @@ class Orchestrator:
             ports=self.ports,
             prompts=self.prompts,
         )
+        # NFR-40: the four fields are bound here and nowhere else — this is the only
+        # place where the document, its version, the job and the step are all known.
+        # Everything the step logs, including the libraries it calls, inherits them,
+        # and the quota refusal below is logged with them too.
         try:
-            if self.quota_guard is not None and step_id in MODEL_STEPS:
-                self.quota_guard.check_cost(job.user_id, now=self.ports.clock.now())
-            result = step.run(context)
+            with log_context(slug=job.slug, version=job.version, job_id=job.id, step=step_id):
+                if self.quota_guard is not None and step_id in MODEL_STEPS:
+                    self.quota_guard.check_cost(job.user_id, now=self.ports.clock.now())
+                result = step.run(context)
         except Exception as exc:
             error = StepError(
                 code=exc.code if isinstance(exc, DelonghiError) else UNEXPECTED_ERROR,

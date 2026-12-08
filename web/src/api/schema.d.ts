@@ -1098,6 +1098,10 @@ export interface components {
             runs_by_step: {
                 [key: string]: number;
             };
+            /** Stale Awaiting Validation */
+            stale_awaiting_validation: string[];
+            /** Vision Fallback Ratio */
+            vision_fallback_ratio: number;
         };
         /**
          * DeclarationBody

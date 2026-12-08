@@ -15,13 +15,16 @@ Aucun appel réseau (QA-06) : `FakeOidcVerifier` et `FakeJobLauncher`
 from __future__ import annotations
 
 import base64
+import io
 import json
+import logging
 from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from delonghi.core.logging import JsonFormatter
 from delonghi.core.models import IngestionJob, JobStep
 from delonghi.core.models.base import SCHEMA_VERSION
 from delonghi.core.models.enums import (
@@ -582,3 +585,44 @@ def test_a_generation_without_a_translation_request_carries_no_translation_varia
     env = fake_job_launcher.calls[0].env
     assert "DELONGHI_TRANSLATE_NODE" not in env
     assert "DELONGHI_TRANSLATE_LANG" not in env
+
+
+def test_an_ignored_trigger_is_logged_with_its_document_and_its_job(
+    client: TestClient, fake_state_store: FakeStateStore, fake_job_launcher: FakeJobLauncher
+) -> None:
+    """Vérifie NFR-40, API-06 : la ligne de journal d'un déclenchement ignoré porte `slug` et
+    `job_id` en champs JSON.
+
+    Un événement acquitté sans rien lancer — le job a été purgé — est exactement ce qu'on
+    vient chercher dans les journaux quand une ingestion n'a pas démarré. Avec les
+    identifiants interpolés dans le texte du message, une recherche par `job_id` ne trouve
+    rien.
+    """
+    _register(fake_state_store)
+
+    sink = io.StringIO()
+    handler = logging.StreamHandler(sink)
+    handler.setFormatter(JsonFormatter())
+    logging.root.addHandler(handler)
+    previous = logging.root.level
+    logging.root.setLevel(logging.DEBUG)
+    try:
+        response = client.post(
+            "/internal/pubsub/ingestion.requested",
+            # Un `job_id` que le store ne connaît pas : l'événement est acquitté sans
+            # rien lancer, et c'est cette ligne-là qu'on vient chercher.
+            json=envelope("ingestion.requested", payload={"job_id": "job-absent"}),
+            headers=pubsub_header(),
+        )
+    finally:
+        logging.root.removeHandler(handler)
+        logging.root.setLevel(previous)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ignored"
+    assert fake_job_launcher.calls == []
+    records = [json.loads(line) for line in sink.getvalue().splitlines() if line.strip()]
+    ignored = [record for record in records if record.get("severity") == "WARNING"]
+    assert ignored, records
+    assert ignored[0]["slug"] == SLUG
+    assert ignored[0]["job_id"] == "job-absent"

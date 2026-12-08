@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import logging
+import sys
 from importlib.metadata import version
 from typing import Annotated
 
 import typer
+
+from delonghi.core.logging import configure_logging
 
 app = typer.Typer(
     name="delonghi",
@@ -33,7 +37,19 @@ def main(
         ),
     ] = False,
 ) -> None:
-    """Delonghi: PDF book and document ingestion pipeline (French, English, Arabic)."""
+    """Delonghi: PDF book and document ingestion pipeline (French, English, Arabic).
+
+    NFR-40: the same structured handler as the workers and the API. Without it, the
+    records the core emits during a local run fall onto `logging.lastResort` as free
+    text, so a step's failure reads differently depending on where it ran — and a local
+    run is precisely where one reproduces a failure seen in production.
+
+    The command's own output goes through `typer.echo`, not through the logs: the
+    journal is for diagnosis, stdout for the answer.
+    """
+    # `WARNING` on stderr: the command reports its own progress on stdout, so the
+    # journal stays for what went wrong and never corrupts output that is piped.
+    configure_logging(level=logging.WARNING, stream=sys.stderr)
 
 
 def _register_commands() -> None:

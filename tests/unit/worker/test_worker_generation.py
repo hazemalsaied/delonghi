@@ -7,16 +7,22 @@ publier `generation.requested` : document `generation_scheduled`, job de séquen
 
 from __future__ import annotations
 
+import io
+import json
+import logging
 from datetime import UTC, datetime
 
 import pytest
 
+from delonghi.core.logging import JsonFormatter
 from delonghi.core.models import DocumentState, LlmSchedule, StepStatus
 from delonghi.core.scheduling import resume_time, steps_to_defer
 from delonghi.core.sequences import SEQUENCE_B
 from delonghi.worker import generation as generation_module
+from delonghi.worker.context import run_each
 from delonghi.worker.generation import generate_or_defer
 from tests.unit.worker.world import (
+    SLUG,
     WorkerWorld,
     fixed_context,
     make_job,
@@ -172,3 +178,31 @@ def test_generation_main_reports_a_failed_document_in_its_exit_code(
 
     assert generation_module.main() == 1
     assert world.log == list(SEQUENCE_B)
+
+
+def test_a_deferral_is_logged_with_the_document_it_postpones() -> None:
+    """Vérifie NFR-40 : la ligne d'un report en heures creuses porte `slug` et `job_id` en
+    champs JSON.
+
+    Un report n'est pas une étape : il est journalisé hors de l'orchestrateur, qui est le
+    seul endroit où le contexte était lié. Sans cela, « pourquoi ce document n'a-t-il rien
+    produit cette nuit ? » ne se répond pas par une recherche sur son `slug`.
+    """
+    world = _world()
+    sink = io.StringIO()
+    handler = logging.StreamHandler(sink)
+    handler.setFormatter(JsonFormatter())
+    logging.root.addHandler(handler)
+    previous = logging.root.level
+    logging.root.setLevel(logging.DEBUG)
+    try:
+        run_each(["job-1"], "generation", lambda job_id: generate_or_defer(world.ctx, job_id))
+    finally:
+        logging.root.removeHandler(handler)
+        logging.root.setLevel(previous)
+
+    records = [json.loads(line) for line in sink.getvalue().splitlines() if line.strip()]
+    deferred = [record for record in records if "deferred" in str(record.get("message", ""))]
+    assert deferred, records
+    assert deferred[0]["slug"] == SLUG
+    assert deferred[0]["job_id"] == "job-1"
