@@ -35,6 +35,26 @@ TypeScript de dériver silencieusement du contrat.
 Aucun appel `fetch` vers l'API ne s'écrit à la main : tout passe par `apiClient`
 (`src/api/client.ts`), typé par le schéma généré.
 
+## Schéma de configuration et presets
+
+`config.schema.json` et `presets.json` sont **copiés** du dépôt, eux aussi versionnés.
+Après toute modification de `PipelineConfig` ou de `config/presets/` :
+
+```bash
+uv run python scripts/export_schemas.py        # régénère schemas/v1/config.schema.json
+uv run python scripts/export_front_config.py   # le copie en web/, avec les presets
+```
+
+Pourquoi une copie : CFG-03 exige que le panel de configuration soit construit **à partir
+du JSON Schema**, qu'aucune route du §12 ne sert et que Firebase Hosting ne sert pas
+(`schemas/` n'est pas dans le répertoire publié). Les presets, de leur côté, ne sont
+exposés que par `GET /admin/config`, réservée à l'`admin`, alors que l'écran de dépôt ne
+l'est pas ; ce sont des fichiers livrés avec l'image et non un état modifiable par l'API
+(CFG-05), donc les lire à la construction est fidèle à ce qu'ils sont.
+
+`tests/unit/web/test_ingestion.py` échoue quand l'une des deux copies dérive de sa source,
+et quand elle manque — c'est la contrepartie de l'instantané.
+
 ### Artefacts
 
 Le lecteur ne lit pas que l'API : il charge des artefacts par URL signée (NFR-20) — le

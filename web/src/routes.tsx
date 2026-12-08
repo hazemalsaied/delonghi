@@ -17,6 +17,8 @@ import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import { useBatch, useBatches, useValidateBatch } from "@/api/batches";
 import { useBook, useBooks, useReaderArtifacts } from "@/api/books";
+import { useMe, useSubmitIngestion } from "@/api/ingestion";
+import { useJob, useRerunStep, useRunNow } from "@/api/jobs";
 import {
   useCoverPages,
   useCreateProfile,
@@ -32,6 +34,7 @@ import {
 } from "@/api/documents";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { atLeast } from "@/lib/roles";
 import { Book } from "@/pages/Book";
 import { Cover } from "@/pages/Cover";
 import {
@@ -48,8 +51,12 @@ import { PlanEditor } from "@/components/plan/PlanEditor";
 import { TocEditor } from "@/components/toc/TocEditor";
 import { BatchReview } from "@/pages/BatchReview";
 import { Batches } from "@/pages/Batches";
+import { Jobs } from "@/pages/Jobs";
 import { Library } from "@/pages/Library";
+import { NewIngestion } from "@/pages/NewIngestion";
 import { Reader } from "@/pages/Reader";
+import configSchema from "../config.schema.json";
+import presets from "../presets.json";
 import { Review } from "@/pages/Review";
 import { TranslationProfiles } from "@/pages/TranslationProfiles";
 import { Translations } from "@/pages/Translations";
@@ -392,6 +399,78 @@ function BatchReviewRoute() {
   );
 }
 
+/** Écran de dépôt (UI-19). Le rôle vient de `GET /me`, jamais du jeton décodé ici. */
+function NewIngestionRoute() {
+  const t = useT();
+  const me = useMe();
+  const submit = useSubmitIngestion();
+
+  if (me.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (me.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (me.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[submit.error ?? null]} />
+      <NewIngestion
+        role={me.data.role}
+        presets={presets}
+        configSchema={configSchema}
+        onSubmit={submit.mutate}
+      />
+    </>
+  );
+}
+
+/**
+ * Suivi d'un job (UI-20).
+ *
+ * Le `job_id` n'est découvrable par aucune route : `GET /jobs/{id}` seulement, rien ne
+ * liste les jobs ni n'en donne un depuis un slug. Cet écran n'est donc atteignable
+ * qu'immédiatement après un lancement — c'est l'objet de T-061.
+ */
+function JobRoute() {
+  const t = useT();
+  const { jobId = "" } = useParams();
+  const job = useJob(jobId);
+  const book = useBook(job.data?.slug ?? "");
+  const me = useMe();
+  const rerun = useRerunStep(job.data?.slug ?? "", jobId);
+  const runNow = useRunNow(jobId);
+
+  if (job.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (job.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (job.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[rerun.error ?? null, runNow.error ?? null]} />
+      <Jobs
+        job={job.data}
+        // L'état du document est une autre lecture : son absence ne doit pas masquer le
+        // suivi, qui sert justement à comprendre pourquoi un document est bloqué.
+        documentState={book.data?.state ?? null}
+        rerun={rerun.data ?? null}
+        // SCH-08 : l'exécution immédiate exige le rôle `batch` — comparé par `atLeast`,
+        // les rôles étant cumulatifs (ROLE-10).
+        canRunNow={atLeast(me.data?.role, "batch")}
+        onRerunStep={rerun.mutate}
+        onRunNow={() => runNow.mutate()}
+      />
+    </>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -404,6 +483,8 @@ export function AppRoutes() {
       <Route path="/books/:slug/toc" element={<TocRoute />} />
       <Route path="/books/:slug/plan" element={<PlanRoute />} />
       <Route path="/books/:slug/review" element={<ReviewRoute />} />
+      <Route path="/ingestion" element={<NewIngestionRoute />} />
+      <Route path="/jobs/:jobId" element={<JobRoute />} />
       <Route path="/batches" element={<BatchesRoute />} />
       <Route path="/batches/:batchId/review" element={<BatchReviewRoute />} />
       <Route path="/translation-profiles" element={<TranslationProfilesRoute />} />
