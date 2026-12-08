@@ -155,21 +155,22 @@ class ExtractStep:
     def run(self, ctx: StepContext) -> StepResult:
         settings = ctx.config.steps.extract
         data = ctx.storage.read(paths.source_pdf(ctx.slug))
-        pages = ctx.ports.extractor.extract(
-            data, mode=settings.ocr.mode, languages=ctx.config.languages
-        )
-
-        docling_path = ctx.artifact(DOCLING_FILE)
-        write_json(
-            ctx.storage,
-            docling_path,
-            DoclingExtraction(slug=ctx.slug, version=ctx.version, pages=pages),
-        )
-        artifacts = [docling_path]
-
-        flow = remove_repeated_blocks(pages) if settings.remove_headers_footers else pages
+        # Opened before the extraction, because the slicing of ARCH-43 needs the page
+        # count — and the PDF is what holds it. The same handle then serves the page
+        # images and the element extraction, instead of parsing the file twice.
         document = ctx.ports.pdf_reader.open(data)
         try:
+            pages = self._extract(ctx, data, settings, document.page_count)
+
+            docling_path = ctx.artifact(DOCLING_FILE)
+            write_json(
+                ctx.storage,
+                docling_path,
+                DoclingExtraction(slug=ctx.slug, version=ctx.version, pages=pages),
+            )
+            artifacts = [docling_path]
+
+            flow = remove_repeated_blocks(pages) if settings.remove_headers_footers else pages
             element_ids = itertools.count(1)
             entries = [
                 self._page_text(ctx, document, original, cleaned, settings, element_ids, artifacts)
@@ -182,6 +183,46 @@ class ExtractStep:
         write_jsonl(ctx.storage, pages_path, entries)
         artifacts.append(pages_path)
         return StepResult(artifacts=artifacts)
+
+    def _extract(
+        self, ctx: StepContext, data: bytes, settings: ExtractConfig, page_count: int
+    ) -> list[ExtractedPage]:
+        """The document's pages, in one pass or slice by slice (ARCH-43).
+
+        A long document is extracted by slices of `max_pages_per_slice` pages because a
+        single pass over a thousand pages holds the whole layout analysis in memory at
+        once, which is what makes the worker run out of it. Below the threshold nothing
+        changes, and the port is called without a range: a short document must not pay
+        for a mechanism it does not need.
+
+        **The slices are merged in memory, then written once.** A failure on one slice
+        therefore fails the step (STEP-07) and leaves no artifact at all, rather than a
+        `pages.jsonl` truncated at the joint — which the next steps would read as a
+        complete document silently missing its end. There is no resuming at the failing
+        slice either: that would mean persisting partial state between slices, which
+        STEP-03's idempotence does not provide for, so a re-run starts from the first.
+
+        The page count comes from the PDF itself rather than from P0's diagnosis: it is
+        the source of truth for it, and P5 would otherwise need that artifact on every
+        run, where today it only reads it for the vision fallback.
+        """
+        limit = settings.max_pages_per_slice
+        if page_count <= limit:
+            return ctx.ports.extractor.extract(
+                data, mode=settings.ocr.mode, languages=ctx.config.languages
+            )
+        pages: list[ExtractedPage] = []
+        for first in range(1, page_count + 1, limit):
+            last = min(first + limit - 1, page_count)
+            pages.extend(
+                ctx.ports.extractor.extract(
+                    data,
+                    mode=settings.ocr.mode,
+                    languages=ctx.config.languages,
+                    page_range=(first, last),
+                )
+            )
+        return pages
 
     def _page_text(
         self,

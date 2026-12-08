@@ -9,7 +9,12 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from delonghi.core.errors import ArtifactNotFoundError, ImageInvalidError, PdfEncryptedError
+from delonghi.core.errors import (
+    ArtifactNotFoundError,
+    ImageInvalidError,
+    OcrError,
+    PdfEncryptedError,
+)
 from delonghi.core.models import (
     AdminDefaults,
     Book,
@@ -234,17 +239,48 @@ class FakeOcrEngine:
 
 
 class FakeExtractor:
-    """Replays `pages` regardless of the PDF bytes given; records every call (ARCH-35)."""
+    """Replays `pages` regardless of the PDF bytes given; records every call (ARCH-35).
 
-    def __init__(self, pages: Sequence[ExtractedPage] = ()) -> None:
+    `page_range` is the optional 1-based inclusive `(first, last)` slice of ARCH-43. The
+    pages come back with their **document-wide** numbering, which is what Docling's own
+    `page_range` does: page 301 is index 301 in the second slice as in a single pass, so
+    merging slices is a concatenation and no numbering has to be restored anywhere. The
+    alternative — numbering from 1 inside each slice — would make the adapter renumber
+    down and the core renumber up, two transformations that cancel out and whose only
+    product is a class of off-by-one bugs at the joints (ADR-033).
+
+    `fail_on_page` makes the call covering that page raise, to exercise the failure of a
+    single slice.
+    """
+
+    def __init__(
+        self, pages: Sequence[ExtractedPage] = (), *, fail_on_page: int | None = None
+    ) -> None:
         self.pages = list(pages)
+        self.fail_on_page = fail_on_page
         self.calls: list[tuple[bytes, OcrMode, list[str]]] = []
+        self.ranges: list[tuple[int, int] | None] = []
 
     def extract(
-        self, data: bytes, *, mode: OcrMode, languages: Sequence[str]
+        self,
+        data: bytes,
+        *,
+        mode: OcrMode,
+        languages: Sequence[str],
+        page_range: tuple[int, int] | None = None,
     ) -> list[ExtractedPage]:
         self.calls.append((data, mode, list(languages)))
-        return self.pages
+        self.ranges.append(page_range)
+        if page_range is None:
+            if self.fail_on_page is not None:
+                raise OcrError("extraction failed on the whole document")
+            return [_copy(p) for p in self.pages]
+        first, last = page_range
+        if first < 1 or last < first:
+            raise ValueError(f"invalid page range {page_range!r}")
+        if self.fail_on_page is not None and first <= self.fail_on_page <= last:
+            raise OcrError(f"extraction failed on pages {first}-{last}")
+        return [_copy(p) for p in self.pages if first <= p.index <= last]
 
 
 class FakeMetadataSource:

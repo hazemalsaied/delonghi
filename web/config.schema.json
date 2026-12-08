@@ -103,6 +103,12 @@
           "title": "Keep",
           "type": "array"
         },
+        "max_pages_per_slice": {
+          "default": 300,
+          "exclusiveMinimum": 0,
+          "title": "Max Pages Per Slice",
+          "type": "integer"
+        },
         "ocr": {
           "$ref": "#/$defs/OcrConfig",
           "default": {
@@ -540,6 +546,7 @@
               "tables",
               "figures"
             ],
+            "max_pages_per_slice": 300,
             "ocr": {
               "engine": "tesseract",
               "fallback": "none",
@@ -947,6 +954,7 @@
             "tables",
             "figures"
           ],
+          "max_pages_per_slice": 300,
           "ocr": {
             "engine": "tesseract",
             "fallback": "none",

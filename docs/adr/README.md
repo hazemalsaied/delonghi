@@ -33,5 +33,9 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-027](ADR-027-port-extractor.md) | Port Extractor, OCR de P5 piloté par Docling | DEC-27 | Acceptée |
 | [ADR-028](ADR-028-rapidfuzz-noyau.md) | `rapidfuzz` autorisé dans le noyau pour P6 | DEC-28 | Acceptée |
 | [ADR-029](ADR-029-tiktoken-noyau.md) | `tiktoken` autorisé dans le noyau pour le comptage de tokens | DEC-29 | Acceptée |
+| [ADR-030](ADR-030-lxml-noyau.md) | `lxml` autorisé dans le noyau pour la validation RelaxNG du TEI | DEC-30 | Acceptée |
+| [ADR-031](ADR-031-declenchement-des-jobs-par-pubsub.md) | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push | DEC-31 | Acceptée |
+| [ADR-032](ADR-032-routage-du-front.md) | Routage du front avec React Router | DEC-32 | Acceptée |
+| [ADR-033](ADR-033-extraction-par-tranches-de-pages.md) | Extraction de P5 par tranches de pages | DEC-33 | Proposée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).
