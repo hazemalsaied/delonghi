@@ -13,6 +13,13 @@ from delonghi.core.ports import Storage, check_logical_path
 
 RUNS_ROOT = "runs"
 
+UPLOAD_ROOT = "uploads"
+"""Uploads live apart from `runs/` (NAM-10): a file not yet attached to a document.
+
+A document's slug only exists from P0 onward, so an upload cannot be filed under
+`runs/{slug}/`. It is filed under its owner instead (see `upload_dir`).
+"""
+
 # Folder of each step, as in the NAM-10 tree. The prefix is the step number (NAM-11).
 STEP_DIRS: dict[str, str] = {
     "P0": "00_ingest",
@@ -33,6 +40,7 @@ STEP_DIRS: dict[str, str] = {
 
 _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$")
 _EXTENSION = re.compile(r"^[a-z0-9]+$")
+_USER_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 
 def _check_slug(slug: str) -> str:
@@ -49,6 +57,22 @@ def _check_version(version: int) -> int:
 
 def document_dir(slug: str) -> str:
     return f"{RUNS_ROOT}/{_check_slug(slug)}/"
+
+
+def upload_dir(user_id: str) -> str:
+    """The upload folder of one user: `uploads/{user_id}/` (NAM-10).
+
+    The owner is part of the path so that whoever accepts an `upload_uri` can tell the
+    caller's own upload from anybody else's by looking at the path, with no lookup. That
+    is what lets a cover rectification accept an uploaded image (P2-04) without opening
+    the whole upload area to every caller.
+
+    `user_id` must be one logical segment: a `/` or a `..` in it would file the upload
+    somewhere else entirely, and that somewhere could be another user's folder.
+    """
+    if not _USER_ID.match(user_id):
+        raise ValueError(f"not a usable user id for a path: {user_id!r}")
+    return f"{UPLOAD_ROOT}/{user_id}/"
 
 
 def source_pdf(slug: str) -> str:

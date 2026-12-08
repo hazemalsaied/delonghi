@@ -1,23 +1,67 @@
 /**
- * Routes de l'application (UI-11, UI-12) : la bibliothèque et le lecteur sont deux
- * écrans adressables, ce qui rend l'URL d'un lecteur partageable.
+ * Routes de l'application (UI-01) : chaque écran du §16.2 est atteignable par une URL
+ * propre, ce qui rend partageable l'adresse d'un lecteur, d'une fiche ou d'une
+ * couverture.
  *
  * C'est ici — et non dans les écrans — que les données sont chargées : un écran reste
  * une fonction de ses props, et c'est ce qui permettra à T-051 de servir les documents
  * de démonstration depuis des JSON statiques, sans appel à l'API (UI-03).
+ *
+ * La fiche vit sous `/books/:slug/document` : `/books/:slug` est le lecteur (UI-12), et
+ * la couverture sous `/books/:slug/cover` — adressée par le seul `slug`, pour qu'un
+ * document issu d'un batch s'y rectifie comme un document One Shot (P2-07).
  */
 
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import { useBook, useBooks, useReaderArtifacts } from "@/api/books";
+import {
+  useCoverPages,
+  useCreateProfile,
+  useDeleteProfile,
+  usePatchMetadata,
+  useRectifyCover,
+  useRequestTranslation,
+  useTranslationProfiles,
+  useTranslations,
+  useUpdateProfile,
+  useUploadImage,
+  useUsage,
+} from "@/api/documents";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { Book } from "@/pages/Book";
+import { Cover } from "@/pages/Cover";
 import { Library } from "@/pages/Library";
 import { Reader } from "@/pages/Reader";
+import { TranslationProfiles } from "@/pages/TranslationProfiles";
+import { Translations } from "@/pages/Translations";
 
 function Status({ children }: { children: ReactNode }) {
   return <Text className="p-4 text-sm text-muted-foreground">{children}</Text>;
+}
+
+/**
+ * Le refus d'une écriture, affiché avec son code d'erreur (API-05).
+ *
+ * Sans cela un clic refusé — une métadonnée rejetée, une rectification invalide, un 403
+ * sur un profil partagé qui n'est pas le sien (ROLE-05) — reste un clic sans effet
+ * visible, ce qui est la pire des réponses : l'utilisateur recommence.
+ */
+function Failures({ errors }: { errors: (Error | null)[] }) {
+  const t = useT();
+  const failed = errors.filter((error): error is Error => error !== null);
+  if (failed.length === 0) {
+    return null;
+  }
+  return (
+    <div data-action-error role="alert" className="px-4 pt-4">
+      <Text className="text-sm text-destructive">
+        {`${t("app.actionFailed")} ${failed.map((error) => error.message).join(", ")}`}
+      </Text>
+    </div>
+  );
 }
 
 function LibraryRoute() {
@@ -66,12 +110,136 @@ function ReaderRoute() {
   );
 }
 
+function BookRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useBook(slug);
+  const usage = useUsage(slug);
+  const patch = usePatchMetadata(slug);
+
+  // L'erreur d'abord : `useUsage` dépend du document et reste `pending` tant qu'il
+  // n'est pas là, donc tester l'attente en premier afficherait « chargement » pour
+  // toujours quand le document échoue.
+  if (book.isError || usage.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (book.isPending || usage.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (book.data === undefined || usage.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[patch.error ?? null]} />
+      <Book book={book.data} usage={usage.data} onSaveMetadata={patch.mutate} />
+    </>
+  );
+}
+
+function CoverRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useBook(slug);
+  const thumbnails = useCoverPages(book.data);
+  const rectify = useRectifyCover(slug);
+  const upload = useUploadImage();
+
+  // `useCoverPages` est désactivée tant que le document n'est pas chargé : elle reste
+  // donc `pending`, et tester l'attente avant l'erreur bloquerait l'écran sur
+  // « chargement » lorsque le document est en échec.
+  if (book.isError || thumbnails.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (book.isPending || thumbnails.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (book.data === undefined || thumbnails.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[rectify.error ?? null, upload.error ?? null]} />
+      <Cover
+      book={book.data}
+      pages={thumbnails.data.pages}
+      urlFor={thumbnails.data.urlFor}
+        onRectify={rectify.mutate}
+        onUpload={(file) => upload.mutateAsync(file)}
+      />
+    </>
+  );
+}
+
+function TranslationsRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useBook(slug);
+  const translations = useTranslations(slug);
+  const profiles = useTranslationProfiles();
+  const request = useRequestTranslation(slug);
+
+  if (book.isError || translations.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (book.isPending || translations.isPending || profiles.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (book.data === undefined || translations.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[request.error ?? null]} />
+      <Translations
+      book={book.data}
+      profiles={profiles.data ?? []}
+      translations={translations.data}
+        onTranslate={request.mutate}
+      />
+    </>
+  );
+}
+
+function TranslationProfilesRoute() {
+  const t = useT();
+  const profiles = useTranslationProfiles();
+  const create = useCreateProfile();
+  const update = useUpdateProfile();
+  const remove = useDeleteProfile();
+
+  if (profiles.isError) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (profiles.isPending) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (profiles.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  return (
+    <>
+      <Failures errors={[create.error ?? null, update.error ?? null, remove.error ?? null]} />
+      <TranslationProfiles
+      profiles={profiles.data}
+      onCreate={create.mutate}
+      onUpdate={(id, patch) => update.mutate({ id, patch })}
+        onDelete={remove.mutate}
+      />
+    </>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/library" replace />} />
       <Route path="/library" element={<LibraryRoute />} />
       <Route path="/books/:slug" element={<ReaderRoute />} />
+      <Route path="/books/:slug/document" element={<BookRoute />} />
+      <Route path="/books/:slug/cover" element={<CoverRoute />} />
+      <Route path="/books/:slug/translations" element={<TranslationsRoute />} />
+      <Route path="/translation-profiles" element={<TranslationProfilesRoute />} />
     </Routes>
   );
 }

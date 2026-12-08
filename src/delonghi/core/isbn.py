@@ -17,6 +17,25 @@ def compact(value: str) -> str:
     return re.sub(r"[^0-9X]", "", value.translate(_INDIC).upper())
 
 
+_SHAPE = re.compile(r"[0-9]{9}[0-9X]|[0-9]{13}")
+"""The shape of an ISBN once compacted: ISBN-10 (possible `X` check digit) or ISBN-13."""
+
+
+def as_isbn(value: str) -> str | None:
+    """`value` without its separators if it has the shape of an ISBN, else `None`.
+
+    Used by whatever accepts an ISBN typed by a person (a cover rectification, P2-04):
+    an ISBN is printed with hyphens — `978-2-0812-3456-7` — and that is the form copied
+    from the back of a book. Shape only, deliberately: this is what tells an ISBN from
+    something that is not one at all, and it is the same test the API and `cover_ops`
+    apply, so the API can never refuse what the worker would have accepted. `is_valid`
+    goes further and checks the check digit; it is for P3, which decides whether an ISBN
+    found in a page is real.
+    """
+    isbn = compact(value)
+    return isbn if _SHAPE.fullmatch(isbn) else None
+
+
 def is_valid_isbn10(isbn: str) -> bool:
     if not re.fullmatch(r"[0-9]{9}[0-9X]", isbn):
         return False

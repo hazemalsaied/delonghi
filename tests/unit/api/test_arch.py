@@ -70,6 +70,10 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.config",
     # NAM-02: reading the XMP title to name the document, not diagnosing it.
     "delonghi.core.pdf_metadata",
+    # T-047: recognising an ISBN typed by a person before refusing a cover
+    # rectification (P2-04). Pure regular expressions, shared with `cover_ops` so that
+    # the route cannot refuse what the worker would accept.
+    "delonghi.core.isbn",
     # T-058: the review edits. `review_edits` records a correction — guards, the
     # artifact the next step reads, the document, and the steps to run again — without
     # running anything, so the API, the CLI and the worker share one rule. It pulls in

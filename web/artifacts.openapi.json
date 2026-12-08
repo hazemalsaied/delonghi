@@ -1,6 +1,105 @@
 {
   "components": {
     "schemas": {
+      "AnalyzedPage": {
+        "additionalProperties": false,
+        "description": "A page of `pages.json`: descriptor, classes and how they were obtained.",
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/PageClassification"
+            },
+            "minItems": 1,
+            "title": "Classes",
+            "type": "array"
+          },
+          "classified_by": {
+            "enum": [
+              "light",
+              "vision"
+            ],
+            "title": "Classified By",
+            "type": "string"
+          },
+          "full_page_image": {
+            "title": "Full Page Image",
+            "type": "boolean"
+          },
+          "index": {
+            "minimum": 1,
+            "title": "Index",
+            "type": "integer"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "numbered_line_ratio": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Numbered Line Ratio",
+            "type": "number"
+          },
+          "ocr_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ocr Confidence"
+          },
+          "position": {
+            "enum": [
+              "head",
+              "tail"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "text_layer",
+              "ocr"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "thumbnail": {
+            "title": "Thumbnail",
+            "type": "string"
+          },
+          "word_count": {
+            "minimum": 0,
+            "title": "Word Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "position",
+          "source",
+          "text",
+          "word_count",
+          "full_page_image",
+          "numbered_line_ratio",
+          "classified_by",
+          "classes",
+          "thumbnail"
+        ],
+        "title": "AnalyzedPage",
+        "type": "object"
+      },
       "BoundingBox": {
         "additionalProperties": false,
         "description": "A block's bounding box, as a fraction of the page width and height.",
@@ -291,6 +390,48 @@
         "title": "NumberingSystem",
         "type": "string"
       },
+      "PageClass": {
+        "description": "Page classes (P1-03).",
+        "enum": [
+          "cover",
+          "blank",
+          "title",
+          "metadata",
+          "toc",
+          "front_matter",
+          "body",
+          "back_matter"
+        ],
+        "title": "PageClass",
+        "type": "string"
+      },
+      "PageClassification": {
+        "additionalProperties": false,
+        "description": "One class of a page, with its confidence and a short justification (P1-03).",
+        "properties": {
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "justification": {
+            "minLength": 1,
+            "title": "Justification",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/PageClass"
+          }
+        },
+        "required": [
+          "label",
+          "confidence",
+          "justification"
+        ],
+        "title": "PageClassification",
+        "type": "object"
+      },
       "PageText": {
         "additionalProperties": false,
         "description": "One line of `05_extract/pages.jsonl`: cleaned flow text and its provenance.\n\n`elements` (P5-13) is typed `list[Element]`, resolved by `delonghi.core.models.elements`\nonce it is imported (`PageText.model_rebuild`), to avoid a circular import: `Element`\nis a union of `FootnoteElement`, `ImageElement` and `TableElement`, which themselves\nreference this module's `BoundingBox` and `TableCell`.",
@@ -397,6 +538,61 @@
           "confidence"
         ],
         "title": "PageText",
+        "type": "object"
+      },
+      "PreanalysisResult": {
+        "additionalProperties": false,
+        "description": "`01_preanalysis/pages.json`.",
+        "properties": {
+          "head_pages": {
+            "description": "n analyzed first pages (P1-01).",
+            "minimum": 0,
+            "title": "Head Pages",
+            "type": "integer"
+          },
+          "page_count": {
+            "minimum": 1,
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyzedPage"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "tail_pages": {
+            "description": "m last pages analyzed, 0 if not (P1-02).",
+            "minimum": 0,
+            "title": "Tail Pages",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "page_count",
+          "head_pages",
+          "tail_pages",
+          "pages"
+        ],
+        "title": "PreanalysisResult",
         "type": "object"
       },
       "RightsLevel": {

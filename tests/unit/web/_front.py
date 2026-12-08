@@ -90,8 +90,15 @@ T_CALL = re.compile(r"\bt\(\s*[\"'`]([^\"'`]+)[\"'`]\s*[,)]")
 
 
 def translation_keys_used() -> dict[Path, set[str]]:
-    """Les clés passées à `t("…")` dans chaque source, fichiers de test exclus."""
-    return {path: set(T_CALL.findall(text)) for path, text in tsx_sources().items()}
+    """Les clés passées à `t("…")` dans chaque source, fichiers de test exclus.
+
+    Les commentaires sont retirés d'abord, comme dans `translation_keys` et
+    `hardcoded_strings` : une clé citée en prose — un commentaire qui explique pourquoi
+    les libellés d'une énumération sont écrits en clair plutôt qu'en gabarit — n'est pas
+    une clé que l'interface affiche, et la compter rendrait la garde fausse dans les
+    deux sens (clé inexistante signalée, clé réellement orpheline couverte).
+    """
+    return {path: set(T_CALL.findall(strip_comments(text))) for path, text in tsx_sources().items()}
 
 
 def translation_keys(*paths: Path) -> set[str]:

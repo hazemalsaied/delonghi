@@ -8,6 +8,48 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AnalyzedPage
+         * @description A page of `pages.json`: descriptor, classes and how they were obtained.
+         */
+        AnalyzedPage: {
+            /** Classes */
+            classes: components["schemas"]["PageClassification"][];
+            /**
+             * Classified By
+             * @enum {string}
+             */
+            classified_by: "light" | "vision";
+            /** Full Page Image */
+            full_page_image: boolean;
+            /** Index */
+            index: number;
+            /** Keywords */
+            keywords?: string[];
+            /** Numbered Line Ratio */
+            numbered_line_ratio: number;
+            /**
+             * Ocr Confidence
+             * @default null
+             */
+            ocr_confidence: number | null;
+            /**
+             * Position
+             * @enum {string}
+             */
+            position: "head" | "tail";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "text_layer" | "ocr";
+            /** Text */
+            text: string;
+            /** Thumbnail */
+            thumbnail: string;
+            /** Word Count */
+            word_count: number;
+        };
+        /**
          * BoundingBox
          * @description A block's bounding box, as a fraction of the page width and height.
          */
@@ -141,6 +183,23 @@ export interface components {
          */
         NumberingSystem: "arabic" | "roman" | "arabic_indic" | "persian" | "none";
         /**
+         * PageClass
+         * @description Page classes (P1-03).
+         * @enum {string}
+         */
+        PageClass: "cover" | "blank" | "title" | "metadata" | "toc" | "front_matter" | "body" | "back_matter";
+        /**
+         * PageClassification
+         * @description One class of a page, with its confidence and a short justification (P1-03).
+         */
+        PageClassification: {
+            /** Confidence */
+            confidence: number;
+            /** Justification */
+            justification: string;
+            label: components["schemas"]["PageClass"];
+        };
+        /**
          * PageText
          * @description One line of `05_extract/pages.jsonl`: cleaned flow text and its provenance.
          *
@@ -196,6 +255,35 @@ export interface components {
              * @description Cleaned flow text: headers/footers removed, dehyphenated, NFC (P5-04, P5-06).
              */
             text: string;
+        };
+        /**
+         * PreanalysisResult
+         * @description `01_preanalysis/pages.json`.
+         */
+        PreanalysisResult: {
+            /**
+             * Head Pages
+             * @description n analyzed first pages (P1-01).
+             */
+            head_pages: number;
+            /** Page Count */
+            page_count: number;
+            /** Pages */
+            pages: components["schemas"]["AnalyzedPage"][];
+            /**
+             * Schema Version
+             * @default 1.0.0
+             */
+            schema_version: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Tail Pages
+             * @description m last pages analyzed, 0 if not (P1-02).
+             */
+            tail_pages: number;
+            /** Version */
+            version: number;
         };
         /**
          * RightsLevel
