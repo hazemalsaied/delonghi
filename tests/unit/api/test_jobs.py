@@ -14,12 +14,15 @@ Conventions retenues pour l'implémentation (routes non encore écrites) :
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from delonghi.core import paths
+from delonghi.core.config import load_config
+from delonghi.core.container import build_ports
 from delonghi.core.models import AdminDefaults, IngestionJob, JobStep
 from delonghi.core.models.enums import (
     DocumentState,
@@ -31,13 +34,16 @@ from delonghi.core.models.enums import (
     StepStatus,
 )
 from delonghi.core.naming import make_slug
-from delonghi.core.steps import SEQUENCE_A, SEQUENCE_B
+from delonghi.core.orchestrator import Orchestrator
+from delonghi.core.sequences import SequenceRunner
+from delonghi.core.steps import SEQUENCE_A, SEQUENCE_B, StepContext, StepResult
 from tests.fakes import (
     FakeClock,
     FakeEventPublisher,
     FakePdf,
     FakePdfReader,
     FakeStateStore,
+    fake_registry,
 )
 from tests.unit.api.conftest import (
     FakeSignedStorage,
@@ -482,6 +488,168 @@ def test_post_jobs_refuses_an_upload_above_the_limit(
     assert response.status_code == 400, response.text
     assert response.json()["error"]["code"] == "PDF_TOO_LARGE"
     assert fake_state_store.list_jobs() == []
+
+
+## --- §12 « Statut d'un job et de ses étapes » (T-056) ------------------------------------------
+#
+# Aucune exigence de SPEC.md ne porte sur le statut au niveau du *job* : les docstrings
+# ci-dessous citent `SEQ-12` **par analogie** (SEQ-12 régit l'état du *document*, `Book.state`),
+# la référence normative la plus proche étant la prose du §12.
+
+
+@dataclass
+class Recorder:
+    """Étape factice, à l'image de celle de `tests/unit/test_sequences.py`."""
+
+    id: str
+    name: str
+    depends_on: tuple[str, ...]
+    log: list[str]
+    fail: bool = False
+
+    def run(self, ctx: StepContext) -> StepResult:
+        self.log.append(self.id)
+        if self.fail:
+            raise RuntimeError(f"{self.id} failed")
+        return StepResult()
+
+
+def _runner(
+    store: FakeStateStore,
+    storage: FakeSignedStorage,
+    clock: FakeClock,
+    *,
+    failing: str | None = None,
+) -> SequenceRunner:
+    """Un `SequenceRunner` câblé sur les **mêmes** faux que l'API (QA-06).
+
+    L'API ne doit jamais exécuter une étape (ARCH-06) : pour éprouver `GET /jobs/{id}` sur un
+    job qui a réellement progressé, on fait avancer les étapes hors de la requête, comme le
+    worker, puis on interroge la route.
+    """
+    config = load_config()
+    registry = fake_registry()
+    for name in ("sqlite", "firestore"):
+        registry.register("state_store", name, lambda ctx: store)
+    for name in ("local", "gcs"):
+        registry.register("storage", name, lambda ctx: storage)
+    registry.register("clock", "system", lambda ctx: clock)
+    ports = build_ports(config, registry)
+    steps = [
+        Recorder(s, s.lower(), (), [], fail=(s == failing))
+        for s in list(SEQUENCE_A) + list(SEQUENCE_B)
+    ]
+    return SequenceRunner(Orchestrator(ports=ports, config=config, steps=steps))
+
+
+def _created_job(
+    client: TestClient, fake_state_store: FakeStateStore, fake_storage: FakeSignedStorage
+) -> str:
+    register_user(fake_state_store, "owner-1", Role.ONESHOT)
+    response = _post_job(client, fake_storage, "owner-1")
+    assert response.status_code == 201, response.text
+    job_id: str = response.json()["job_id"]
+    return job_id
+
+
+def test_get_job_status_reports_a_started_sequence_as_running(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : après
+    l'exécution des premières étapes de A, `GET /jobs/{id}` annonce `running` et non `pending`."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock)
+
+    runner.orchestrator.run_steps(job_id, ["P0", "P1", "P2"])
+
+    body = client.get(f"/jobs/{job_id}", headers=auth_header("owner-1")).json()
+    assert {entry["step"]: entry["status"] for entry in body["steps"]}["P0"] == "done"
+    assert body["status"] == "running"
+
+
+def test_get_job_status_is_coherent_with_the_status_of_its_steps(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une fois les
+    deux séquences exécutées, `GET /jobs/{id}` annonce `done`, et toutes les étapes rendues
+    sont `done` — le statut du job est bien la synthèse de celui de ses étapes."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock)
+    runner.run_analysis(job_id)
+    runner.validate(job_id, by="owner-1")
+
+    body = client.get(f"/jobs/{job_id}", headers=auth_header("owner-1")).json()
+
+    assert {entry["status"] for entry in body["steps"]} == {"done"}
+    assert body["status"] == "done"
+
+
+def test_get_job_status_reports_a_failed_step_as_failed(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : l'échec d'une
+    étape se lit sur le statut du job rendu par `GET /jobs/{id}`."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock, failing="P5")
+
+    runner.run_analysis(job_id)
+
+    body = client.get(f"/jobs/{job_id}", headers=auth_header("owner-1")).json()
+    assert {entry["step"]: entry["status"] for entry in body["steps"]}["P5"] == "failed"
+    assert body["status"] == "failed"
+
+
+def test_get_job_status_ignores_a_stale_stored_status(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : c'est la valeur
+    **dérivée** des étapes qui est rendue, de sorte qu'une valeur stockée périmée — ici remise
+    à `pending` dans le dépôt — ne puisse jamais mentir."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock)
+    runner.run_analysis(job_id)
+    stale = fake_state_store.get_job(job_id)
+    assert stale is not None
+    # Écriture directe dans le dépôt, sans passer par `save_job` : on simule une valeur
+    # stockée devenue fausse (écrite par une version antérieure du code, ou par un autre
+    # écrivain). La route ne doit pas la croire.
+    fake_state_store.jobs[job_id] = stale.model_copy(update={"status": StepStatus.PENDING})
+
+    body = client.get(f"/jobs/{job_id}", headers=auth_header("owner-1")).json()
+
+    assert body["status"] == "done"
+
+
+def test_get_job_status_does_not_contradict_the_document_state(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-12 et le §12 : un document `completed` n'a pas un job `pending`
+    (SEQ-12 régit ici l'état du document, cité par analogie pour le job)."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock)
+    runner.run_analysis(job_id)
+    runner.validate(job_id, by="owner-1")
+    book = fake_state_store.get_book(expected_slug("Mon Livre.pdf"))
+    assert book is not None and book.state is DocumentState.COMPLETED
+
+    body = client.get(f"/jobs/{job_id}", headers=auth_header("owner-1")).json()
+
+    assert body["status"] not in {"pending", "failed"}
 
 
 def test_post_jobs_names_the_document_from_the_xmp_title_like_p0(

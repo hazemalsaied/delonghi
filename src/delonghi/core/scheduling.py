@@ -23,6 +23,7 @@ from datetime import datetime
 
 from pydantic import JsonValue
 
+from delonghi.core.job_status import with_status
 from delonghi.core.models import IngestionJob, StepStatus
 from delonghi.core.orchestrator import Orchestrator, StepOutcome
 from delonghi.core.ports import StateStore
@@ -72,7 +73,7 @@ def mark_scheduled(
                 update["request"] = request
             by_id[step_id] = entry.model_copy(update=update)
     job = job.model_copy(update={"steps": [by_id[entry.step] for entry in job.steps]})
-    store.save_job(job)
+    store.save_job(with_status(job))
     return job
 
 

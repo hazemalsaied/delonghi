@@ -27,6 +27,7 @@ from delonghi.core.errors import (
     JobNotFoundError,
     UnknownStepError,
 )
+from delonghi.core.job_status import with_status
 from delonghi.core.logging import log_context
 from delonghi.core.models import IngestionJob, JobStep, StepError, StepStatus
 from delonghi.core.models.base import CoreModel
@@ -111,7 +112,7 @@ class Orchestrator:
                 }
             ),
         )
-        self.ports.state_store.save_job(job)
+        self.ports.state_store.save_job(with_status(job))
 
         context = StepContext(
             slug=job.slug,
@@ -151,7 +152,7 @@ class Orchestrator:
                 }
             ),
         )
-        self.ports.state_store.save_job(job)
+        self.ports.state_store.save_job(with_status(job))
         return outcome
 
     def run_steps(self, job_id: str, step_ids: Sequence[str]) -> list[StepOutcome]:

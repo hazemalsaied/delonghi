@@ -19,6 +19,7 @@ from delonghi.core.errors import (
     InvalidSummaryPlanError,
     ValidationRequiredError,
 )
+from delonghi.core.job_status import job_status
 from delonghi.core.models import (
     Book,
     BoundingBox,
@@ -50,6 +51,7 @@ from delonghi.core.models.extraction import (
 )
 from delonghi.core.models.structure import Node, StructureTree
 from delonghi.core.orchestrator import Orchestrator
+from delonghi.core.ports import StateStore
 from delonghi.core.pricing import PricingGrid, load_pricing
 from delonghi.core.review import (
     AnalysisFindings,
@@ -60,7 +62,7 @@ from delonghi.core.review import (
 from delonghi.core.sequences import SEQUENCE_A, SEQUENCE_B, SequenceRunner
 from delonghi.core.state_machine import TRANSITIONS, check_transition
 from delonghi.core.steps import StepContext, StepResult
-from tests.fakes import FakeClock, fake_registry
+from tests.fakes import DEFAULT_NOW, FakeClock, fake_registry
 
 REPOSITORY_PRICING = Path(__file__).resolve().parents[2] / "config" / "pricing.yaml"
 
@@ -882,3 +884,296 @@ def test_plan_can_only_be_revised_during_review() -> None:
                 source=Provenance.MANUAL,
             ),
         )
+
+
+# --- statut d'un job : §12 « Statut d'un job et de ses étapes » (T-056) --------------------------
+#
+# Aucune exigence de SPEC.md ne porte sur le statut au niveau du *job* : les docstrings de
+# cette section citent `SEQ-12` **par analogie**, en rappelant à chaque fois que SEQ-12 porte
+# sur l'état du *document* (`Book.state`), pas sur celui du job. La référence normative la plus
+# proche est la prose du §12 : « `GET /jobs/{id}` — Statut d'un job et de ses étapes ».
+
+
+def _status_job(
+    statuses: dict[str, StepStatus],
+    *,
+    sequence: Sequence = Sequence.A,
+    stored: StepStatus = StepStatus.PENDING,
+) -> IngestionJob:
+    """Un job dont chaque étape de A+B porte le statut demandé (`pending` par défaut).
+
+    `stored` est la valeur du champ `status` enregistrée : la dérivation ne doit jamais
+    la lire, c'est elle qui la remplace.
+    """
+    return IngestionJob(
+        id="job-1",
+        slug=SLUG,
+        version=1,
+        user_id="u1",
+        mode=JobMode.ONESHOT,
+        llm_schedule=LlmSchedule.NOW,
+        review_gate=ReviewGate.REQUIRED,
+        status=stored,
+        sequence=sequence,
+        steps=[JobStep(step=s, status=statuses.get(s, StepStatus.PENDING)) for s in ALL_STEPS],
+        created_at=DEFAULT_NOW,
+    )
+
+
+def _all(sequence: tuple[str, ...], status: StepStatus) -> dict[str, StepStatus]:
+    return dict.fromkeys(sequence, status)
+
+
+def test_job_status_is_pending_before_any_step_runs() -> None:
+    """Vérifie SEQ-12 (cité par analogie : SEQ-12 porte sur l'état du document) et le §12 :
+    un job dont aucune étape n'a bougé est `pending`."""
+    assert job_status(_status_job({})) is StepStatus.PENDING
+
+
+def test_job_status_is_running_when_a_step_runs() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une étape
+    `running` dans la séquence courante rend le job `running`."""
+    job = _status_job({"P0": StepStatus.DONE, "P1": StepStatus.RUNNING})
+
+    assert job_status(job) is StepStatus.RUNNING
+
+
+def test_job_status_is_scheduled_when_a_step_waits_for_its_window() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 :
+    sans étape en échec ni en cours, une étape `scheduled` rend le job `scheduled` — il
+    attend sa fenêtre tarifaire."""
+    job = _status_job({"P9": StepStatus.DONE, "P10": StepStatus.SCHEDULED}, sequence=Sequence.B)
+
+    assert job_status(job) is StepStatus.SCHEDULED
+
+
+def test_job_status_is_done_when_every_step_of_the_sequence_is_done() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : toutes les
+    étapes de la séquence courante `done` rendent le job `done`."""
+    job = _status_job(_all(SEQUENCE_B, StepStatus.DONE), sequence=Sequence.B)
+
+    assert job_status(job) is StepStatus.DONE
+
+
+def test_job_status_is_running_when_the_sequence_is_merely_started() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une séquence
+    commencée — au moins une étape `done`, aucune en cours — est `running` et non `pending` :
+    le job est bien entré dans sa séquence, c'est le défaut corrigé par T-056."""
+    job = _status_job({"P0": StepStatus.DONE})
+
+    assert job_status(job) is StepStatus.RUNNING
+
+
+def test_job_status_ignores_skipped_steps() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : les étapes
+    `skipped` (désactivées par la configuration, §5.2) ne retiennent pas le job : A terminée
+    avec P4 et P6 `skipped` vaut `done`."""
+    statuses = _all(SEQUENCE_A, StepStatus.DONE)
+    statuses.update({"P4": StepStatus.SKIPPED, "P6": StepStatus.SKIPPED})
+
+    assert job_status(_status_job(statuses)) is StepStatus.DONE
+
+
+def test_job_status_of_a_fully_skipped_job_is_done() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job dont
+    toutes les étapes de la séquence sont `skipped` est `done` — il n'y a rien à faire, et
+    `pending` à vie est précisément le défaut corrigé."""
+    job = _status_job(_all(SEQUENCE_A, StepStatus.SKIPPED))
+
+    assert job_status(job) is StepStatus.DONE
+
+
+@pytest.mark.parametrize(
+    "others",
+    [
+        pytest.param({"P1": StepStatus.RUNNING}, id="running"),
+        pytest.param({"P1": StepStatus.SCHEDULED}, id="scheduled"),
+        pytest.param({"P1": StepStatus.DONE}, id="done"),
+        pytest.param({}, id="pending"),
+    ],
+)
+def test_job_status_is_failed_whatever_the_other_steps(others: dict[str, StepStatus]) -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un échec
+    domine tous les autres statuts — c'est l'information que l'on cherche."""
+    statuses = {"P0": StepStatus.FAILED, **others}
+
+    assert job_status(_status_job(statuses)) is StepStatus.FAILED
+
+
+def test_job_status_prefers_running_over_scheduled_and_done() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 :
+    l'ordre de priorité est `failed`, puis `running`, puis `scheduled`, puis `done`."""
+    job = _status_job({"P0": StepStatus.DONE, "P1": StepStatus.RUNNING, "P2": StepStatus.SCHEDULED})
+
+    assert job_status(job) is StepStatus.RUNNING
+
+
+def test_job_status_only_looks_at_the_current_sequence() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la dérivation
+    porte sur les étapes de `job.sequence` seule — une séquence A terminée ne rend pas `done`
+    un job passé en séquence B dont rien n'a encore tourné."""
+    statuses = _all(SEQUENCE_A, StepStatus.DONE)
+
+    assert job_status(_status_job(statuses, sequence=Sequence.A)) is StepStatus.DONE
+    assert job_status(_status_job(statuses, sequence=Sequence.B)) is StepStatus.PENDING
+
+
+def test_job_status_ignores_the_stored_value() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la dérivation
+    ne lit pas `job.status` — une valeur stockée périmée ne peut donc pas mentir."""
+    job = _status_job(_all(SEQUENCE_A, StepStatus.DONE), stored=StepStatus.PENDING)
+
+    assert job.status is StepStatus.PENDING
+    assert job_status(job) is StepStatus.DONE
+
+
+# --- le statut dérivé sur des séquences réellement exécutées -------------------------------------
+
+
+@dataclass
+class StatusProbe:
+    """Étape factice qui note, pendant son exécution, le statut dérivé de son propre job."""
+
+    id: str
+    name: str
+    depends_on: tuple[str, ...]
+    log: list[str]
+    seen: list[StepStatus]
+    store: StateStore
+
+    def run(self, ctx: StepContext) -> StepResult:
+        self.log.append(self.id)
+        job = self.store.get_job("job-1")
+        assert job is not None
+        self.seen.append(job_status(job))
+        return StepResult()
+
+
+def _job_of(world: World) -> IngestionJob:
+    job = world.ports.state_store.get_job("job-1")
+    assert job is not None
+    return job
+
+
+def test_running_sequence_a_is_no_longer_pending() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job dont
+    la séquence A s'exécute n'est plus `pending`, observé depuis l'intérieur d'une étape."""
+    world = _world()
+    seen: list[StepStatus] = []
+    store = world.ports.state_store
+    probe = StatusProbe("P3", "p3", DEPENDS_ON["P3"], world.log, seen, store)
+    world.runner.orchestrator.steps["P3"] = probe
+
+    world.runner.run_analysis("job-1")
+
+    assert seen == [StepStatus.RUNNING]
+
+
+def test_job_status_is_done_when_sequence_b_finished() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : après une
+    séquence B menée à son terme, le statut dérivé du job est `done`."""
+    world = _world()
+    world.runner.run_analysis("job-1")
+
+    world.runner.validate("job-1", by="u1")
+
+    job = _job_of(world)
+    assert job.sequence is Sequence.B
+    assert job_status(job) is StepStatus.DONE
+    assert _book(world).state is DocumentState.COMPLETED
+
+
+def test_job_status_is_failed_when_a_step_failed() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : l'échec d'une
+    étape rend le job `failed`, et non `running` ni `pending`."""
+    world = _world(failing="P5")
+
+    world.runner.run_analysis("job-1")
+
+    assert job_status(_job_of(world)) is StepStatus.FAILED
+
+
+def test_job_status_is_done_while_the_document_awaits_validation() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une séquence A
+    terminée rend le job `done` même si le document attend une validation humaine.
+
+    Choix de T-056 : la machine a fini son travail ; c'est `Book.state`
+    (`awaiting_validation`) qui dit qu'un humain doit agir, et l'écran de T-049 affiche les
+    deux côte à côte."""
+    world = _world()
+
+    world.runner.run_analysis("job-1")
+
+    assert _book(world).state is DocumentState.AWAITING_VALIDATION
+    assert job_status(_job_of(world)) is StepStatus.DONE
+
+
+def test_job_status_is_scheduled_when_sequence_b_waits_for_its_window() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 : un job
+    `off_peak` dont B est planifiée est `scheduled`, pas `done`.
+
+    La branche `scheduled` de la dérivation n'est atteignable que si les étapes différées
+    appartiennent à la séquence courante du job : le report de B doit donc faire passer le job
+    en séquence B (ou la dérivation doit regarder les étapes planifiées quelle que soit la
+    séquence). Rendre `done` un job qui n'a pas encore produit une ligne de B serait le même
+    mensonge que le `pending` à vie corrigé par T-056."""
+    world = _world(llm_schedule=LlmSchedule.OFF_PEAK, pricing_grid=load_pricing(REPOSITORY_PRICING))
+    world.runner.run_analysis("job-1")
+    world.clock.advance(timedelta(hours=14))  # Monday noon -> Tuesday 02:00 UTC (peak)
+
+    report = world.runner.validate("job-1", by="u1")
+
+    assert report.state is DocumentState.GENERATION_SCHEDULED
+    assert job_status(_job_of(world)) is StepStatus.SCHEDULED
+
+
+def test_stored_job_status_is_refreshed_on_every_save() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la valeur
+    stockée est rafraîchie à chaque enregistrement du job par le noyau, pour que
+    `StateStore.list_jobs(status=…)` et sa colonne indexée gardent un sens."""
+    world = _world()
+    store = world.ports.state_store
+
+    world.runner.run_analysis("job-1")
+    assert _job_of(world).status is StepStatus.DONE
+    assert [j.id for j in store.list_jobs(status=StepStatus.DONE)] == ["job-1"]
+    assert store.list_jobs(status=StepStatus.PENDING) == []
+
+    world.runner.validate("job-1", by="u1")
+    assert _job_of(world).status is StepStatus.DONE
+
+
+def test_stored_job_status_is_refreshed_on_failure() -> None:
+    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job en
+    échec est enregistré `failed`, donc retrouvé par `list_jobs(status=failed)`."""
+    world = _world(failing="P5")
+
+    world.runner.run_analysis("job-1")
+
+    store = world.ports.state_store
+    assert [j.id for j in store.list_jobs(status=StepStatus.FAILED)] == ["job-1"]
+
+
+@pytest.mark.parametrize(
+    ("failing", "document", "forbidden"),
+    [
+        pytest.param(None, DocumentState.COMPLETED, StepStatus.PENDING, id="completed-not-pending"),
+        pytest.param("P5", DocumentState.FAILED, StepStatus.DONE, id="failed-not-done"),
+    ],
+)
+def test_job_status_cannot_contradict_the_document_state(
+    failing: str | None, document: DocumentState, forbidden: StepStatus
+) -> None:
+    """Vérifie SEQ-12 (cité ici pour l'état du document, qu'il régit effectivement) et le §12 :
+    le statut du job ne peut pas contredire `Book.state`, les deux venant du même avancement :
+    un document `completed` n'a pas un job `pending`, un document `failed` n'a pas un job
+    `done`."""
+    world = _world(failing=failing)
+    world.runner.run_analysis("job-1")
+    if failing is None:
+        world.runner.validate("job-1", by="u1")
+
+    assert _book(world).state is document
+    status = job_status(_job_of(world))
+    assert status is not forbidden
+    assert status is (StepStatus.FAILED if failing else StepStatus.DONE)

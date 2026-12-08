@@ -88,6 +88,11 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.review_edits",
     "delonghi.core.artifacts",
     "delonghi.core.plan",
+    # T-056 : le statut d'un job, dérivé de ses étapes (§12). `job_status` ne lit que les
+    # `steps[]` du job et ne touche à aucun port : la route rend la synthèse plutôt qu'un
+    # champ stocké qui annonçait `pending` à vie. Dupliquer la dérivation dans l'API
+    # aurait recréé la divergence que ce ticket supprime.
+    "delonghi.core.job_status",
     # T-050 : les journaux structurés (NFR-40). `log_context` lie le document et le job
     # sur les lignes qu'une route émet ; `configure_logging` installe le formateur au
     # point d'entrée. Du `logging` de la bibliothèque standard et un `ContextVar` :

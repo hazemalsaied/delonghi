@@ -20,6 +20,7 @@ from pydantic import Field as PydanticField
 
 from delonghi.core import paths
 from delonghi.core.errors import InvalidStateTransitionError, ValidationRequiredError
+from delonghi.core.job_status import job_status, with_status
 from delonghi.core.models import (
     Book,
     DocumentKind,
@@ -60,6 +61,7 @@ __all__ = [
     "VERIFIED_TOC_FILE",
     "SequenceReport",
     "SequenceRunner",
+    "job_status",
 ]
 
 FindingsFn = Callable[[IngestionJob, Book], AnalysisFindings]
@@ -85,7 +87,7 @@ class SequenceRunner:
         job, book = self._load(job_id)
         book = self._move(book, DocumentState.ANALYSIS_RUNNING)
         job.sequence = SequenceName.A
-        self.store.save_job(job)
+        self.store.save_job(with_status(job))
         outcomes = self._run(job_id, _runnable(job, SEQUENCE_A), book)
         if _failed(outcomes):
             return self._fail(book, outcomes)
@@ -223,6 +225,11 @@ class SequenceRunner:
                 now = self.clock.now()
                 scheduled_for = resume_time(grid, now)
                 if scheduled_for is not None:
+                    # Le job entre dans la séquence B en même temps que ses étapes sont
+                    # différées : son statut dérivé vaut alors `scheduled` (il attend sa
+                    # fenêtre), là où le laisser en séquence A le ferait lire `done`,
+                    # c'est-à-dire annoncer une génération qui n'a rien produit.
+                    job.sequence = SequenceName.B
                     mark_scheduled(self.store, job, steps_to_defer(SEQUENCE_B), scheduled_for)
                     book = self._move(book, DocumentState.GENERATION_SCHEDULED)
                     return SequenceReport(state=book.state, alerts=book.validation.alerts)
@@ -232,7 +239,7 @@ class SequenceRunner:
         book = self._move(book, DocumentState.GENERATION_RUNNING)
         job = self._job(job.id)
         job.sequence = SequenceName.B
-        self.store.save_job(job)
+        self.store.save_job(with_status(job))
         outcomes = self._run(job.id, _runnable(job, SEQUENCE_B), book)
         if _failed(outcomes):
             return self._fail(book, outcomes)

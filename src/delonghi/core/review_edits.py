@@ -30,6 +30,7 @@ from delonghi.core.artifacts import read_model, write_json
 from delonghi.core.docling_text import document_text_and_page_starts
 from delonghi.core.document_kind import ARTICLE_SKIPPED_STEPS, review_scope
 from delonghi.core.errors import InvalidStateTransitionError, InvalidSummaryPlanError
+from delonghi.core.job_status import with_status
 from delonghi.core.models import (
     Book,
     DoclingExtraction,
@@ -231,7 +232,7 @@ def apply_toc_revision(
     book = book.model_copy(update={"toc": revised, "validation": _changed(book, "toc")})
     job = _mark_due(job, TOC_RERUN_STEPS, now)
     store.save_book(book)
-    store.save_job(job)
+    store.save_job(with_status(job))
     return ReviewEdit(book=book, job=job, rerun=TOC_RERUN_STEPS)
 
 
@@ -328,5 +329,5 @@ def apply_document_kind(
         update={"document_kind": kind, "validation": _changed(book, "document_kind")}
     )
     store.save_book(book)
-    store.save_job(job)
+    store.save_job(with_status(job))
     return ReviewEdit(book=book, job=job, rerun=rerun)
