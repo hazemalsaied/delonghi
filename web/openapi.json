@@ -1,0 +1,3994 @@
+{
+  "components": {
+    "schemas": {
+      "ApproveBody": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "title": "Config",
+            "type": "object"
+          },
+          "llm_schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "review_gate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewGate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ApproveBody",
+        "type": "object"
+      },
+      "ArtifactLink": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "signed_url": {
+            "title": "Signed Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "signed_url"
+        ],
+        "title": "ArtifactLink",
+        "type": "object"
+      },
+      "BatchCreated": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/BatchJob"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batch_id",
+          "jobs"
+        ],
+        "title": "BatchCreated",
+        "type": "object"
+      },
+      "BatchItem": {
+        "properties": {
+          "original_filename": {
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "upload_uri": {
+            "title": "Upload Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_uri",
+          "original_filename"
+        ],
+        "title": "BatchItem",
+        "type": "object"
+      },
+      "BatchJob": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "slug"
+        ],
+        "title": "BatchJob",
+        "type": "object"
+      },
+      "BatchRequest": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "title": "Config",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "llm_schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "review_gate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewGate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BatchRequest",
+        "type": "object"
+      },
+      "BatchValidateRequest": {
+        "properties": {
+          "changed": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "slugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Slugs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slugs"
+        ],
+        "title": "BatchValidateRequest",
+        "type": "object"
+      },
+      "BatchValidated": {
+        "properties": {
+          "validated": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Validated",
+            "type": "array"
+          }
+        },
+        "required": [
+          "validated"
+        ],
+        "title": "BatchValidated",
+        "type": "object"
+      },
+      "Book": {
+        "additionalProperties": false,
+        "description": "A document and everything produced for it. Chunks are stored apart (P12-08).",
+        "properties": {
+          "chunk_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Chunk Count",
+            "type": "integer"
+          },
+          "chunks_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunks Uri"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cover"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Current Version",
+            "type": "integer"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_demo": {
+            "default": false,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "languages": {
+            "items": {
+              "pattern": "^[a-z]{3}$",
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "main_language": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Language"
+          },
+          "metadata_explicit": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "title": "Metadata Explicit",
+            "type": "object"
+          },
+          "metadata_implicit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImplicitMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_filename": {
+            "description": "Kept verbatim (NAM-06).",
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Count"
+          },
+          "page_offsets": {
+            "items": {
+              "$ref": "#/components/schemas/OffsetSegment"
+            },
+            "title": "Page Offsets",
+            "type": "array"
+          },
+          "rights_level": {
+            "$ref": "#/components/schemas/RightsLevel",
+            "default": "copyrighted"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Set at P0, never changed (NAM-05).",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DocumentState",
+            "default": "analysis_pending"
+          },
+          "structure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Node"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summaries": {
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            },
+            "title": "Summaries",
+            "type": "array"
+          },
+          "summary_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toc": {
+            "items": {
+              "$ref": "#/components/schemas/TocEntry"
+            },
+            "title": "Toc",
+            "type": "array"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            },
+            "title": "Translations",
+            "type": "array"
+          },
+          "usage_summary": {
+            "$ref": "#/components/schemas/UsageSummary"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          }
+        },
+        "required": [
+          "slug",
+          "sha256",
+          "original_filename",
+          "owner_id"
+        ],
+        "title": "Book",
+        "type": "object"
+      },
+      "ConfigBody": {
+        "additionalProperties": false,
+        "description": "`extra=\"forbid\"`: a body that also tries to set `presets` is refused (CFG-05).",
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "title": "ConfigBody",
+        "type": "object"
+      },
+      "ConfigView": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "presets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Presets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "config",
+          "presets"
+        ],
+        "title": "ConfigView",
+        "type": "object"
+      },
+      "Cover": {
+        "additionalProperties": false,
+        "properties": {
+          "rectification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverRectification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "source_page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Page"
+          },
+          "thumb_uri": {
+            "title": "Thumb Uri",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "thumb_uri",
+          "source"
+        ],
+        "title": "Cover",
+        "type": "object"
+      },
+      "CoverOperation": {
+        "description": "Cover rectifications (P2-04).",
+        "enum": [
+          "select_page",
+          "crop",
+          "upload",
+          "isbn"
+        ],
+        "title": "CoverOperation",
+        "type": "string"
+      },
+      "CoverRectification": {
+        "additionalProperties": false,
+        "description": "Manual cover rectification and its parameters (P2-04, P2-05).",
+        "properties": {
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isbn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isbn"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/CoverOperation"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "upload_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Uri"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "title": "CoverRectification",
+        "type": "object"
+      },
+      "CropBox": {
+        "additionalProperties": false,
+        "description": "Crop rectangle, as fractions of the page width and height.",
+        "properties": {
+          "bottom": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Bottom",
+            "type": "number"
+          },
+          "left": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Left",
+            "type": "number"
+          },
+          "right": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Right",
+            "type": "number"
+          },
+          "top": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Top",
+            "type": "number"
+          }
+        },
+        "required": [
+          "left",
+          "top",
+          "right",
+          "bottom"
+        ],
+        "title": "CropBox",
+        "type": "object"
+      },
+      "Dashboard": {
+        "properties": {
+          "cost_by_document": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Cost By Document",
+            "type": "object"
+          },
+          "cost_by_model": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Cost By Model",
+            "type": "object"
+          },
+          "cost_by_month": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Cost By Month",
+            "type": "object"
+          },
+          "documents_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Documents By Status",
+            "type": "object"
+          },
+          "duration_by_step": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Duration By Step",
+            "type": "object"
+          },
+          "error_rate": {
+            "title": "Error Rate",
+            "type": "number"
+          },
+          "manual_toc_ratio": {
+            "title": "Manual Toc Ratio",
+            "type": "number"
+          },
+          "pages_processed": {
+            "title": "Pages Processed",
+            "type": "integer"
+          },
+          "runs_by_step": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Runs By Step",
+            "type": "object"
+          }
+        },
+        "required": [
+          "documents_by_status",
+          "cost_by_month",
+          "cost_by_model",
+          "cost_by_document",
+          "duration_by_step",
+          "runs_by_step",
+          "error_rate",
+          "pages_processed",
+          "manual_toc_ratio"
+        ],
+        "title": "Dashboard",
+        "type": "object"
+      },
+      "DeclarationBody": {
+        "description": "NFR-32: the client states the text; the server stamps the time.",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "DeclarationBody",
+        "type": "object"
+      },
+      "DocType": {
+        "description": "Native, scanned or mixed document (P0-07).",
+        "enum": [
+          "native",
+          "scanned",
+          "mixed"
+        ],
+        "title": "DocType",
+        "type": "string"
+      },
+      "DocumentKind": {
+        "description": "Book or article (P3-08).",
+        "enum": [
+          "book",
+          "article"
+        ],
+        "title": "DocumentKind",
+        "type": "string"
+      },
+      "DocumentState": {
+        "description": "State of a document across sequences A and B (§5.3).",
+        "enum": [
+          "analysis_pending",
+          "analysis_running",
+          "awaiting_validation",
+          "generation_scheduled",
+          "generation_running",
+          "completed",
+          "failed"
+        ],
+        "title": "DocumentState",
+        "type": "string"
+      },
+      "Field": {
+        "additionalProperties": false,
+        "description": "A metadata value with its provenance (P3-07, GEN-14).",
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/FieldAlternative"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "confirmed_by": {
+            "items": {
+              "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+              "type": "string"
+            },
+            "title": "Confirmed By",
+            "type": "array"
+          },
+          "generated_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+            "title": "Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          }
+        },
+        "required": [
+          "value",
+          "source",
+          "updated_at"
+        ],
+        "title": "Field",
+        "type": "object"
+      },
+      "FieldAlternative": {
+        "additionalProperties": false,
+        "description": "A competing value kept aside, e.g. an external value that disagrees (P3-06).",
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "source": {
+            "pattern": "^(page:[1-9][0-9]*|xmp|external:(openlibrary|googlebooks)|generated|manual)$",
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          }
+        },
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "FieldAlternative",
+        "type": "object"
+      },
+      "GeneratedBy": {
+        "additionalProperties": false,
+        "description": "Label carried by every model-generated content (GEN-17).",
+        "properties": {
+          "model": {
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt_version": {
+            "minLength": 1,
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "provider": {
+            "minLength": 1,
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "prompt_version"
+        ],
+        "title": "GeneratedBy",
+        "type": "object"
+      },
+      "GlossaryEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source_lang": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Source Lang",
+            "type": "string"
+          },
+          "source_term": {
+            "title": "Source Term",
+            "type": "string"
+          },
+          "target_lang": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Target Lang",
+            "type": "string"
+          },
+          "target_term": {
+            "title": "Target Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_term",
+          "source_lang",
+          "target_term",
+          "target_lang"
+        ],
+        "title": "GlossaryEntry",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImplicitEntity": {
+        "additionalProperties": false,
+        "description": "A theme, subject, keyword or named entity (P10-01, P10-03).",
+        "properties": {
+          "generated_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "description": "Form used in the document.",
+            "title": "Name",
+            "type": "string"
+          },
+          "original_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Form"
+          },
+          "original_language": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Language"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          }
+        },
+        "required": [
+          "name",
+          "source"
+        ],
+        "title": "ImplicitEntity",
+        "type": "object"
+      },
+      "ImplicitMetadata": {
+        "additionalProperties": false,
+        "description": "Implicit metadata of a document (P10-01).",
+        "properties": {
+          "disciplines": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Disciplines",
+            "type": "array"
+          },
+          "keywords": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "organizations": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Organizations",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "persons": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Persons",
+            "type": "array"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Themes",
+            "type": "array"
+          },
+          "works": {
+            "items": {
+              "$ref": "#/components/schemas/ImplicitEntity"
+            },
+            "title": "Works",
+            "type": "array"
+          }
+        },
+        "title": "ImplicitMetadata",
+        "type": "object"
+      },
+      "IngestionJob": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "description": "Resolved pipeline configuration.",
+            "title": "Config",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "llm_schedule": {
+            "$ref": "#/components/schemas/LlmSchedule"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/JobMode"
+          },
+          "review_gate": {
+            "$ref": "#/components/schemas/ReviewGate"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sequence": {
+            "$ref": "#/components/schemas/Sequence"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JobStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "user_id",
+          "mode",
+          "llm_schedule",
+          "review_gate",
+          "status",
+          "sequence",
+          "created_at"
+        ],
+        "title": "IngestionJob",
+        "type": "object"
+      },
+      "IngestionRequest": {
+        "additionalProperties": false,
+        "description": "Ingestion request from a `tester`, validated by an `admin` (ROLE-02).",
+        "properties": {
+          "admin_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Comment"
+          },
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "rights_declaration": {
+            "$ref": "#/components/schemas/RightsDeclaration"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus",
+            "default": "pending"
+          },
+          "upload_uri": {
+            "title": "Upload Uri",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "upload_uri",
+          "rights_declaration"
+        ],
+        "title": "IngestionRequest",
+        "type": "object"
+      },
+      "JobCreated": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "slug",
+          "state"
+        ],
+        "title": "JobCreated",
+        "type": "object"
+      },
+      "JobMode": {
+        "enum": [
+          "oneshot",
+          "batch"
+        ],
+        "title": "JobMode",
+        "type": "string"
+      },
+      "JobRequest": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "title": "Config",
+            "type": "object"
+          },
+          "llm_schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_filename": {
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "review_gate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewGate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upload_uri": {
+            "title": "Upload Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_uri",
+          "original_filename"
+        ],
+        "title": "JobRequest",
+        "type": "object"
+      },
+      "JobStep": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_uris": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Artifact Uris",
+            "type": "array"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StepError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request"
+          },
+          "scheduled_for": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled For"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus",
+            "default": "pending"
+          },
+          "step": {
+            "pattern": "^P(1[0-3]|[0-9])$",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "JobStep",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LlmSchedule": {
+        "description": "Resolved scheduling mode of a job (SCH-03, SCH-07).",
+        "enum": [
+          "now",
+          "off_peak"
+        ],
+        "title": "LlmSchedule",
+        "type": "string"
+      },
+      "Node": {
+        "additionalProperties": false,
+        "description": "A node of the structure tree. Its id is `{slug}/n01/n03/...` (P7-04).",
+        "properties": {
+          "char_end": {
+            "minimum": 0.0,
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "minimum": 0.0,
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NodeKind"
+          },
+          "level": {
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "page_end": {
+            "minimum": 1.0,
+            "title": "Page End",
+            "type": "integer"
+          },
+          "page_start": {
+            "minimum": 1.0,
+            "title": "Page Start",
+            "type": "integer"
+          },
+          "summarizable": {
+            "default": true,
+            "title": "Summarizable",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "toc_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toc Entry Id"
+          },
+          "tokens_own": {
+            "minimum": 0.0,
+            "title": "Tokens Own",
+            "type": "integer"
+          },
+          "tokens_total": {
+            "minimum": 0.0,
+            "title": "Tokens Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "level",
+          "page_start",
+          "page_end",
+          "char_start",
+          "char_end",
+          "tokens_own",
+          "tokens_total"
+        ],
+        "title": "Node",
+        "type": "object"
+      },
+      "NodeKind": {
+        "description": "Structure node types (P7-03).",
+        "enum": [
+          "front_matter",
+          "preface",
+          "introduction",
+          "part",
+          "chapter",
+          "section",
+          "subsection",
+          "conclusion",
+          "appendix",
+          "notes",
+          "bibliography",
+          "index",
+          "other"
+        ],
+        "title": "NodeKind",
+        "type": "string"
+      },
+      "NumberingSystem": {
+        "description": "Page numbering systems (P4-06, P6-03).",
+        "enum": [
+          "arabic",
+          "roman",
+          "arabic_indic",
+          "persian",
+          "none"
+        ],
+        "title": "NumberingSystem",
+        "type": "string"
+      },
+      "OffsetSegment": {
+        "additionalProperties": false,
+        "description": "A run of PDF pages sharing a constant offset `pdf_page - declared_page_value` (P6-04).",
+        "properties": {
+          "from_pdf_page": {
+            "minimum": 1.0,
+            "title": "From Pdf Page",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "system": {
+            "$ref": "#/components/schemas/NumberingSystem"
+          },
+          "to_pdf_page": {
+            "minimum": 1.0,
+            "title": "To Pdf Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system",
+          "from_pdf_page",
+          "to_pdf_page",
+          "offset"
+        ],
+        "title": "OffsetSegment",
+        "type": "object"
+      },
+      "ProfileCreate": {
+        "properties": {
+          "glossary": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GlossaryEntry"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "default": "",
+            "title": "Instructions",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "shared": {
+            "default": false,
+            "title": "Shared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "model"
+        ],
+        "title": "ProfileCreate",
+        "type": "object"
+      },
+      "ProfileDeleted": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "ProfileDeleted",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "glossary": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GlossaryEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glossary"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared"
+          }
+        },
+        "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "Provenance": {
+        "description": "Origin of a value (GEN-14).",
+        "enum": [
+          "extracted",
+          "external",
+          "generated",
+          "manual"
+        ],
+        "title": "Provenance",
+        "type": "string"
+      },
+      "QualityAlert": {
+        "additionalProperties": false,
+        "description": "Quality alert making the review mandatory (SEQ-09).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "QualityAlert",
+        "type": "object"
+      },
+      "Quotas": {
+        "additionalProperties": false,
+        "description": "Per-user quotas (ROLE-14). `None` means no limit.",
+        "properties": {
+          "cost_per_month_usd": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Month Usd"
+          },
+          "pages_per_month": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Per Month"
+          },
+          "pending_requests": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Requests"
+          }
+        },
+        "title": "Quotas",
+        "type": "object"
+      },
+      "RejectBody": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RejectBody",
+        "type": "object"
+      },
+      "RequestBody": {
+        "properties": {
+          "rights_declaration": {
+            "$ref": "#/components/schemas/DeclarationBody"
+          },
+          "upload_uri": {
+            "title": "Upload Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_uri",
+          "rights_declaration"
+        ],
+        "title": "RequestBody",
+        "type": "object"
+      },
+      "RequestStatus": {
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "RequestStatus",
+        "type": "string"
+      },
+      "ReviewGate": {
+        "description": "Validation gate between sequences (SEQ-08).",
+        "enum": [
+          "required",
+          "auto"
+        ],
+        "title": "ReviewGate",
+        "type": "string"
+      },
+      "ReviewSummary": {
+        "description": "Review digest of UI-22: verified TOC, summary plan and quality alerts.",
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/QualityAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "summary_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toc": {
+            "items": {
+              "$ref": "#/components/schemas/TocEntry"
+            },
+            "title": "Toc",
+            "type": "array"
+          }
+        },
+        "required": [
+          "toc",
+          "summary_plan",
+          "alerts"
+        ],
+        "title": "ReviewSummary",
+        "type": "object"
+      },
+      "RightsDeclaration": {
+        "additionalProperties": false,
+        "properties": {
+          "declared_at": {
+            "format": "date-time",
+            "title": "Declared At",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "declared_at"
+        ],
+        "title": "RightsDeclaration",
+        "type": "object"
+      },
+      "RightsLevel": {
+        "enum": [
+          "public_domain",
+          "licensed",
+          "copyrighted"
+        ],
+        "title": "RightsLevel",
+        "type": "string"
+      },
+      "Role": {
+        "description": "Cumulative roles, in increasing order (ROLE-10).",
+        "enum": [
+          "viewer",
+          "tester",
+          "oneshot",
+          "batch",
+          "admin"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
+      "Sequence": {
+        "description": "Pipeline sequence (SEQ-01).",
+        "enum": [
+          "A",
+          "B"
+        ],
+        "title": "Sequence",
+        "type": "string"
+      },
+      "StepError": {
+        "additionalProperties": false,
+        "description": "Error recorded for a failed step (STEP-07).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "StepError",
+        "type": "object"
+      },
+      "StepStatus": {
+        "description": "Status of a pipeline step or job (§5.1).",
+        "enum": [
+          "pending",
+          "scheduled",
+          "running",
+          "review",
+          "done",
+          "failed",
+          "skipped"
+        ],
+        "title": "StepStatus",
+        "type": "string"
+      },
+      "Summary": {
+        "additionalProperties": false,
+        "description": "A generated summary (P9-05). Always labelled with its generator (GEN-17).",
+        "properties": {
+          "generated_by": {
+            "$ref": "#/components/schemas/GeneratedBy"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/SummaryLevel"
+          },
+          "target_id": {
+            "description": "Unit id or level id.",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "level",
+          "language",
+          "text",
+          "generated_by"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "SummaryLevel": {
+        "description": "Reduction levels (P8-07).",
+        "enum": [
+          "unit",
+          "part",
+          "book"
+        ],
+        "title": "SummaryLevel",
+        "type": "string"
+      },
+      "SummaryPlan": {
+        "additionalProperties": false,
+        "description": "Summary plan proposed by a model or edited by a user (P8).",
+        "properties": {
+          "corrected": {
+            "default": false,
+            "description": "The model's plan violated an invariant and was corrected (P8-05).",
+            "title": "Corrected",
+            "type": "boolean"
+          },
+          "generated_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryLevel"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SummaryStrategy"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryUnit"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "strategy",
+          "rationale",
+          "source"
+        ],
+        "title": "SummaryPlan",
+        "type": "object"
+      },
+      "SummaryStrategy": {
+        "description": "Summary plan strategies (P8-02, and `single` for articles, P8-09).",
+        "enum": [
+          "chapters",
+          "aggregate_small_chapters",
+          "aggregate_sections",
+          "split_large_chapters",
+          "mixed",
+          "single"
+        ],
+        "title": "SummaryStrategy",
+        "type": "string"
+      },
+      "SummaryUnit": {
+        "additionalProperties": false,
+        "description": "A unit of the summary plan (P8-03).\n\n`nodes` is a single-element list for a `split` unit: the one oversized node being\nsplit, with `char_start`/`char_end` giving this unit's own sub-range within that\nnode's range (`tree.json`), at a paragraph boundary (P8-06) — not part of P8-03's\nrequired fields, `None` for every other unit kind.",
+        "properties": {
+          "char_end": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char End"
+          },
+          "char_start": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char Start"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UnitKind"
+          },
+          "nodes": {
+            "description": "Ids of the covered structure nodes.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "parent_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Unit"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tokens": {
+            "minimum": 0.0,
+            "title": "Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "nodes",
+          "tokens",
+          "rationale"
+        ],
+        "title": "SummaryUnit",
+        "type": "object"
+      },
+      "TocEntry": {
+        "additionalProperties": false,
+        "description": "A table of contents entry, drafted by P4 and verified by P6.",
+        "properties": {
+          "declared_page_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page as printed.",
+            "title": "Declared Page Raw"
+          },
+          "declared_page_system": {
+            "$ref": "#/components/schemas/NumberingSystem",
+            "default": "none"
+          },
+          "declared_page_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Page Value"
+          },
+          "generated_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suggested node kind."
+          },
+          "level": {
+            "description": "1 is the highest level (P4-06).",
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "match_score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Score"
+          },
+          "matched_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Text"
+          },
+          "pdf_page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Page"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TocEntryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set by P6."
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "level",
+          "source"
+        ],
+        "title": "TocEntry",
+        "type": "object"
+      },
+      "TocEntryStatus": {
+        "description": "Verification status of a table of contents entry (P6-06).",
+        "enum": [
+          "verified",
+          "shifted",
+          "fuzzy",
+          "missing"
+        ],
+        "title": "TocEntryStatus",
+        "type": "string"
+      },
+      "Translation": {
+        "additionalProperties": false,
+        "description": "A translated element, referencing its source (P11-08).",
+        "properties": {
+          "generated_by": {
+            "$ref": "#/components/schemas/GeneratedBy"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "profile_id": {
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "source_lang": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Source Lang",
+            "type": "string"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_lang": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Target Lang",
+            "type": "string"
+          },
+          "target_type": {
+            "$ref": "#/components/schemas/TranslationTargetType"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_type",
+          "target_id",
+          "source_lang",
+          "target_lang",
+          "text",
+          "profile_id",
+          "generated_by"
+        ],
+        "title": "Translation",
+        "type": "object"
+      },
+      "TranslationIssue": {
+        "additionalProperties": false,
+        "description": "A deviation found after translation: glossary or original form (P11-06).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "TranslationIssue",
+        "type": "object"
+      },
+      "TranslationProfile": {
+        "additionalProperties": false,
+        "description": "Translation profile (P11-04).",
+        "properties": {
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryEntry"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "default": "",
+            "title": "Instructions",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "shared": {
+            "default": false,
+            "title": "Shared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "model"
+        ],
+        "title": "TranslationProfile",
+        "type": "object"
+      },
+      "TranslationRequest": {
+        "properties": {
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "target_lang": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Target Lang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "target_lang"
+        ],
+        "title": "TranslationRequest",
+        "type": "object"
+      },
+      "TranslationScheduled": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "scheduled_for": {
+            "title": "Scheduled For",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "step",
+          "scheduled_for"
+        ],
+        "title": "TranslationScheduled",
+        "type": "object"
+      },
+      "TranslationTargetType": {
+        "description": "Elements that can be translated (P11-01).",
+        "enum": [
+          "title",
+          "toc_entry",
+          "summary",
+          "theme",
+          "subject"
+        ],
+        "title": "TranslationTargetType",
+        "type": "string"
+      },
+      "UnitKind": {
+        "description": "Summary unit types (P8-03).",
+        "enum": [
+          "node",
+          "aggregate",
+          "synthetic_part",
+          "split"
+        ],
+        "title": "UnitKind",
+        "type": "string"
+      },
+      "UploadRequest": {
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "title": "UploadRequest",
+        "type": "object"
+      },
+      "UploadResponse": {
+        "properties": {
+          "signed_url": {
+            "title": "Signed Url",
+            "type": "string"
+          },
+          "upload_uri": {
+            "title": "Upload Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_uri",
+          "signed_url"
+        ],
+        "title": "UploadResponse",
+        "type": "object"
+      },
+      "UsageSummary": {
+        "additionalProperties": false,
+        "description": "Totals of a document, per step and per model.",
+        "properties": {
+          "by_model": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UsageTotals"
+            },
+            "title": "By Model",
+            "type": "object"
+          },
+          "by_step": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UsageTotals"
+            },
+            "title": "By Step",
+            "type": "object"
+          },
+          "total": {
+            "$ref": "#/components/schemas/UsageTotals"
+          }
+        },
+        "title": "UsageSummary",
+        "type": "object"
+      },
+      "UsageTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "cached_input_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Cached Input Tokens",
+            "type": "integer"
+          },
+          "calls": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "input_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "pages": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Pages",
+            "type": "integer"
+          }
+        },
+        "title": "UsageTotals",
+        "type": "object"
+      },
+      "User": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "disabled": {
+            "default": false,
+            "title": "Disabled",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quotas": {
+            "$ref": "#/components/schemas/Quotas"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "tester"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "created_at"
+        ],
+        "title": "User",
+        "type": "object"
+      },
+      "UserUpdate": {
+        "properties": {
+          "disabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled"
+          },
+          "quotas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quotas"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "UserUpdate",
+        "type": "object"
+      },
+      "ValidateRequest": {
+        "properties": {
+          "changed": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          }
+        },
+        "title": "ValidateRequest",
+        "type": "object"
+      },
+      "Validation": {
+        "additionalProperties": false,
+        "description": "Human validation between sequences A and B (SEQ-05).",
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/QualityAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated At"
+          },
+          "validated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated By"
+          }
+        },
+        "title": "Validation",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Delonghi API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/admin/config": {
+      "get": {
+        "operationId": "get_config_admin_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Config",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "put_config_admin_config_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Config",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/dashboard": {
+      "get": {
+        "operationId": "get_dashboard_admin_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Dashboard",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "operationId": "list_users_admin_users_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  },
+                  "title": "Response List Users Admin Users Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/users/{user_id}": {
+      "patch": {
+        "operationId": "update_user_admin_users__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update User",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/batches": {
+      "post": {
+        "description": "ARCH-42: one job per document, all sharing a `batch_id`; the worker runs them.",
+        "operationId": "start_batch_batches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Batch",
+        "tags": [
+          "batches"
+        ]
+      }
+    },
+    "/batches/{batch_id}/validate": {
+      "post": {
+        "description": "SEQ-10: validate several documents of one batch in a single action.\n\nEvery slug is checked against the batch before anything is written, so a slug\nfrom outside the batch leaves the whole call without effect.",
+        "operationId": "validate_batch_batches__batch_id__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchValidated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Batch",
+        "tags": [
+          "batches"
+        ]
+      }
+    },
+    "/books": {
+      "get": {
+        "operationId": "list_books_books_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Book"
+                  },
+                  "title": "Response List Books Books Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Books",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/books/{slug}": {
+      "get": {
+        "operationId": "get_book_books__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Book",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/books/{slug}/artifacts": {
+      "get": {
+        "description": "NFR-20: every artifact is handed over as a signed URL, never as raw bytes.\n\n`signed_url` is specific to the Cloud Storage adapter, not part of the `Storage`\nport (a local file system has no URL to sign).",
+        "operationId": "list_artifacts_books__slug__artifacts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArtifactLink"
+                  },
+                  "title": "Response List Artifacts Books  Slug  Artifacts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Artifacts",
+        "tags": [
+          "artifacts"
+        ]
+      }
+    },
+    "/books/{slug}/review": {
+      "get": {
+        "operationId": "get_review_books__slug__review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Review",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/books/{slug}/translations": {
+      "get": {
+        "operationId": "list_translations_books__slug__translations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Translation"
+                  },
+                  "title": "Response List Translations Books  Slug  Translations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Translations",
+        "tags": [
+          "translations"
+        ]
+      },
+      "post": {
+        "operationId": "request_translation_books__slug__translations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationScheduled"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Translation",
+        "tags": [
+          "translations"
+        ]
+      }
+    },
+    "/books/{slug}/usage": {
+      "get": {
+        "description": "USE-05: the per-step and per-model totals already aggregated on the document.",
+        "operationId": "get_usage_books__slug__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Usage",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/books/{slug}/validate": {
+      "post": {
+        "operationId": "validate_book_books__slug__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Book",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/jobs": {
+      "post": {
+        "operationId": "start_job_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{job_id}/run-now": {
+      "post": {
+        "description": "SCH-08: bring every `scheduled` step back to now so the next worker run picks it up.\n\nThe steps keep their `scheduled` status: only their due time changes, and the\nworker — not this request — runs them (ARCH-06, ARCH-44).\n\nKnown interaction: a document validated through `POST /books/{slug}/validate`\nhas no `scheduled` step yet, because the API leaves the off-peak decision to\nthe worker (it alone holds the pricing grid). Between that validation and the\nworker's first pass, this route therefore has nothing to bring forward and is a\nno-op. It only bites once the worker has deferred steps — which is when a user\nactually wants to jump the off-peak queue.",
+        "operationId": "run_now_jobs__job_id__run_now_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Now",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "get_me_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Me",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/public/books": {
+      "get": {
+        "operationId": "list_public_books_public_books_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Book"
+                  },
+                  "title": "Response List Public Books Public Books Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Public Books",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/books/{slug}": {
+      "get": {
+        "operationId": "get_public_book_public_books__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Public Book",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/requests": {
+      "get": {
+        "description": "ROLE-13: a tester sees only their own requests; an `admin` sees them all.",
+        "operationId": "list_requests_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngestionRequest"
+                  },
+                  "title": "Response List Requests Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Requests",
+        "tags": [
+          "requests"
+        ]
+      },
+      "post": {
+        "description": "NFR-32: the rights declaration is timestamped by the server, never by the client.",
+        "operationId": "submit_request_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Request",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/requests/{request_id}/approve": {
+      "post": {
+        "description": "ROLE-05: approving creates the document and its job for the requester (ARCH-40).",
+        "operationId": "approve_request_requests__request_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Request",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/requests/{request_id}/reject": {
+      "post": {
+        "operationId": "reject_request_requests__request_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Request",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/translation-profiles": {
+      "get": {
+        "operationId": "list_profiles_translation_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationProfile"
+                  },
+                  "title": "Response List Profiles Translation Profiles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Profiles",
+        "tags": [
+          "translation-profiles"
+        ]
+      },
+      "post": {
+        "operationId": "create_profile_translation_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Profile",
+        "tags": [
+          "translation-profiles"
+        ]
+      }
+    },
+    "/translation-profiles/{profile_id}": {
+      "delete": {
+        "operationId": "delete_profile_translation_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDeleted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Profile",
+        "tags": [
+          "translation-profiles"
+        ]
+      },
+      "get": {
+        "operationId": "get_profile_translation_profiles__profile_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "translation-profiles"
+        ]
+      },
+      "patch": {
+        "operationId": "update_profile_translation_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Profile",
+        "tags": [
+          "translation-profiles"
+        ]
+      }
+    },
+    "/uploads": {
+      "post": {
+        "operationId": "create_upload_url_uploads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Upload Url",
+        "tags": [
+          "uploads"
+        ]
+      }
+    }
+  }
+}

@@ -45,3 +45,24 @@ jobs:
       - run: uv sync --locked
       # QA-03 : seuil de couverture de delonghi.core défini dans pyproject.toml.
       - run: uv run pytest -m "not live" --cov --cov-report=term-missing
+
+  # Le front (T-045) : ses tests sont en Vitest et son typage en TypeScript, donc
+  # invisibles pour les trois tâches ci-dessus. `npm run build` vérifie en plus que
+  # l'application se construit — c'est ce que « compilé sans erreur » veut dire pour
+  # le client généré depuis OpenAPI (API-04).
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
