@@ -255,5 +255,20 @@
       "book": "Livre",
       "article": "Article"
     }
+  },
+  "batches": {
+    "title": "Lots d'ingestion",
+    "empty": "Vous n'avez lancé aucun lot.",
+    "review": "Ouvrir la revue groupée",
+    "documents": "Documents :",
+    "awaiting": "En attente de validation :"
+  },
+  "batchReview": {
+    "title": "Revue groupée du lot",
+    "noneAwaiting": "Aucun document de ce lot n'attend sa validation.",
+    "select": "Sélectionner ce document",
+    "openReview": "Revue du document",
+    "noAlert": "Aucune alerte de qualité.",
+    "validate": "Valider les documents sélectionnés et lancer la génération"
   }
 }

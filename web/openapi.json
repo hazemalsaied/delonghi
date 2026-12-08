@@ -85,6 +85,37 @@
         "title": "BatchCreated",
         "type": "object"
       },
+      "BatchDocument": {
+        "description": "One document of a batch, with what the grouped review needs to decide (SEQ-13).\n\nThe state says which one is waiting; the alerts say what the person must have read\nbefore validating (SEQ-10, « après consultation de leurs alertes »). The original\nfile name comes along because a slug is not readable.",
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/QualityAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "original_filename": {
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DocumentState"
+          }
+        },
+        "required": [
+          "slug",
+          "original_filename",
+          "state",
+          "alerts"
+        ],
+        "title": "BatchDocument",
+        "type": "object"
+      },
       "BatchItem": {
         "properties": {
           "original_filename": {
@@ -176,6 +207,36 @@
         "title": "BatchRequest",
         "type": "object"
       },
+      "BatchSummary": {
+        "description": "One line of `GET /batches` (SEQ-13).\n\n`awaiting_validation` is not a nicety: SEQ-10 makes every document of a batch wait\nfor its own validation, so without that count one would have to open each batch to\nfind the one that is actually waiting for something.",
+        "properties": {
+          "awaiting_validation": {
+            "title": "Awaiting Validation",
+            "type": "integer"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "documents",
+          "awaiting_validation",
+          "created_at"
+        ],
+        "title": "BatchSummary",
+        "type": "object"
+      },
       "BatchValidateRequest": {
         "properties": {
           "changed": {
@@ -214,6 +275,27 @@
           "validated"
         ],
         "title": "BatchValidated",
+        "type": "object"
+      },
+      "BatchView": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/BatchDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batch_id",
+          "documents"
+        ],
+        "title": "BatchView",
         "type": "object"
       },
       "Book": {
@@ -3444,6 +3526,30 @@
       }
     },
     "/batches": {
+      "get": {
+        "description": "SEQ-13: the caller's batches, most recent first; all of them for an `admin`.",
+        "operationId": "list_batches_batches_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchSummary"
+                  },
+                  "title": "Response List Batches Batches Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Batches",
+        "tags": [
+          "batches"
+        ]
+      },
       "post": {
         "description": "ARCH-42: one job per document, all sharing a `batch_id`; the worker runs them.",
         "operationId": "start_batch_batches_post",
@@ -3485,9 +3591,52 @@
         ]
       }
     },
+    "/batches/{batch_id}": {
+      "get": {
+        "description": "SEQ-13, SEQ-09: the documents of one batch, with their state and their alerts.",
+        "operationId": "get_batch_batches__batch_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Batch",
+        "tags": [
+          "batches"
+        ]
+      }
+    },
     "/batches/{batch_id}/validate": {
       "post": {
-        "description": "SEQ-10: validate several documents of one batch in a single action.\n\nEvery slug is checked against the batch before anything is written, so a slug\nfrom outside the batch leaves the whole call without effect.",
+        "description": "SEQ-10: validate several documents of one batch in a single action.\n\n**Everything is checked before anything is written**, because SEQ-10 asks for a\nvalidation « en une seule action »: a call that wrote the first two documents and\nthen failed on the third would have started sequence B for part of the lot while\nreporting failure, and nothing in the response would say for which ones.\n\nBoth checks go through the same door as the write itself. The batch is read from the\njobs the caller may see, and each document through `owned_book`, which answers 404\nfor somebody else's document (ROLE-13). Reading the document directly here would\nmake the answer depend on its state — 404 for a foreign document awaiting\nvalidation, 400 `INVALID_STATE_TRANSITION` for a foreign document already validated\n— and that difference alone tells a caller the state of a document that is not\ntheirs.",
         "operationId": "validate_batch_batches__batch_id__validate_post",
         "parameters": [
           {

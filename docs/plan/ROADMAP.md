@@ -113,7 +113,7 @@ Livrable : Interface web et démonstration publique pour le CV.
 | [T-050](../tasks/T-050.md) | Administration, tableau de bord et journaux | T-049, T-044 | 5 h |
 | [T-051](../tasks/T-051.md) | Démonstration statique, accueil public et vitrine | T-046 | 5 h |
 | [T-059](../tasks/T-059.md) | Front : actions conditionnées au rôle et au propriétaire | T-047 | 3 h |
-| [T-060](../tasks/T-060.md) | Revue groupée d'un batch (bloqué : route §12 manquante) | T-048 | 3 h |
+| [T-060](../tasks/T-060.md) | Revue groupée d'un batch | T-048 | 3 h |
 
 ## Points ouverts bloquants
 
