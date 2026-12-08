@@ -199,3 +199,14 @@ class NothingToGenerateError(DelonghiError):
     """
 
     code = "NOTHING_TO_GENERATE"
+
+
+class InvalidDemoDocumentError(DelonghiError):
+    """A document whose rights level would keep it invisible to a `viewer`.
+
+    ROLE-01 and ROLE-13 only expose demonstration documents that are `public_domain`
+    or `licensed`, so marking a `copyrighted` one would create a demonstration
+    document nobody can see.
+    """
+
+    code = "INVALID_DEMO_DOCUMENT"

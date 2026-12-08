@@ -18,13 +18,16 @@ from delonghi.api.launcher import JobLauncher, OidcVerifier
 from delonghi.api.routes import (
     admin_config,
     admin_dashboard,
+    admin_demo,
     admin_users,
     artifacts,
     batches,
     books,
+    content,
     internal,
     jobs,
     me,
+    metadata,
     public,
     requests,
     review,
@@ -94,6 +97,9 @@ def create_app(deps: ApiDeps) -> FastAPI:
     app.include_router(batches.router)
     app.include_router(requests.router)
     app.include_router(review.router)
+    app.include_router(metadata.router)
+    app.include_router(content.router)
+    app.include_router(admin_demo.router)
     app.include_router(translations.router)
     app.include_router(artifacts.router)
     app.include_router(usage.router)

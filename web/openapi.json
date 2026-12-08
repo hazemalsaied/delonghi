@@ -424,6 +424,153 @@
         "title": "Book",
         "type": "object"
       },
+      "Chunk": {
+        "additionalProperties": false,
+        "description": "A chunk, stored one per line in JSONL (P12-04, P12-05).",
+        "properties": {
+          "char_end": {
+            "minimum": 0.0,
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "minimum": 0.0,
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "pattern": "^[a-z]{3}$",
+            "title": "Language",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_path": {
+            "description": "Titles from the root to the node.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Node Path",
+            "type": "array"
+          },
+          "oversized": {
+            "default": false,
+            "description": "Table longer than the max size.",
+            "title": "Oversized",
+            "type": "boolean"
+          },
+          "page_end": {
+            "minimum": 1.0,
+            "title": "Page End",
+            "type": "integer"
+          },
+          "page_start": {
+            "minimum": 1.0,
+            "title": "Page Start",
+            "type": "integer"
+          },
+          "rights_level": {
+            "$ref": "#/components/schemas/RightsLevel"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_hash": {
+            "description": "SHA-256 of the normalised raw text.",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Text Hash",
+            "type": "string"
+          },
+          "text_with_titles": {
+            "title": "Text With Titles",
+            "type": "string"
+          },
+          "tokens": {
+            "minimum": 0.0,
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "node_id",
+          "node_path",
+          "page_start",
+          "page_end",
+          "char_start",
+          "char_end",
+          "tokens",
+          "language",
+          "text",
+          "text_with_titles",
+          "text_hash",
+          "rights_level"
+        ],
+        "title": "Chunk",
+        "type": "object"
+      },
+      "ChunkPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Chunk"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChunkPage",
+        "type": "object"
+      },
       "ConfigBody": {
         "additionalProperties": false,
         "description": "`extra=\"forbid\"`: a body that also tries to set `presets` is refused (CFG-05).",
@@ -703,6 +850,17 @@
         "title": "DeclarationBody",
         "type": "object"
       },
+      "DemoFlag": {
+        "properties": {
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          }
+        },
+        "title": "DemoFlag",
+        "type": "object"
+      },
       "DocType": {
         "description": "Native, scanned or mixed document (P0-07).",
         "enum": [
@@ -735,6 +893,29 @@
         ],
         "title": "DocumentState",
         "type": "string"
+      },
+      "ExportLink": {
+        "properties": {
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "signed_url": {
+            "title": "Signed Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "path",
+          "signed_url"
+        ],
+        "title": "ExportLink",
+        "type": "object"
       },
       "Field": {
         "additionalProperties": false,
@@ -1389,6 +1570,44 @@
         ],
         "title": "LlmSchedule",
         "type": "string"
+      },
+      "MetadataPatch": {
+        "description": "Bare values, not `Field`s: the provenance is the route's to set, not the client's.\n\nAn explicit field set to `null` is deleted. An implicit category absent from the\nbody is left untouched; an empty list empties it (P10-05).",
+        "properties": {
+          "explicit": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicit"
+          },
+          "implicit": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implicit"
+          }
+        },
+        "title": "MetadataPatch",
+        "type": "object"
       },
       "Node": {
         "additionalProperties": false,
@@ -2752,6 +2971,59 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/books/{slug}/demo": {
+      "post": {
+        "description": "ROLE-01, ROLE-13: mark or unmark a document as a demonstration document.\n\nAn `admin` sees every document, so the lookup is direct; a slug that does not exist\nis a 404 like anywhere else.",
+        "operationId": "mark_as_demo_admin_books__slug__demo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoFlag"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark As Demo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/config": {
       "get": {
         "operationId": "get_config_admin_config_get",
@@ -3119,6 +3391,188 @@
         ]
       }
     },
+    "/books/{slug}/chunks": {
+      "get": {
+        "description": "P12-08: one page of chunks, read from the JSONL artifact, cursor-paginated.\n\nThere is no index to query: `Book` holds only `chunk_count` and `chunks_uri`, so\nthe route reads the file. A document whose chunks were never produced, or whose\nartifact is gone, answers 404 rather than an empty page — an empty page would read\nas \"this document has no chunks\", which is a different statement.",
+        "operationId": "list_chunks_books__slug__chunks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Chunks",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/books/{slug}/exports/{export_format}": {
+      "get": {
+        "description": "P13-01, NFR-20: a time-limited signed URL for one export, never its bytes.\n\nA format that was not enabled for this document has no artifact, and answers 404:\na URL pointing at nothing would fail later, in the browser, with nothing to explain\nwhy.",
+        "operationId": "get_export_books__slug__exports__export_format__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "export_format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "json",
+                "jsonl",
+                "markdown",
+                "tei"
+              ],
+              "title": "Export Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Export",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/books/{slug}/metadata": {
+      "patch": {
+        "description": "P3-07, P10-05, GEN-15: edit explicit and implicit metadata by hand.\n\nCorrecting a metadata value runs no step and does not move the document (ARCH-06):\na title is not an analysis.",
+        "operationId": "patch_metadata_books__slug__metadata_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetadataPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Metadata",
+        "tags": [
+          "metadata"
+        ]
+      }
+    },
     "/books/{slug}/review": {
       "get": {
         "operationId": "get_review_books__slug__review_get",
@@ -3158,6 +3612,53 @@
         "summary": "Get Review",
         "tags": [
           "review"
+        ]
+      }
+    },
+    "/books/{slug}/summaries": {
+      "get": {
+        "description": "§12: the summaries of the document, as P9 recorded them.",
+        "operationId": "list_summaries_books__slug__summaries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Summary"
+                  },
+                  "title": "Response List Summaries Books  Slug  Summaries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Summaries",
+        "tags": [
+          "content"
         ]
       }
     },
