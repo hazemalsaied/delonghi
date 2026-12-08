@@ -1,7 +1,11 @@
 # Front-end
 
 Application monopage React + TypeScript construite avec Vite, composants shadcn/ui,
-TanStack Query et `pdf.js` (UI-01), hébergée sur Firebase Hosting (UI-02).
+TanStack Query, React Router et `pdf.js` (UI-01), hébergée sur Firebase Hosting (UI-02).
+
+Chaque écran du §16.2 de `SPEC.md` est atteignable par une URL propre (UI-01, DEC-32,
+[ADR-032](../docs/adr/ADR-032-routage-du-front.md)) : les routes sont déclarées dans
+`src/routes.tsx`, et c'est là — non dans les écrans — que les données sont chargées.
 
 ## Commandes
 

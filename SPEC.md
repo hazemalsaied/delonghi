@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.15.0 |
+| Version | 1.16.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-12-07 |
+| Date | 2026-12-08 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -979,7 +979,7 @@ limits:
 
 | ID | Exigence |
 |----|----------|
-| UI-01 | Le front DOIT être une application monopage React + TypeScript construite avec Vite, utilisant shadcn/ui, TanStack Query et `pdf.js`. |
+| UI-01 | Le front DOIT être une application monopage React + TypeScript construite avec Vite, utilisant shadcn/ui, TanStack Query, React Router et `pdf.js`. Chaque écran du §16.2 DOIT être atteignable par une URL propre. |
 | UI-02 | Le front DOIT être hébergé sur Firebase Hosting. |
 | UI-03 | Les données des documents de démonstration DOIVENT être pré-générées en fichiers JSON statiques servis par Firebase Hosting. Les écrans accessibles au `viewer` NE DOIVENT PAS appeler l'API. |
 | UI-04 | L'interface DOIT être en français. L'internationalisation DOIT être prévue dans le code (fichiers de traduction). |
@@ -1157,6 +1157,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-29 | `tiktoken` (`cl100k_base`) autorisé comme dépendance pure du noyau pour le comptage de tokens (P7, P9), sans port dédié | Acceptée |
 | DEC-30 | `lxml` autorisé comme dépendance pure du noyau pour la validation RelaxNG de l'export TEI (P13), sans port dédié | Acceptée |
 | DEC-31 | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API (API-06) appelant `jobs:run` avec des overrides ; Eventarc écarté faute de vérifiabilité | Acceptée |
+| DEC-32 | Routage du front par React Router (`react-router-dom`), routes déclarées dans un unique module ; le chargement des données reste hors des écrans, pour que les écrans accessibles au `viewer` puissent être servis par des JSON statiques (UI-03) | Acceptée |
 
 ---
 
@@ -1201,3 +1202,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.13.0 | 2026-12-07 | H. AL SAIED | Configuration par défaut modifiable par l'`admin` persistée comme entité `AdminDefaults` singleton dans `StateStore` (DATA-13, DATA-11 et §14.2 étendus), nécessaire à `GET`/`PUT /admin/config` (§12) ; précédence de fusion précisée (référence < `AdminDefaults` < preset < requête) ; les presets restent des fichiers (CFG-05), non modifiables par l'API ; suit ADR-006, sans nouvel ADR |
 | 1.14.0 | 2026-12-07 | H. AL SAIED | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API appelant `jobs:run` (DEC-31, ADR-031) : nouvelle exigence API-06 (jeton OIDC du compte de service de la souscription, jamais de jeton Firebase, aucune étape exécutée, traitement idempotent), route `POST /internal/pubsub/{event}` ajoutée au §12, et API-02 amendée pour renvoyer à cette exception — un jeton OIDC Google n'étant pas un jeton Firebase, le mécanisme la contredisait tel qu'écrit |
 | 1.15.0 | 2026-12-08 | H. AL SAIED | Champ `request` sur `steps[]` (§14.2) et nouvelle exigence SCH-10 : une étape différée DOIT être reprise avec les paramètres de la demande qui l'a créée. Sans support de données, SCH-03 (report obligatoire d'une étape appelant un modèle en heures pleines), SCH-05 (reprise par Cloud Scheduler) et P11-07 (traduction d'un nœud vers une langue et un profil choisis) étaient satisfaisables séparément mais pas ensemble : une traduction ponctuelle demandée sur un job `off_peak` perdait sa cible au report et facturait une passe complète vers les langues par défaut |
+| 1.16.0 | 2026-12-08 | H. AL SAIED | UI-01 nomme React Router parmi les briques du front et exige qu'un écran du §16.2 soit atteignable par une URL propre ; DEC-32 et ADR-032. Le routage était déjà présupposé par UI-02 (monopage hébergée, donc URL de lecteur partageable et rechargeable) et par UI-03 (séparation des écrans accessibles au `viewer`), sans qu'aucune exigence ne le dise. Sans suppression. |

@@ -37,6 +37,7 @@ from tests.unit.web._front import (
     looks_like_human_text,
     package_json,
     read,
+    strip_comments,
     translation_keys_used,
     translations,
 )
@@ -76,6 +77,31 @@ def test_package_exposes_the_expected_npm_scripts() -> None:
     missing = [name for name in ("dev", "build", "typecheck", "test") if name not in scripts]
     assert not missing, f"missing npm scripts in web/package.json: {missing}"
     assert "vite build" in scripts["build"], "`build` must run the Vite build"
+
+
+def test_react_router_is_declared_and_every_screen_has_its_own_url() -> None:
+    """Vérifie UI-01 : le routage passe par React Router, et chaque écran du §16.2 est
+    atteignable par une URL propre — tout composant de `web/src/pages/` est monté par
+    une route de `web/src/routes.tsx`.
+
+    La règle est écrite en général plutôt qu'écran par écran : les quatorze écrans du
+    §16.2 arrivent au fil des tickets de la phase 5, et un écran ajouté sans route
+    serait inatteignable — donc invisible, sans qu'aucun test ne le dise. Ce que le test
+    ne voit pas : qu'une route *fonctionne* (c'est l'affaire des tests Vitest), ni
+    qu'elle soit accessible au bon rôle (ROLE-10 à ROLE-13, T-050)."""
+    assert "react-router-dom" in package_json().get("dependencies", {}), (
+        "React Router is part of UI-01's front-end stack"
+    )
+
+    routes = strip_comments(read(SRC / "routes.tsx"))
+    assert "react-router" in routes, "the routes must be declared with React Router"
+
+    screens = sorted(
+        path.stem for path in (SRC / "pages").glob("*.tsx") if not path.name.endswith(".test.tsx")
+    )
+    assert screens, "no screen found under web/src/pages/"
+    unrouted = [name for name in screens if f"<{name}" not in routes]
+    assert not unrouted, f"screens with no route of their own (UI-01): {unrouted}"
 
 
 def test_vite_config_and_tsconfig_exist() -> None:

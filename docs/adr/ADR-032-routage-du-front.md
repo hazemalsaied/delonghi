@@ -2,9 +2,9 @@
 
 | Champ | Valeur |
 |-------|--------|
-| Statut | Proposée |
+| Statut | Acceptée |
 | Date | 2026-12-08 |
-| Référence | DEC-32 (`SPEC.md` §20) — **à ajouter via `/spec-change`** |
+| Référence | DEC-32 (`SPEC.md` §20) |
 | Exigences liées | `UI-01`, `UI-02`, `UI-10` à `UI-23` |
 
 ## Contexte
@@ -64,9 +64,7 @@ Le routage du front utilise **`react-router-dom`** (version 7), en mode `Browser
   épinglée dans `web/package.json`, et une montée de version majeure doit être traitée
   comme un changement à part entière, pas comme une mise à jour de routine.
 
-## Ce qui reste à faire
+## Portée dans la spécification
 
-Cet ADR est **proposé**, pas accepté : conformément à `.claude/rules/spec.md`, une
-décision structurante demande aussi une ligne `DEC-32` au §20 de `SPEC.md`, que seul
-l'humain peut faire ajouter via `/spec-change`. Tant que ce n'est pas fait, la
-dépendance est livrée et signalée, mais la décision n'est pas formellement actée.
+Actée en `SPEC.md` v1.16.0 : UI-01 nomme React Router parmi les briques du front et
+exige qu'un écran du §16.2 soit atteignable par une URL propre ; DEC-32 au §20.
