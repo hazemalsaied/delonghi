@@ -1,0 +1,31 @@
+{
+  "provider": "vertex-anthropic",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "msg_01invalid",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          { "type": "text", "text": "{\"title\": \"Le Petit Prince\", \"year\": \"unknown\"}" }
+        ],
+        "stop_reason": "end_turn",
+        "usage": { "input_tokens": 800, "output_tokens": 30 }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "msg_01valid",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          { "type": "text", "text": "{\"title\": \"Le Petit Prince\", \"year\": 1943}" }
+        ],
+        "stop_reason": "end_turn",
+        "usage": { "input_tokens": 950, "output_tokens": 28 }
+      }
+    }
+  ]
+}

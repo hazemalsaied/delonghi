@@ -1,0 +1,15 @@
+{
+  "provider": "vertex-anthropic",
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "message": "Invalid model name for publisher anthropic.",
+          "status": "INVALID_ARGUMENT"
+        }
+      }
+    }
+  ]
+}

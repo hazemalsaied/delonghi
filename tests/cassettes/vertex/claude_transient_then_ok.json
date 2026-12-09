@@ -1,0 +1,28 @@
+{
+  "provider": "vertex-anthropic",
+  "responses": [
+    {
+      "status": 503,
+      "body": {
+        "error": { "code": 503, "message": "The service is currently unavailable.", "status": "UNAVAILABLE" }
+      }
+    },
+    {
+      "status": 429,
+      "body": {
+        "error": { "code": 429, "message": "Resource exhausted, please retry.", "status": "RESOURCE_EXHAUSTED" }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "msg_01ok",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "ok" }],
+        "stop_reason": "end_turn",
+        "usage": { "input_tokens": 40, "output_tokens": 1 }
+      }
+    }
+  ]
+}
