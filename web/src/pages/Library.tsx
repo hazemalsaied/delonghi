@@ -167,7 +167,15 @@ export function Library({ books }: { books: Book[] }) {
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {visible.map((book) => (
             <li key={book.slug} data-book={book.slug} className="space-y-2">
-              <Link to={`/books/${book.slug}`} className="block space-y-2 hover:underline">
+              {/* Deux liens distincts, et non un seul : le lecteur (UI-12) et la fiche
+                  (UI-13) sont deux écrans, et la fiche n'était atteignable depuis nulle
+                  part — donc la couverture et les traductions non plus, qui n'ont de lien
+                  que depuis elle. */}
+              <Link
+                data-book-reader
+                to={`/books/${book.slug}`}
+                className="block space-y-2 hover:underline"
+              >
                 {book.cover === null || book.cover === undefined ? null : (
                   <img
                     src={book.cover.thumb_uri}
@@ -185,6 +193,13 @@ export function Library({ books }: { books: Book[] }) {
               <Text className="text-xs text-muted-foreground">
                 {stateLabel(book.state)}
               </Text>
+              <Link
+                data-book-sheet
+                to={`/books/${book.slug}/document`}
+                className="text-xs hover:underline"
+              >
+                {t("library.sheet")}
+              </Link>
             </li>
           ))}
         </ul>

@@ -2,11 +2,17 @@
   "app": {
     "title": "Delonghi",
     "tagline": "Ingestion de livres et de documents PDF",
-    "library": "Bibliothèque",
     "loading": "Chargement…",
     "error": "Le chargement a échoué.",
     "actionFailed": "L'action a été refusée :",
-    "adminOnly": "Cet écran est réservé aux administrateurs."
+    "adminOnly": "Cet écran est réservé aux administrateurs.",
+    "nav": {
+      "library": "Bibliothèque",
+      "ingestion": "Nouvelle ingestion",
+      "translationProfiles": "Profils de traduction",
+      "batches": "Lots",
+      "admin": "Administration"
+    }
   },
   "auth": {
     "signIn": "Se connecter avec Google",
@@ -46,7 +52,8 @@
     },
     "languages": {
       "undetermined": "Langue indéterminée"
-    }
+    },
+    "sheet": "Fiche du document"
   },
   "reader": {
     "previousPage": "Page précédente",
@@ -323,6 +330,13 @@
     }
   },
   "admin": {
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "requests": "Demandes",
+      "users": "Utilisateurs",
+      "config": "Configuration",
+      "profiles": "Profils partagés"
+    },
     "requests": {
       "title": "Demandes d'ingestion",
       "empty": "Aucune demande n'attend de décision.",

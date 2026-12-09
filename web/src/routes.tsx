@@ -46,6 +46,7 @@ import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
 import { atLeast } from "@/lib/roles";
 import { Book } from "@/pages/Book";
+import { AdminNav } from "@/pages/admin/AdminNav";
 import { Config } from "@/pages/admin/Config";
 import { Cover } from "@/pages/Cover";
 import { Dashboard } from "@/pages/admin/Dashboard";
@@ -532,7 +533,14 @@ function AdminOnly({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <>{children}</>;
+  // Les onglets des cinq volets vivent avec l'administration : sans eux, quatre d'entre
+  // eux ne s'atteignaient qu'en tapant leur adresse (UI-01).
+  return (
+    <>
+      <AdminNav />
+      {children}
+    </>
+  );
 }
 
 /** Volet « demandes » (UI-21) : les demandes, et les noms de leurs demandeurs. */
