@@ -153,6 +153,9 @@ function BookRoute() {
   const { slug = "" } = useParams();
   const book = useBook(slug);
   const usage = useUsage(slug);
+  // ROLE-11 : le rôle et l'identité viennent de `GET /me`, jamais d'un jeton décodé ici.
+  // Leur absence n'empêche pas la lecture : elle n'offre simplement aucune écriture.
+  const me = useMe();
   const patch = usePatchMetadata(slug);
 
   // L'erreur d'abord : `useUsage` dépend du document et reste `pending` tant qu'il
@@ -170,7 +173,13 @@ function BookRoute() {
   return (
     <>
       <Failures errors={[patch.error ?? null]} />
-      <Book book={book.data} usage={usage.data} onSaveMetadata={patch.mutate} />
+      <Book
+        book={book.data}
+        usage={usage.data}
+        role={me.data?.role}
+        currentUserId={me.data?.id ?? ""}
+        onSaveMetadata={patch.mutate}
+      />
     </>
   );
 }
@@ -180,6 +189,7 @@ function CoverRoute() {
   const { slug = "" } = useParams();
   const book = useBook(slug);
   const thumbnails = useCoverPages(book.data);
+  const me = useMe();
   const rectify = useRectifyCover(slug);
   const upload = useUploadImage();
 
@@ -199,9 +209,11 @@ function CoverRoute() {
     <>
       <Failures errors={[rectify.error ?? null, upload.error ?? null]} />
       <Cover
-      book={book.data}
-      pages={thumbnails.data.pages}
-      urlFor={thumbnails.data.urlFor}
+        book={book.data}
+        pages={thumbnails.data.pages}
+        urlFor={thumbnails.data.urlFor}
+        role={me.data?.role}
+        currentUserId={me.data?.id ?? ""}
         onRectify={rectify.mutate}
         onUpload={(file) => upload.mutateAsync(file)}
       />
@@ -215,6 +227,7 @@ function TranslationsRoute() {
   const book = useBook(slug);
   const translations = useTranslations(slug);
   const profiles = useTranslationProfiles();
+  const me = useMe();
   const request = useRequestTranslation(slug);
 
   if (book.isError || translations.isError) {
@@ -230,9 +243,11 @@ function TranslationsRoute() {
     <>
       <Failures errors={[request.error ?? null]} />
       <Translations
-      book={book.data}
-      profiles={profiles.data ?? []}
-      translations={translations.data}
+        book={book.data}
+        profiles={profiles.data ?? []}
+        translations={translations.data}
+        role={me.data?.role}
+        currentUserId={me.data?.id ?? ""}
         onTranslate={request.mutate}
       />
     </>
@@ -242,6 +257,7 @@ function TranslationsRoute() {
 function TranslationProfilesRoute() {
   const t = useT();
   const profiles = useTranslationProfiles();
+  const me = useMe();
   const create = useCreateProfile();
   const update = useUpdateProfile();
   const remove = useDeleteProfile();
@@ -259,8 +275,10 @@ function TranslationProfilesRoute() {
     <>
       <Failures errors={[create.error ?? null, update.error ?? null, remove.error ?? null]} />
       <TranslationProfiles
-      profiles={profiles.data}
-      onCreate={create.mutate}
+        profiles={profiles.data}
+        role={me.data?.role}
+        currentUserId={me.data?.id ?? ""}
+        onCreate={create.mutate}
       onUpdate={(id, patch) => update.mutate({ id, patch })}
         onDelete={remove.mutate}
       />

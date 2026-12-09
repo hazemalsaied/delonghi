@@ -25,8 +25,10 @@ import { GeneratedBadge } from "@/components/GeneratedBadge";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { atLeast } from "@/lib/roles";
 
 type BookModel = components["schemas"]["Book"];
+type Role = components["schemas"]["Role"];
 type Node = components["schemas"]["Node"];
 type Translation = components["schemas"]["Translation"];
 type TranslationProfile = components["schemas"]["TranslationProfile"];
@@ -36,6 +38,10 @@ type TranslationsProps = {
   book: BookModel;
   profiles: TranslationProfile[];
   translations: Translation[];
+  /** Le rôle de l'appelant, venu de `GET /me` (ROLE-11) ; `undefined` tant qu'il charge. */
+  role: Role | undefined;
+  /** L'identifiant de l'appelant, pour savoir s'il possède le document (ROLE-13). */
+  currentUserId: string;
   onTranslate: (request: TranslationRequest) => void;
 };
 
@@ -53,8 +59,21 @@ function flattenNodes(node: Node | null | undefined, depth = 0): { node: Node; d
   ];
 }
 
-export function Translations({ book, profiles, translations, onTranslate }: TranslationsProps) {
+export function Translations({
+  book,
+  profiles,
+  translations,
+  role,
+  currentUserId,
+  onTranslate,
+}: TranslationsProps) {
   const t = useT();
+  // `POST /books/{slug}/translations` exige le rôle `oneshot` — lancer une traduction
+  // dépense des appels de modèle (ROLE-10) — et le document de l'appelant (`owned_book`,
+  // ROLE-13) ; un `admin` passe outre. Les traductions déjà produites restent affichées :
+  // c'est le lancement qui est réservé, pas la lecture.
+  const canTranslate =
+    atLeast(role, "oneshot") && (book.owner_id === currentUserId || atLeast(role, "admin"));
   const nodes = flattenNodes(book.structure);
 
   const [nodeId, setNodeId] = useState("");
@@ -150,9 +169,11 @@ export function Translations({ book, profiles, translations, onTranslate }: Tran
             </select>
           </label>
 
-          <Button data-translation-submit onClick={launch}>
-            {t("translations.submit")}
-          </Button>
+          {canTranslate ? (
+            <Button data-translation-submit onClick={launch}>
+              {t("translations.submit")}
+            </Button>
+          ) : null}
         </div>
       </section>
 

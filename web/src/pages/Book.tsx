@@ -29,8 +29,10 @@ import { GeneratedBadge } from "@/components/GeneratedBadge";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { atLeast } from "@/lib/roles";
 
 type BookModel = components["schemas"]["Book"];
+type Role = components["schemas"]["Role"];
 type MetadataPatch = components["schemas"]["MetadataPatch"];
 type UsageSummary = components["schemas"]["UsageSummary"];
 type UsageTotals = components["schemas"]["UsageTotals"];
@@ -38,6 +40,10 @@ type UsageTotals = components["schemas"]["UsageTotals"];
 type BookProps = {
   book: BookModel;
   usage: UsageSummary;
+  /** Le rôle de l'appelant, venu de `GET /me` (ROLE-11) ; `undefined` tant qu'il charge. */
+  role: Role | undefined;
+  /** L'identifiant de l'appelant, pour savoir s'il possède le document (ROLE-13). */
+  currentUserId: string;
   onSaveMetadata: (patch: MetadataPatch) => void;
 };
 
@@ -198,8 +204,13 @@ function UsageTable({
   );
 }
 
-export function Book({ book, usage, onSaveMetadata }: BookProps) {
+export function Book({ book, usage, role, currentUserId, onSaveMetadata }: BookProps) {
   const t = useT();
+  // `PATCH /books/{slug}/metadata` exige le rôle `tester` et le document de l'appelant
+  // (`owned_book`, ROLE-13) ; un `admin` passe outre. Offrir le bouton à un `viewer` ou
+  // sur le document d'autrui serait promettre une écriture que l'API refuse.
+  const canWrite =
+    atLeast(role, "tester") && (book.owner_id === currentUserId || atLeast(role, "admin"));
   const explicit = book.metadata_explicit ?? {};
   const implicit = book.metadata_implicit ?? null;
 
@@ -380,9 +391,11 @@ export function Book({ book, usage, onSaveMetadata }: BookProps) {
             );
           })}
         </ul>
-        <Button data-metadata-save onClick={save}>
-          {t("book.save")}
-        </Button>
+        {canWrite ? (
+          <Button data-metadata-save onClick={save}>
+            {t("book.save")}
+          </Button>
+        ) : null}
       </section>
 
       <section className="space-y-4">

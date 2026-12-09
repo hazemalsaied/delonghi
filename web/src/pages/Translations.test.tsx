@@ -21,6 +21,7 @@ type BookModel = components["schemas"]["Book"];
 type Translation = components["schemas"]["Translation"];
 type TranslationProfile = components["schemas"]["TranslationProfile"];
 type TranslationRequest = components["schemas"]["TranslationRequest"];
+type Role = components["schemas"]["Role"];
 
 const SLUG = "muqaddima-0a1b2c3d";
 
@@ -100,15 +101,24 @@ const TRANSLATIONS = [
   },
 ] as unknown as Translation[];
 
-function renderTranslations(translations: Translation[] = TRANSLATIONS) {
+// Le rôle et l'identité de l'appelant viennent de `GET /me` (ROLE-11) et sont posés en
+// props par `routes.tsx`. Par défaut ici : un `admin` propriétaire du document ; les
+// restrictions sont vérifiées en passant un autre appelant.
+function renderTranslations(
+  translations: Translation[] = TRANSLATIONS,
+  caller: { role?: Role; currentUserId?: string } = {},
+  book: BookModel = BOOK,
+) {
   const onTranslate = vi.fn();
   const result = render(
     <MemoryRouter initialEntries={[`/books/${SLUG}/translations`]}>
       <I18nProvider>
         <Translations
-          book={BOOK}
+          book={book}
           profiles={PROFILES}
           translations={translations}
+          role={caller.role ?? "admin"}
+          currentUserId={caller.currentUserId ?? "user-1"}
           onTranslate={onTranslate}
         />
       </I18nProvider>
@@ -224,5 +234,64 @@ describe("Translations — affichage des traductions et des écarts (UI-17)", ()
   it("n'affiche aucun libellé en clé de traduction brute", () => {
     const { container } = renderTranslations();
     expect(container.textContent ?? "").not.toMatch(/\btranslations\.[a-zA-Z.]+/);
+  });
+});
+
+// T-059 — lancer une traduction dépense des appels de modèle (P11).
+//
+// Ce que l'API refuse réellement, lu dans `routes/translations.py` :
+// `POST /books/{slug}/translations` exige `require_role(Role.ONESHOT)` puis
+// `owned_book` — le propriétaire, ou un `admin` (ROLE-13). La **lecture** des
+// traductions n'exige que `tester` : l'écran reste donc consultable sans être lançable.
+describe("Translations — lancement conditionné au rôle et au propriétaire (ROLE-10, ROLE-13)", () => {
+  const FOREIGN = { ...BOOK, owner_id: "user-2" } as unknown as BookModel;
+
+  function submit(container: HTMLElement): Element | null {
+    return container.querySelector("[data-translation-submit]");
+  }
+
+  it("offre le lancement au propriétaire ayant le rôle minimum de la route", () => {
+    // `oneshot` est exactement le minimum de la route : il doit suffire.
+    const { container } = renderTranslations(TRANSLATIONS, {
+      role: "oneshot",
+      currentUserId: "user-1",
+    });
+    expect(submit(container)).not.toBeNull();
+  });
+
+  it("n'offre pas le lancement à un tester, sous le minimum de la route", () => {
+    // Un `tester` lit les traductions (`GET` exige `tester`) mais n'en commande pas :
+    // une traduction dépense des appels de modèle.
+    const { container } = renderTranslations(TRANSLATIONS, {
+      role: "tester",
+      currentUserId: "user-1",
+    });
+    expect(submit(container)).toBeNull();
+  });
+
+  it("n'offre pas le lancement sur le document d'un autre utilisateur", () => {
+    const { container } = renderTranslations(
+      TRANSLATIONS,
+      { role: "oneshot", currentUserId: "user-1" },
+      FOREIGN,
+    );
+    expect(submit(container)).toBeNull();
+  });
+
+  it("garde le lancement pour un admin sur le document d'un autre utilisateur", () => {
+    const { container } = renderTranslations(
+      TRANSLATIONS,
+      { role: "admin", currentUserId: "user-1" },
+      FOREIGN,
+    );
+    expect(submit(container)).not.toBeNull();
+  });
+
+  it("affiche les traductions existantes même sans droit de lancement", () => {
+    const { container } = renderTranslations(TRANSLATIONS, {
+      role: "tester",
+      currentUserId: "user-1",
+    });
+    expect(container.querySelectorAll("[data-translation]").length).toBe(TRANSLATIONS.length);
   });
 });

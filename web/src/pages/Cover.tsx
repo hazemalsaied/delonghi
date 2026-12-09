@@ -29,8 +29,10 @@ import type { components } from "@/api/schema";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { atLeast } from "@/lib/roles";
 
 type BookModel = components["schemas"]["Book"];
+type Role = components["schemas"]["Role"];
 type CoverRectification = components["schemas"]["CoverRectification"];
 type CropBox = components["schemas"]["CropBox"];
 type AnalyzedPage = artifacts["schemas"]["AnalyzedPage"];
@@ -39,6 +41,10 @@ type CoverProps = {
   book: BookModel;
   pages: AnalyzedPage[];
   urlFor: (path: string) => string | undefined;
+  /** Le rôle de l'appelant, venu de `GET /me` (ROLE-11) ; `undefined` tant qu'il charge. */
+  role: Role | undefined;
+  /** L'identifiant de l'appelant, pour savoir s'il possède l'objet affiché (ROLE-13). */
+  currentUserId: string;
   onRectify: (rectification: CoverRectification) => void;
   /** Téléverse l'image et renvoie l'`upload_uri` obtenue (`POST /uploads`). */
   onUpload: (file: File) => Promise<string>;
@@ -49,8 +55,23 @@ const CROP_SIDES = ["left", "top", "right", "bottom"] as const;
 
 const DEFAULT_CROP: CropBox = { left: 0, top: 0, right: 1, bottom: 1 };
 
-export function Cover({ book, pages, urlFor, onRectify, onUpload }: CoverProps) {
+export function Cover({
+  book,
+  pages,
+  urlFor,
+  role,
+  currentUserId,
+  onRectify,
+  onUpload,
+}: CoverProps) {
   const t = useT();
+  // `POST /books/{slug}/cover` exige le rôle `tester` et le document de l'appelant
+  // (`owned_book`, ROLE-13) ; un `admin` passe outre. La galerie et la couverture
+  // courante restent visibles : c'est la **rectification** qui est réservée, pas la
+  // lecture. Une rectification dépense des appels de modèle en aval (P2 relancée), donc
+  // l'offrir sans droit serait coûteux autant qu'inutile (ROLE-10).
+  const canRectify =
+    atLeast(role, "tester") && (book.owner_id === currentUserId || atLeast(role, "admin"));
   const [selectedPage, setSelectedPage] = useState<number | null>(book.cover?.source_page ?? null);
   const [crop, setCrop] = useState<CropBox>(DEFAULT_CROP);
   const [file, setFile] = useState<File | null>(null);
@@ -166,9 +187,15 @@ export function Cover({ book, pages, urlFor, onRectify, onUpload }: CoverProps) 
             ))}
           </ul>
         )}
-        <Button data-cover-submit="select_page" onClick={selectPage} disabled={selectedPage === null}>
-          {t("cover.selectPage")}
-        </Button>
+        {canRectify ? (
+          <Button
+            data-cover-submit="select_page"
+            onClick={selectPage}
+            disabled={selectedPage === null}
+          >
+            {t("cover.selectPage")}
+          </Button>
+        ) : null}
       </section>
 
       <section className="space-y-3">
@@ -195,9 +222,11 @@ export function Cover({ book, pages, urlFor, onRectify, onUpload }: CoverProps) 
             </label>
           ))}
         </div>
-        <Button data-cover-submit="crop" onClick={cropCover}>
-          {t("cover.applyCrop")}
-        </Button>
+        {canRectify ? (
+          <Button data-cover-submit="crop" onClick={cropCover}>
+            {t("cover.applyCrop")}
+          </Button>
+        ) : null}
       </section>
 
       <section className="space-y-3">
@@ -211,9 +240,11 @@ export function Cover({ book, pages, urlFor, onRectify, onUpload }: CoverProps) 
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           className="text-sm"
         />
-        <Button data-cover-submit="upload" onClick={uploadCover} disabled={file === null}>
-          {t("cover.applyUpload")}
-        </Button>
+        {canRectify ? (
+          <Button data-cover-submit="upload" onClick={uploadCover} disabled={file === null}>
+            {t("cover.applyUpload")}
+          </Button>
+        ) : null}
       </section>
 
       <section className="space-y-3">
@@ -227,9 +258,11 @@ export function Cover({ book, pages, urlFor, onRectify, onUpload }: CoverProps) 
           placeholder={t("cover.isbnPlaceholder")}
           className="rounded-md border border-border bg-background px-2 py-1 text-sm"
         />
-        <Button data-cover-submit="isbn" onClick={fetchByIsbn} disabled={isbn.trim() === ""}>
-          {t("cover.applyIsbn")}
-        </Button>
+        {canRectify ? (
+          <Button data-cover-submit="isbn" onClick={fetchByIsbn} disabled={isbn.trim() === ""}>
+            {t("cover.applyIsbn")}
+          </Button>
+        ) : null}
       </section>
     </section>
   );
