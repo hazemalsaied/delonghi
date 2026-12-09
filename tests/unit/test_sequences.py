@@ -886,12 +886,12 @@ def test_plan_can_only_be_revised_during_review() -> None:
         )
 
 
-# --- statut d'un job : §12 « Statut d'un job et de ses étapes » (T-056) --------------------------
+# --- statut d'un job : SEQ-14 et SEQ-15 (T-056, spec 1.19.0) ------------------------------------
 #
-# Aucune exigence de SPEC.md ne porte sur le statut au niveau du *job* : les docstrings de
-# cette section citent `SEQ-12` **par analogie**, en rappelant à chaque fois que SEQ-12 porte
-# sur l'état du *document* (`Book.state`), pas sur celui du job. La référence normative la plus
-# proche est la prose du §12 : « `GET /jobs/{id}` — Statut d'un job et de ses étapes ».
+# SEQ-14 énonce la dérivation du statut à partir des statuts des étapes de la séquence courante ;
+# SEQ-15 énonce que la valeur enregistrée n'en est qu'un cache. Avant la v1.19.0 de SPEC.md,
+# aucune exigence ne portait sur le statut au niveau du *job* et ces tests citaient `SEQ-12` par
+# analogie, alors que SEQ-12 régit l'état du *document* (`Book.state`) ; voir ADR-034.
 
 
 def _status_job(
@@ -925,13 +925,12 @@ def _all(sequence: tuple[str, ...], status: StepStatus) -> dict[str, StepStatus]
 
 
 def test_job_status_is_pending_before_any_step_runs() -> None:
-    """Vérifie SEQ-12 (cité par analogie : SEQ-12 porte sur l'état du document) et le §12 :
-    un job dont aucune étape n'a bougé est `pending`."""
+    """Vérifie SEQ-14 : un job dont aucune étape n'a bougé est `pending`."""
     assert job_status(_status_job({})) is StepStatus.PENDING
 
 
 def test_job_status_is_running_when_a_step_runs() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une étape
+    """Vérifie SEQ-14 : une étape
     `running` dans la séquence courante rend le job `running`."""
     job = _status_job({"P0": StepStatus.DONE, "P1": StepStatus.RUNNING})
 
@@ -939,7 +938,7 @@ def test_job_status_is_running_when_a_step_runs() -> None:
 
 
 def test_job_status_is_scheduled_when_a_step_waits_for_its_window() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 :
+    """Vérifie SEQ-14 et SCH-03 :
     sans étape en échec ni en cours, une étape `scheduled` rend le job `scheduled` — il
     attend sa fenêtre tarifaire."""
     job = _status_job({"P9": StepStatus.DONE, "P10": StepStatus.SCHEDULED}, sequence=Sequence.B)
@@ -948,7 +947,7 @@ def test_job_status_is_scheduled_when_a_step_waits_for_its_window() -> None:
 
 
 def test_job_status_is_done_when_every_step_of_the_sequence_is_done() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : toutes les
+    """Vérifie SEQ-14 : toutes les
     étapes de la séquence courante `done` rendent le job `done`."""
     job = _status_job(_all(SEQUENCE_B, StepStatus.DONE), sequence=Sequence.B)
 
@@ -956,7 +955,7 @@ def test_job_status_is_done_when_every_step_of_the_sequence_is_done() -> None:
 
 
 def test_job_status_is_running_when_the_sequence_is_merely_started() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une séquence
+    """Vérifie SEQ-14 : une séquence
     commencée — au moins une étape `done`, aucune en cours — est `running` et non `pending` :
     le job est bien entré dans sa séquence, c'est le défaut corrigé par T-056."""
     job = _status_job({"P0": StepStatus.DONE})
@@ -965,7 +964,7 @@ def test_job_status_is_running_when_the_sequence_is_merely_started() -> None:
 
 
 def test_job_status_ignores_skipped_steps() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : les étapes
+    """Vérifie SEQ-14 : les étapes
     `skipped` (désactivées par la configuration, §5.2) ne retiennent pas le job : A terminée
     avec P4 et P6 `skipped` vaut `done`."""
     statuses = _all(SEQUENCE_A, StepStatus.DONE)
@@ -975,7 +974,7 @@ def test_job_status_ignores_skipped_steps() -> None:
 
 
 def test_job_status_of_a_fully_skipped_job_is_done() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job dont
+    """Vérifie SEQ-14 : un job dont
     toutes les étapes de la séquence sont `skipped` est `done` — il n'y a rien à faire, et
     `pending` à vie est précisément le défaut corrigé."""
     job = _status_job(_all(SEQUENCE_A, StepStatus.SKIPPED))
@@ -993,7 +992,7 @@ def test_job_status_of_a_fully_skipped_job_is_done() -> None:
     ],
 )
 def test_job_status_is_failed_whatever_the_other_steps(others: dict[str, StepStatus]) -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un échec
+    """Vérifie SEQ-14 : un échec
     domine tous les autres statuts — c'est l'information que l'on cherche."""
     statuses = {"P0": StepStatus.FAILED, **others}
 
@@ -1001,7 +1000,7 @@ def test_job_status_is_failed_whatever_the_other_steps(others: dict[str, StepSta
 
 
 def test_job_status_prefers_running_over_scheduled_and_done() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 :
+    """Vérifie SEQ-14 et SCH-03 :
     l'ordre de priorité est `failed`, puis `running`, puis `scheduled`, puis `done`."""
     job = _status_job({"P0": StepStatus.DONE, "P1": StepStatus.RUNNING, "P2": StepStatus.SCHEDULED})
 
@@ -1009,7 +1008,7 @@ def test_job_status_prefers_running_over_scheduled_and_done() -> None:
 
 
 def test_job_status_only_looks_at_the_current_sequence() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la dérivation
+    """Vérifie SEQ-14 : la dérivation
     porte sur les étapes de `job.sequence` seule — une séquence A terminée ne rend pas `done`
     un job passé en séquence B dont rien n'a encore tourné."""
     statuses = _all(SEQUENCE_A, StepStatus.DONE)
@@ -1019,8 +1018,8 @@ def test_job_status_only_looks_at_the_current_sequence() -> None:
 
 
 def test_job_status_ignores_the_stored_value() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la dérivation
-    ne lit pas `job.status` — une valeur stockée périmée ne peut donc pas mentir."""
+    """Vérifie SEQ-15 : la dérivation ne lit pas `job.status` — une valeur enregistrée périmée
+    ne peut donc pas être servie."""
     job = _status_job(_all(SEQUENCE_A, StepStatus.DONE), stored=StepStatus.PENDING)
 
     assert job.status is StepStatus.PENDING
@@ -1056,7 +1055,7 @@ def _job_of(world: World) -> IngestionJob:
 
 
 def test_running_sequence_a_is_no_longer_pending() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job dont
+    """Vérifie SEQ-14 : un job dont
     la séquence A s'exécute n'est plus `pending`, observé depuis l'intérieur d'une étape."""
     world = _world()
     seen: list[StepStatus] = []
@@ -1070,7 +1069,7 @@ def test_running_sequence_a_is_no_longer_pending() -> None:
 
 
 def test_job_status_is_done_when_sequence_b_finished() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : après une
+    """Vérifie SEQ-14 : après une
     séquence B menée à son terme, le statut dérivé du job est `done`."""
     world = _world()
     world.runner.run_analysis("job-1")
@@ -1084,7 +1083,7 @@ def test_job_status_is_done_when_sequence_b_finished() -> None:
 
 
 def test_job_status_is_failed_when_a_step_failed() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : l'échec d'une
+    """Vérifie SEQ-14 : l'échec d'une
     étape rend le job `failed`, et non `running` ni `pending`."""
     world = _world(failing="P5")
 
@@ -1094,7 +1093,7 @@ def test_job_status_is_failed_when_a_step_failed() -> None:
 
 
 def test_job_status_is_done_while_the_document_awaits_validation() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une séquence A
+    """Vérifie SEQ-14 : une séquence A
     terminée rend le job `done` même si le document attend une validation humaine.
 
     Choix de T-056 : la machine a fini son travail ; c'est `Book.state`
@@ -1109,7 +1108,7 @@ def test_job_status_is_done_while_the_document_awaits_validation() -> None:
 
 
 def test_job_status_is_scheduled_when_sequence_b_waits_for_its_window() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document), SCH-03 et le §12 : un job
+    """Vérifie SEQ-14 et SCH-03 : un job
     `off_peak` dont B est planifiée est `scheduled`, pas `done`.
 
     La branche `scheduled` de la dérivation n'est atteignable que si les étapes différées
@@ -1128,9 +1127,8 @@ def test_job_status_is_scheduled_when_sequence_b_waits_for_its_window() -> None:
 
 
 def test_stored_job_status_is_refreshed_on_every_save() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : la valeur
-    stockée est rafraîchie à chaque enregistrement du job par le noyau, pour que
-    `StateStore.list_jobs(status=…)` et sa colonne indexée gardent un sens."""
+    """Vérifie SEQ-15 : la valeur enregistrée est rafraîchie à chaque écriture du job par le
+    noyau, pour que `StateStore.list_jobs(status=…)` et sa colonne indexée gardent un sens."""
     world = _world()
     store = world.ports.state_store
 
@@ -1144,8 +1142,8 @@ def test_stored_job_status_is_refreshed_on_every_save() -> None:
 
 
 def test_stored_job_status_is_refreshed_on_failure() -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : un job en
-    échec est enregistré `failed`, donc retrouvé par `list_jobs(status=failed)`."""
+    """Vérifie SEQ-15 : un job en échec est enregistré `failed`, donc retrouvé par
+    `list_jobs(status=failed)`."""
     world = _world(failing="P5")
 
     world.runner.run_analysis("job-1")
@@ -1164,7 +1162,7 @@ def test_stored_job_status_is_refreshed_on_failure() -> None:
 def test_job_status_cannot_contradict_the_document_state(
     failing: str | None, document: DocumentState, forbidden: StepStatus
 ) -> None:
-    """Vérifie SEQ-12 (cité ici pour l'état du document, qu'il régit effectivement) et le §12 :
+    """Vérifie SEQ-14 et SEQ-12 (ce dernier pour l'état du document, qu'il régit effectivement) :
     le statut du job ne peut pas contredire `Book.state`, les deux venant du même avancement :
     un document `completed` n'a pas un job `pending`, un document `failed` n'a pas un job
     `done`."""

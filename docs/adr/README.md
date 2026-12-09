@@ -37,5 +37,6 @@ Chaque décision structurante du projet est consignée dans un ADR. Un ADR accep
 | [ADR-031](ADR-031-declenchement-des-jobs-par-pubsub.md) | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push | DEC-31 | Acceptée |
 | [ADR-032](ADR-032-routage-du-front.md) | Routage du front avec React Router | DEC-32 | Acceptée |
 | [ADR-033](ADR-033-extraction-par-tranches-de-pages.md) | Extraction de P5 par tranches de pages | DEC-33 | Acceptée |
+| [ADR-034](ADR-034-statut-de-job-derive-des-etapes.md) | Statut d'un job dérivé des statuts de ses étapes | DEC-34 | Acceptée |
 
 Modèle : [`TEMPLATE.md`](TEMPLATE.md).

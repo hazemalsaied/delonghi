@@ -490,11 +490,12 @@ def test_post_jobs_refuses_an_upload_above_the_limit(
     assert fake_state_store.list_jobs() == []
 
 
-## --- §12 « Statut d'un job et de ses étapes » (T-056) ------------------------------------------
+## --- §12 « Statut d'un job et de ses étapes » : SEQ-14 et SEQ-15 (T-056) ----------------------
 #
-# Aucune exigence de SPEC.md ne porte sur le statut au niveau du *job* : les docstrings
-# ci-dessous citent `SEQ-12` **par analogie** (SEQ-12 régit l'état du *document*, `Book.state`),
-# la référence normative la plus proche étant la prose du §12.
+# SEQ-14 énonce la dérivation du statut du job à partir de celui de ses étapes, SEQ-15 que la
+# valeur enregistrée n'en est qu'un cache. Avant la v1.19.0 de SPEC.md, aucune exigence ne portait
+# sur le statut au niveau du *job* et ces docstrings citaient `SEQ-12` par analogie, alors que
+# SEQ-12 régit l'état du *document* (`Book.state`) ; voir ADR-034.
 
 
 @dataclass
@@ -558,7 +559,7 @@ def test_get_job_status_reports_a_started_sequence_as_running(
     fake_storage: FakeSignedStorage,
     fake_clock: FakeClock,
 ) -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : après
+    """Vérifie SEQ-14 et le §12 : après
     l'exécution des premières étapes de A, `GET /jobs/{id}` annonce `running` et non `pending`."""
     job_id = _created_job(client, fake_state_store, fake_storage)
     runner = _runner(fake_state_store, fake_storage, fake_clock)
@@ -576,7 +577,7 @@ def test_get_job_status_is_coherent_with_the_status_of_its_steps(
     fake_storage: FakeSignedStorage,
     fake_clock: FakeClock,
 ) -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : une fois les
+    """Vérifie SEQ-14 et le §12 : une fois les
     deux séquences exécutées, `GET /jobs/{id}` annonce `done`, et toutes les étapes rendues
     sont `done` — le statut du job est bien la synthèse de celui de ses étapes."""
     job_id = _created_job(client, fake_state_store, fake_storage)
@@ -596,7 +597,7 @@ def test_get_job_status_reports_a_failed_step_as_failed(
     fake_storage: FakeSignedStorage,
     fake_clock: FakeClock,
 ) -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : l'échec d'une
+    """Vérifie SEQ-14 et le §12 : l'échec d'une
     étape se lit sur le statut du job rendu par `GET /jobs/{id}`."""
     job_id = _created_job(client, fake_state_store, fake_storage)
     runner = _runner(fake_state_store, fake_storage, fake_clock, failing="P5")
@@ -614,9 +615,9 @@ def test_get_job_status_ignores_a_stale_stored_status(
     fake_storage: FakeSignedStorage,
     fake_clock: FakeClock,
 ) -> None:
-    """Vérifie SEQ-12 (par analogie ; SEQ-12 porte sur le document) et le §12 : c'est la valeur
-    **dérivée** des étapes qui est rendue, de sorte qu'une valeur stockée périmée — ici remise
-    à `pending` dans le dépôt — ne puisse jamais mentir."""
+    """Vérifie SEQ-15 et le §12 : c'est la valeur **dérivée** des étapes qui est rendue, de
+    sorte qu'une valeur enregistrée périmée — ici remise à `pending` dans le dépôt — ne puisse
+    jamais être servie."""
     job_id = _created_job(client, fake_state_store, fake_storage)
     runner = _runner(fake_state_store, fake_storage, fake_clock)
     runner.run_analysis(job_id)
@@ -638,8 +639,8 @@ def test_get_job_status_does_not_contradict_the_document_state(
     fake_storage: FakeSignedStorage,
     fake_clock: FakeClock,
 ) -> None:
-    """Vérifie SEQ-12 et le §12 : un document `completed` n'a pas un job `pending`
-    (SEQ-12 régit ici l'état du document, cité par analogie pour le job)."""
+    """Vérifie SEQ-14, SEQ-12 et le §12 : un document `completed` n'a pas un job `pending`
+    (SEQ-14 régit le statut du job, SEQ-12 l'état du document)."""
     job_id = _created_job(client, fake_state_store, fake_storage)
     runner = _runner(fake_state_store, fake_storage, fake_clock)
     runner.run_analysis(job_id)

@@ -66,6 +66,7 @@ Livrable : Séquence A complète en local, revue et validation en CLI, benchmark
 | [T-029](../tasks/T-029.md) | P8 — Plan de résumés | T-028, T-011 | 5 h |
 | [T-030](../tasks/T-030.md) | CLI : séquence A, revue et validation en local | T-029, T-013, T-008 | 4 h |
 | [T-031](../tasks/T-031.md) | Benchmark OCR | T-024, T-026 | 4 h |
+| [T-065](../tasks/T-065.md) | Une étape `review` retient le job et bloque la séquence A | T-056 | 2 h |
 
 ## Phase 3 — Génération (séquence B)
 

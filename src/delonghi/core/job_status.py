@@ -1,4 +1,4 @@
-"""The status of a job, derived from the status of its steps (§12).
+"""The status of a job, derived from the status of its steps (SEQ-14, SEQ-15).
 
 `IngestionJob.status` used to be set to `pending` at creation and never moved: the
 route the §12 describes as « Statut d'un job et de ses étapes » answered `pending` for
@@ -21,12 +21,15 @@ after it will not run anyway.
 
 **`skipped` does not hold a job back.** A step disabled by configuration (§5.2) — P4
 and P6 for an article — is not pending work. A job whose every step is skipped is
-`done`: there is nothing to do, and `pending` for ever is the defect this fixes.
+`done`: there is nothing to do, and `pending` for ever is the defect this fixes. SEQ-14
+asks the same of `review`; see the note below.
 
-No requirement covers the job-level status: the §12 describes the route in prose and
-the §14.2 lists the field, but nothing says when it changes. The tests therefore cite
-the §12 and SEQ-12 by analogy, SEQ-12 governing the state of the *document*. Giving it
-an identifier needs a `/spec-change`.
+SEQ-14 and SEQ-15 (spec 1.19.0, DEC-34 and ADR-034) carry this, with one difference
+still to settle: SEQ-14 counts a `review` step as finished — §5.1 defines it as done and
+waiting for a human — while the derivation below treats it as work in progress, so a
+sequence A ending with P4 at `review` (TOC_NOT_FOUND, P4-08) reads `running`. T-065
+aligns the two, along with the related defect that STEP-06 holds a `review` dependency
+against the next step.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.18.0 |
+| Version | 1.19.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-09 |
 | Auteur | Hazem AL SAIED |
@@ -62,7 +62,7 @@ Chaque exigence porte un identifiant unique et stable, de la forme `{DOMAINE}-{N
 - Version **mineure** : ajout d'exigences.
 - Version **corrective** : clarification sans changement de comportement.
 
-Toute modification DOIT être consignée au §20.
+Toute modification DOIT être consignée au §22.
 
 ---
 
@@ -287,6 +287,8 @@ Pour un article, la dépendance de P7 envers P6 et celle de P10 et P11 envers P6
 | SEQ-10 | En mode Batch, la séquence A DOIT s'exécuter pour tous les documents, puis chaque document attend sa validation individuellement. L'interface DOIT permettre de valider plusieurs documents en une seule action (validation groupée), après consultation de leurs alertes. |
 | SEQ-11 | Un document à l'état `awaiting_validation` depuis plus de 30 jours (valeur configurable) DEVRAIT être signalé dans le tableau de bord. |
 | SEQ-13 | L'API DOIT permettre de lister les batchs d'un utilisateur et, pour un batch, les documents qu'il contient avec leur état (§5.3) et leurs alertes de qualité (SEQ-09). Un batch n'est pas une entité persistée : la liste DOIT être dérivée des jobs partageant le même `batch_id` (§14.2). L'accès DOIT respecter ROLE-13 (ses propres documents, sauf `admin`). |
+| SEQ-14 | Le statut d'un `IngestionJob` (§14.2) DOIT refléter l'avancement de sa **séquence courante** (`sequence`), dérivé des statuts de ses étapes (§5.1) dans cet ordre : `failed` si une étape a échoué ; sinon `running` si une étape est en cours, ou si une étape est terminée alors qu'une autre reste à exécuter ; sinon `scheduled` si une étape attend une fenêtre creuse (SCH-03) ; sinon `done` si toutes les étapes de la séquence sont terminées. Une étape `skipped` (§5.2) ou `review` NE DOIT PAS retenir le job : la première n'est pas du travail en attente, la seconde est terminée au sens du §5.1. Un job dont la séquence A est terminée DOIT valoir `done` même si le document attend une validation humaine : c'est `Book.state` (SEQ-02, SEQ-12) qui dit qu'un humain doit agir. Un job qui n'a encore porté aucune étape de sa séquence courante DOIT valoir `pending`. |
+| SEQ-15 | Le statut d'un job NE DOIT PAS être maintenu par des transitions propres : les étapes portent déjà l'avancement (STEP-05), et un second enregistrement du même avancement est un second endroit pour le contredire. La valeur enregistrée DOIT être rafraîchie à chaque écriture du job, pour que le filtre `list_jobs(status=…)` garde un sens, mais tout lecteur DOIT dériver le statut, de sorte qu'une valeur périmée ne puisse pas être servie. |
 
 **États d'un document** :
 
@@ -830,7 +832,7 @@ limits:
 | POST | `/batches` | batch | Lancement Batch |
 | GET | `/batches` | batch | Batchs de l'utilisateur (tous pour admin) |
 | GET | `/batches/{id}` | batch | Documents d'un batch, avec leur état et leurs alertes |
-| GET | `/jobs/{id}` | tester | Statut d'un job et de ses étapes |
+| GET | `/jobs/{id}` | tester | Statut d'un job et de ses étapes (SEQ-14) |
 | POST | `/jobs/{id}/run-now` | batch | Exécution immédiate d'un job planifié |
 | POST | `/books/{slug}/steps/{step}/rerun` | oneshot | Relance d'une étape |
 | GET | `/books/{slug}/review` | tester | Synthèse de revue (TDM, plan, alertes, pages à faible confiance) |
@@ -936,6 +938,8 @@ limits:
 **IngestionJob** : `id`, `slug`, `version`, `user_id`, `mode` (`oneshot`, `batch`), `batch_id`, `config`, `llm_schedule`, `review_gate`, `status`, `sequence` (`A`, `B`), `steps[]` (`step`, `status`, `scheduled_for`, `started_at`, `ended_at`, `artifact_uris[]`, `error`, `request`), `created_at`.
 
 `request` porte les paramètres de la demande qui a créé l'étape, quand elle en a (par exemple le nœud, la langue et le profil d'une traduction ponctuelle, P11-07). Il est vide pour une étape exécutée dans le cours normal d'une séquence. C'est ce qui permet de reprendre une étape différée avec les paramètres demandés (SCH-10).
+
+`status` est dérivé des statuts des étapes de la séquence courante (SEQ-14) : la valeur enregistrée n'est qu'un cache rafraîchi à chaque écriture du job, au service du filtre `list_jobs(status=…)`, jamais une seconde source d'avancement (SEQ-15, DEC-34).
 
 **IngestionRequest** : `id`, `user_id`, `upload_uri`, `config`, `rights_declaration` (texte et horodatage), `status` (`pending`, `approved`, `rejected`), `admin_comment`, `job_id`.
 
@@ -1162,6 +1166,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-31 | Déclenchement des Cloud Run Jobs par souscription Pub/Sub push vers une route interne de l'API (API-06) appelant `jobs:run` avec des overrides ; Eventarc écarté faute de vérifiabilité | Acceptée |
 | DEC-32 | Routage du front par React Router (`react-router-dom`), routes déclarées dans un unique module ; le chargement des données reste hors des écrans, pour que les écrans accessibles au `viewer` puissent être servis par des JSON statiques (UI-03) | Acceptée |
 | DEC-33 | Extraction de P5 par tranches de pages (ARCH-43) : le port `Extractor` gagne une plage de pages facultative, les pages reviennent avec leur numérotation du document (comme le `page_range` de Docling, de sorte que la fusion soit une concaténation et qu'aucun décalage ne soit possible aux jointures), le seuil est aussi la taille de tranche (`steps.extract.max_pages_per_slice`, 300 par défaut), et l'échec d'une tranche fait échouer l'étape sans reprise, les tranches étant fusionnées en mémoire puis écrites en une fois | Acceptée |
+| DEC-34 | Statut d'un job dérivé des statuts de ses étapes par une seule fonction du noyau, la valeur enregistrée n'étant qu'un cache au service du filtre `list_jobs(status=…)` ; transitions propres au job écartées | Acceptée |
 
 ---
 
@@ -1209,3 +1214,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.16.0 | 2026-12-08 | H. AL SAIED | UI-01 nomme React Router parmi les briques du front et exige qu'un écran du §16.2 soit atteignable par une URL propre ; DEC-32 et ADR-032. Le routage était déjà présupposé par UI-02 (monopage hébergée, donc URL de lecteur partageable et rechargeable) et par UI-03 (séparation des écrans accessibles au `viewer`), sans qu'aucune exigence ne le dise. Sans suppression. |
 | 1.17.0 | 2026-12-08 | H. AL SAIED | Routes de lecture des batchs au §12 (`GET /batches`, `GET /batches/{id}`) et nouvelle exigence SEQ-13 : l'API DOIT permettre de lister les batchs et les documents d'un batch avec leur état et leurs alertes, la liste étant dérivée des jobs partageant le même `batch_id` (§14.2), un batch n'étant pas une entité persistée. Sans ces lectures, la validation groupée de SEQ-10 et l'écran de revue de batch d'UI-22 étaient inatteignables : `batch_id` n'existe que sur `IngestionJob`, aucune route ne liste les jobs et `GET /books` n'a aucun filtre, de sorte que `POST /batches/{id}/validate`, déjà implémentée, n'était accessible qu'avec un `batch_id` connu de la seule réponse de `POST /batches`. SEQ-10 et UI-22 inchangées : leur support manquait, pas leur énoncé. Sans suppression, sans changement du contrat de données, sans nouvel ADR (suit ADR-019 et ARCH-42). |
 | 1.18.0 | 2026-12-09 | H. AL SAIED | DEC-33 et ADR-033 : extraction de P5 par tranches de pages, ARCH-43 étant un « PEUT » désormais exercé (T-054). **Aucune exigence modifiée** — ARCH-43 est inchangée, et ARCH-35 décrit le port `Extractor` par son rôle, sans sa signature, que portait ADR-027 ; ce dernier est annoté d'un renvoi vers ADR-033, qui l'étend sans le remplacer. Sans suppression, sans changement du contrat de données. Au passage : l'ordre des lignes 1.16.0 et 1.17.0 de cet historique, inversé en v1.17.0, est rétabli. |
+| 1.19.0 | 2026-12-09 | H. AL SAIED | Nouvelles exigences SEQ-14 et SEQ-15 : le statut d'un `IngestionJob` DOIT refléter l'avancement de sa séquence courante, dérivé des statuts de ses étapes, et NE DOIT PAS être maintenu par des transitions propres, la valeur enregistrée n'étant qu'un cache au service du filtre `list_jobs(status=…)`. Aucune exigence ne couvrait le statut au niveau du job : le §12 décrivait la route en prose, le §14.2 listait le champ, de sorte que les 25 tests de T-056 citaient SEQ-12 « par analogie » et chargeaient sa ligne de traçabilité de tests qui ne la vérifient pas, SEQ-12 portant sur l'état du *document*. SEQ-14 tranche en outre le cas d'une étape `review` : terminée au sens du §5.1, elle ne retient pas le job — ce que la dérivation ne fait pas encore (T-065). DEC-34 et ADR-034. Renvoi du §0.3 vers l'historique corrigé (§22 et non §20). Sans suppression, sans changement du contrat de données : le champ `status` et son énumération sont inchangés. |
