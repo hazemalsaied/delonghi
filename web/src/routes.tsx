@@ -13,6 +13,8 @@
  */
 
 import type { ReactNode } from "react";
+
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import {
@@ -45,7 +47,9 @@ import {
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
 import { atLeast } from "@/lib/roles";
+import { CATALOG_URL, loadDemoCatalog } from "@/demo/catalog";
 import { Book } from "@/pages/Book";
+import { AdminNav } from "@/pages/admin/AdminNav";
 import { Config } from "@/pages/admin/Config";
 import { Cover } from "@/pages/Cover";
 import { Dashboard } from "@/pages/admin/Dashboard";
@@ -70,8 +74,10 @@ import { Jobs } from "@/pages/Jobs";
 import { Library } from "@/pages/Library";
 import { NewIngestion } from "@/pages/NewIngestion";
 import { Reader } from "@/pages/Reader";
+import { CV_URL, REPO_URL } from "@/site";
 import configSchema from "../config.schema.json";
 import presets from "../presets.json";
+import { Home } from "@/pages/Home";
 import { Review } from "@/pages/Review";
 import { TranslationProfiles } from "@/pages/TranslationProfiles";
 import { Translations } from "@/pages/Translations";
@@ -100,6 +106,30 @@ function Failures({ errors }: { errors: (Error | null)[] }) {
       </Text>
     </div>
   );
+}
+
+/**
+ * Accueil public (UI-10) : le seul écran que visite un `viewer`.
+ *
+ * Ses données viennent des JSON statiques (UI-03, NFR-03) : aucune lecture de l'API
+ * n'apparaît ici, et c'est la garde que `tests/unit/web/test_home.py` vérifie sur le
+ * chemin de données entier — pas seulement sur l'écran.
+ *
+ * Un catalogue qui n'a pas pu être lu donne une liste vide, jamais un écran d'erreur :
+ * tant qu'OPEN-03 n'est pas tranché, « rien n'est encore publié » est la vérité.
+ */
+function HomeRoute() {
+  // La clé de cache est l'adresse du fichier statique : la source est ainsi visible là où
+  // l'écran est alimenté, et non deux modules plus loin. `staleTime: Infinity` parce que
+  // ces fichiers ne changent qu'à une publication de la démonstration.
+  const catalog = useQuery({
+    // L'espace de cache, puis l'adresse du fichier statique : la source de l'écran se
+    // lit là où il est alimenté, et non deux modules plus loin.
+    queryKey: ["demo", CATALOG_URL],
+    queryFn: loadDemoCatalog,
+    staleTime: Infinity,
+  });
+  return <Home demos={catalog.data ?? []} repoUrl={REPO_URL} cvUrl={CV_URL} />;
 }
 
 function LibraryRoute() {
@@ -532,7 +562,14 @@ function AdminOnly({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <>{children}</>;
+  // Les onglets des cinq volets vivent avec l'administration : sans eux, quatre d'entre
+  // eux ne s'atteignaient qu'en tapant leur adresse (UI-01).
+  return (
+    <>
+      <AdminNav />
+      {children}
+    </>
+  );
 }
 
 /** Volet « demandes » (UI-21) : les demandes, et les noms de leurs demandeurs. */
@@ -674,7 +711,7 @@ function DashboardRoute() {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/library" replace />} />
+      <Route path="/" element={<HomeRoute />} />
       <Route path="/library" element={<LibraryRoute />} />
       <Route path="/books/:slug" element={<ReaderRoute />} />
       <Route path="/books/:slug/document" element={<BookRoute />} />

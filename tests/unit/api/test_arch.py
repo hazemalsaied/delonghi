@@ -88,6 +88,12 @@ ALLOWED_CORE_PREFIXES = (
     "delonghi.core.review_edits",
     "delonghi.core.artifacts",
     "delonghi.core.plan",
+    # T-051 : la règle de visibilité d'un document (NFR-30, NFR-31). Elle était écrite
+    # deux fois dans l'API, et l'export statique de la démonstration en aurait fait une
+    # troisième : trois copies d'une règle sur ce qu'un visiteur anonyme peut lire sont
+    # trois occasions de divergence, et celle qui dérive est celle qui fuite. Un prédicat
+    # pur sur un `Book`, sans port ni étape.
+    "delonghi.core.visibility",
     # T-056 : le statut d'un job, dérivé de ses étapes (§12). `job_status` ne lit que les
     # `steps[]` du job et ne touche à aucun port : la route rend la synthèse plutôt qu'un
     # champ stocké qui annonçait `pending` à vie. Dupliquer la dérivation dans l'API

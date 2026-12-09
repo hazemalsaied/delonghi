@@ -158,12 +158,18 @@ def hardcoded_strings() -> dict[str, list[str]]:
 
 FETCH_CALL = re.compile(r"\bfetch\s*\(")
 
-FETCH_ALLOWED = ("api/client.ts", "api/artifactFiles.ts")
+FETCH_ALLOWED = ("api/client.ts", "api/artifactFiles.ts", "demo/catalog.ts")
 """Les seuls modules autorisés à nommer `fetch`.
 
 `api/client.ts` le fournit à `openapi-fetch` (API-04). `api/artifactFiles.ts` charge les
 artefacts par URL signée (NFR-20) : une URL signée Cloud Storage n'est pas l'API et
 n'apparaît dans aucun schéma OpenAPI, donc le client généré ne peut pas la servir.
+
+`demo/catalog.ts` lit les JSON statiques de la démonstration, servis par Firebase
+Hosting (UI-03, ADR-014) : c'est précisément le chemin de données qui **ne doit pas**
+passer par l'API, puisque les écrans du `viewer` ne l'appellent jamais (NFR-03). Un
+fichier statique n'apparaît dans aucun schéma OpenAPI, donc le client généré ne peut pas
+le servir non plus.
 """
 
 

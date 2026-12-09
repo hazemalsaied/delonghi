@@ -192,6 +192,40 @@ describe("Library", () => {
     expect(link?.getAttribute("href")).toContain(`/books/${MUQADDIMA.slug}`);
   });
 
+  // UI-01 — la grille ne menait qu'au lecteur : la fiche du document, et donc la
+  // couverture et les traductions qui n'ont de lien que depuis elle, n'était atteignable
+  // par aucun clic.
+  it("mène à la fiche du document, par un lien distinct de celui du lecteur", () => {
+    const { container } = renderLibrary();
+    const card = container.querySelector(`[data-book="${MUQADDIMA.slug}"]`);
+    expect(card, "carte manquante").not.toBeNull();
+
+    const reader = card?.querySelector("[data-book-reader]");
+    const sheet = card?.querySelector("[data-book-sheet]");
+    expect(reader, "lien vers le lecteur manquant").not.toBeNull();
+    expect(sheet, "lien vers la fiche manquant").not.toBeNull();
+
+    const href = (element: Element | null | undefined) =>
+      element?.tagName === "A"
+        ? element.getAttribute("href")
+        : (element?.querySelector("a")?.getAttribute("href") ?? null);
+
+    // Les deux liens ne se confondent pas : la fiche vit sous `/document`, et le lecteur
+    // est le `slug` seul. Une comparaison exacte, donc : `toContain` passerait pour les
+    // deux, puisque l'URL du lecteur est un préfixe de celle de la fiche.
+    expect(href(reader)).toBe(`/books/${MUQADDIMA.slug}`);
+    expect(href(sheet)).toBe(`/books/${MUQADDIMA.slug}/document`);
+  });
+
+  it("donne à chaque document de la grille ses deux liens", () => {
+    const { container } = renderLibrary();
+    for (const book of BOOKS) {
+      const card = container.querySelector(`[data-book="${book.slug}"]`);
+      expect(card?.querySelector("[data-book-reader]"), book.slug).not.toBeNull();
+      expect(card?.querySelector("[data-book-sheet]"), book.slug).not.toBeNull();
+    }
+  });
+
   it("n'affiche aucun libellé de filtre en clé brute", () => {
     renderLibrary();
     expect(screen.queryByText(/^library\./)).toBeNull();

@@ -9,15 +9,14 @@ from fastapi import APIRouter, Depends
 from delonghi.api.auth import get_deps
 from delonghi.core.errors import DocumentNotFoundError
 from delonghi.core.models import Book
-from delonghi.core.models.enums import RightsLevel
+from delonghi.core.visibility import is_public_demo
 
 router = APIRouter(prefix="/public", tags=["public"])
 
-_VISIBLE_DEMO_RIGHTS = {RightsLevel.PUBLIC_DOMAIN, RightsLevel.LICENSED}
-
-
-def _is_public_demo(book: Book) -> bool:
-    return book.is_demo and book.rights_level in _VISIBLE_DEMO_RIGHTS
+_is_public_demo = is_public_demo
+"""NFR-30, one rule in one place: `core.visibility`. The export of the static demo
+(UI-03) applies the same function, so what the demo publishes and what this route
+serves cannot diverge."""
 
 
 @router.get("/books")

@@ -2,11 +2,17 @@
   "app": {
     "title": "Delonghi",
     "tagline": "Ingestion de livres et de documents PDF",
-    "library": "Bibliothèque",
     "loading": "Chargement…",
     "error": "Le chargement a échoué.",
     "actionFailed": "L'action a été refusée :",
-    "adminOnly": "Cet écran est réservé aux administrateurs."
+    "adminOnly": "Cet écran est réservé aux administrateurs.",
+    "nav": {
+      "library": "Bibliothèque",
+      "ingestion": "Nouvelle ingestion",
+      "translationProfiles": "Profils de traduction",
+      "batches": "Lots",
+      "admin": "Administration"
+    }
   },
   "auth": {
     "signIn": "Se connecter avec Google",
@@ -17,6 +23,38 @@
   "generated": {
     "badge": "Contenu généré",
     "hint": "Ce contenu a été produit par un modèle de langue et n'a pas été relu."
+  },
+  "home": {
+    "title": "Delonghi",
+    "intro": "Delonghi ingère des livres et des documents PDF en français, en anglais et en arabe : couverture, métadonnées, table des matières vérifiée page par page, structure, résumés, traductions et exports. Chaque valeur produite porte sa provenance, et tout contenu écrit par un modèle est identifié comme tel.",
+    "pipeline": {
+      "title": "Le pipeline, étape par étape",
+      "steps": {
+        "ingest": "Dépôt et diagnostic du PDF",
+        "preanalysis": "Pré-analyse des pages",
+        "cover": "Couverture",
+        "metadata": "Métadonnées",
+        "tocDraft": "Table des matières provisoire",
+        "extract": "Extraction du contenu",
+        "tocVerify": "Vérification de la table des matières",
+        "structure": "Structure du document",
+        "summaryPlan": "Plan des résumés",
+        "summarize": "Résumés",
+        "thematic": "Analyse thématique",
+        "translate": "Traductions",
+        "chunk": "Découpage en segments",
+        "export": "Exports"
+      }
+    },
+    "demos": {
+      "title": "Documents de démonstration",
+      "empty": "Aucun document de démonstration n'est encore publié.",
+      "coverAlt": "Couverture du document de démonstration"
+    },
+    "links": {
+      "repo": "Le code sur GitHub",
+      "cv": "Le CV de l'auteur"
+    }
   },
   "library": {
     "title": "Bibliothèque",
@@ -46,7 +84,8 @@
     },
     "languages": {
       "undetermined": "Langue indéterminée"
-    }
+    },
+    "sheet": "Fiche du document"
   },
   "reader": {
     "previousPage": "Page précédente",
@@ -323,6 +362,13 @@
     }
   },
   "admin": {
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "requests": "Demandes",
+      "users": "Utilisateurs",
+      "config": "Configuration",
+      "profiles": "Profils partagés"
+    },
     "requests": {
       "title": "Demandes d'ingestion",
       "empty": "Aucune demande n'attend de décision.",
