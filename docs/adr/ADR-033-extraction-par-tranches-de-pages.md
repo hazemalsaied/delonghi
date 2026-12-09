@@ -2,14 +2,10 @@
 
 | Champ | Valeur |
 |-------|--------|
-| Statut | Proposée |
+| Statut | Acceptée |
 | Date | 2026-12-09 |
-| Référence | DEC-33 (`SPEC.md` §20) — **ligne à ajouter par `/spec-change`** |
+| Référence | DEC-33 (`SPEC.md` §20) |
 | Exigences liées | `ARCH-43`, `ARCH-35`, `P5-01`, `P5-02`, `STEP-03`, `STEP-07` |
-
-> **Statut « Proposée » et non « Acceptée »** : la ligne DEC-33 du §20 de `SPEC.md` n'est
-> pas écrite, parce que `SPEC.md` ne se modifie que par `/spec-change`, lancé par l'humain.
-> Le code de T-054 est livré et testé ; cet ADR est à accepter avec cette ligne.
 
 ## Contexte
 
