@@ -16,17 +16,21 @@ from delonghi.api.auth import get_deps
 from delonghi.api.permissions import require_role
 from delonghi.core.errors import DocumentNotFoundError
 from delonghi.core.models import Book, User
-from delonghi.core.models.enums import RightsLevel, Role
+from delonghi.core.models.enums import Role
+from delonghi.core.visibility import is_public_demo
 
 router = APIRouter(tags=["books"])
 
-_VISIBLE_DEMO_RIGHTS = {RightsLevel.PUBLIC_DOMAIN, RightsLevel.LICENSED}
-
 
 def _is_visible(book: Book, user: User) -> bool:
+    """Le propriétaire et l'`admin` lisent tout ; les autres, les démos publiques.
+
+    La seconde moitié est la règle de NFR-30, partagée avec les routes publiques et avec
+    l'export de la démonstration : `core.visibility.is_public_demo`.
+    """
     if user.role is Role.ADMIN or book.owner_id == user.id:
         return True
-    return book.is_demo and book.rights_level in _VISIBLE_DEMO_RIGHTS
+    return is_public_demo(book)
 
 
 def visible_book(deps: Any, slug: str, user: User) -> Book:
