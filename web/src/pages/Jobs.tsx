@@ -30,10 +30,12 @@ import { Text } from "@/components/Text";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
 import { useDocumentStateLabel } from "@/lib/documentState";
+import { atLeast } from "@/lib/roles";
 
 type IngestionJob = components["schemas"]["IngestionJob"];
 type DocumentState = components["schemas"]["DocumentState"];
 type RerunPlanned = components["schemas"]["RerunPlanned"];
+type Role = components["schemas"]["Role"];
 
 type JobsProps = {
   job: IngestionJob;
@@ -41,8 +43,14 @@ type JobsProps = {
   documentState: DocumentState | null;
   /** La dernière relance planifiée, pour dire ce qu'elle a invalidé (STEP-09). */
   rerun: RerunPlanned | null;
-  /** SCH-08 : l'exécution immédiate exige le rôle `batch`. */
+  /** SCH-08 : l'exécution immédiate exige le rôle `batch`. Garde distincte de la relance. */
   canRunNow: boolean;
+  /** Le rôle de l'appelant, venu de `GET /me` (ROLE-11) ; `undefined` tant qu'il charge. */
+  role: Role | undefined;
+  /** Le propriétaire du document (`Book.owner_id`), `null` s'il n'a pas pu être lu. */
+  ownerId: string | null;
+  /** L'identifiant de l'appelant, pour savoir s'il possède le document (ROLE-13). */
+  currentUserId: string;
   onRerunStep: (step: string) => void;
   onRunNow: () => void;
 };
@@ -61,11 +69,35 @@ export function Jobs({
   documentState,
   rerun,
   canRunNow,
+  role,
+  ownerId,
+  currentUserId,
   onRerunStep,
   onRunNow,
 }: JobsProps) {
   const t = useT();
   const documentStateLabel = useDocumentStateLabel();
+  /**
+   * Qui peut relancer une étape (ROLE-10, ROLE-13).
+   *
+   * `POST /books/{slug}/steps/{step}/rerun` exige le rôle `oneshot` et le document de
+   * l'appelant (`owned_book`) ; un `admin` passe outre. Une relance **dépense des appels
+   * de modèle** : l'offrir à qui ne peut pas la faire, c'est promettre une dépense qui
+   * sera refusée, et sur le document d'un autre, révéler qu'il existe (ROLE-13).
+   *
+   * Garde distincte de `canRunNow` (SCH-08, rôle `batch`) : avancer l'échéance d'une
+   * étape déjà planifiée et relancer une étape ne sont ni la même action ni le même
+   * droit, et les confondre donnerait l'une à qui n'a que l'autre.
+   *
+   * `ownerId` à `null` — document illisible — n'offre rien : le suivi reste affiché,
+   * puisque c'est précisément à cela qu'il sert quand un document est bloqué (UI-20),
+   * mais sans action dont on ne peut pas vérifier le destinataire.
+   *
+   * Cette garde n'est pas une garde de sécurité : le rôle vient d'une réponse mise en
+   * cache, et c'est le serveur qui décide. Le bandeau d'échec reste affiché s'il refuse.
+   */
+  const canRerun =
+    atLeast(role, "oneshot") && (ownerId === currentUserId || atLeast(role, "admin"));
 
   // Clés citées et écrites en clair : la garde d'UI-04 lit les appels littéraux à
   // `t("…")`, et un test statique exige un libellé par valeur de `StepStatus` (§5.1).
@@ -168,16 +200,18 @@ export function Jobs({
                 </span>
               ) : null}
 
-              <Button
-                data-step-rerun={step.step}
-                variant="outline"
-                // Relancer une étape `running` la ferait tourner deux fois : la route
-                // planifie la relance sans attendre la fin de l'exécution en cours.
-                disabled={step.status === "running"}
-                onClick={() => onRerunStep(step.step)}
-              >
-                {t("jobs.rerun")}
-              </Button>
+              {canRerun ? (
+                <Button
+                  data-step-rerun={step.step}
+                  variant="outline"
+                  // Relancer une étape `running` la ferait tourner deux fois : la route
+                  // planifie la relance sans attendre la fin de l'exécution en cours.
+                  disabled={step.status === "running"}
+                  onClick={() => onRerunStep(step.step)}
+                >
+                  {t("jobs.rerun")}
+                </Button>
+              ) : null}
             </div>
 
             {(step.artifact_uris ?? []).length === 0 ? null : (

@@ -527,6 +527,11 @@ function JobRoute() {
         // SCH-08 : l'exécution immédiate exige le rôle `batch` — comparé par `atLeast`,
         // les rôles étant cumulatifs (ROLE-10).
         canRunNow={atLeast(me.data?.role, "batch")}
+        role={me.data?.role}
+        // Le propriétaire vient de la lecture du document, qui peut échouer sans masquer
+        // le suivi : `null` n'offre alors aucune action (ROLE-13).
+        ownerId={book.data?.owner_id ?? null}
+        currentUserId={me.data?.id ?? ""}
         onRerunStep={rerun.mutate}
         onRunNow={() => runNow.mutate()}
       />

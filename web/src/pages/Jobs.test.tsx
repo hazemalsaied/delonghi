@@ -23,6 +23,53 @@ import { describe, expect, it, vi } from "vitest";
 import type { components } from "@/api/schema";
 import { I18nProvider } from "@/i18n";
 import { Jobs } from "@/pages/Jobs";
+import { AppRoutes } from "@/routes";
+
+// T-063 — le dernier `describe` de ce fichier monte la route du job pour vérifier que le
+// filtre d'interface **s'ajoute** au bandeau d'échec de T-047 au lieu de le remplacer.
+// Aucune requête (QA-06) : la couche de données est entièrement remplacée par des doubles,
+// et le rôle comme l'identité ne viennent que de `useMe`, c'est-à-dire de `GET /me`.
+//
+// `routes.tsx` initialise le SDK Firebase au chargement (sans double, le module lèverait
+// `auth/invalid-api-key`, et aucune clé n'a sa place dans un test — CFG-06) et monte le
+// lecteur, qui charge `pdfjs-dist` : jsdom n'a ni canvas ni `DOMMatrix`.
+const stub = vi.hoisted(() => ({
+  caller: { id: "user-1", role: "oneshot" } as { id: string; role: string },
+  ownerId: "user-1",
+  rerunError: null as Error | null,
+}));
+
+vi.mock("pdfjs-dist", () => ({
+  GlobalWorkerOptions: { workerSrc: "" },
+  getDocument: () => ({ promise: Promise.resolve({ numPages: 0 }) }),
+}));
+
+vi.mock("@/auth/firebase", () => ({
+  firebaseApp: { name: "fake-app" },
+  firebaseAuth: { currentUser: null },
+}));
+
+vi.mock("@/api/ingestion", () => ({
+  useMe: () => ({ data: stub.caller, isPending: false, isError: false }),
+  useSubmitIngestion: () => ({ mutate: vi.fn(), error: null }),
+}));
+
+vi.mock("@/api/books", () => ({
+  useBooks: () => ({ data: [], isPending: false, isError: false }),
+  useBook: () => ({
+    data: { slug: SLUG, owner_id: stub.ownerId, state: "analysis_running" },
+    isPending: false,
+    isError: false,
+  }),
+  useReaderArtifacts: () => ({ data: undefined, isPending: false, isError: false }),
+}));
+
+vi.mock("@/api/jobs", () => ({
+  useJob: () => ({ data: job(), isPending: false, isError: false }),
+  // Le serveur a refusé la relance : c'est ce refus que le bandeau doit montrer.
+  useRerunStep: () => ({ mutate: vi.fn(), data: undefined, error: stub.rerunError }),
+  useRunNow: () => ({ mutate: vi.fn(), error: null }),
+}));
 
 type IngestionJob = components["schemas"]["IngestionJob"];
 type JobStep = components["schemas"]["JobStep"];
@@ -131,12 +178,20 @@ function job(overrides: Record<string, unknown> = {}): IngestionJob {
   } as unknown as IngestionJob;
 }
 
+/**
+ * Le rôle et l'identité de l'appelant viennent de `GET /me` (ROLE-11), le propriétaire du
+ * document de `Book.owner_id` : `routes.tsx` les pose en props. Par défaut ici, un `admin`
+ * propriétaire du document — les restrictions sont vérifiées en passant un autre appelant.
+ */
 function renderJobs(
   options: {
     job?: IngestionJob;
     documentState?: string | null;
     rerun?: RerunPlanned | null;
     canRunNow?: boolean;
+    role?: string;
+    ownerId?: string | null;
+    currentUserId?: string;
   } = {},
 ) {
   const onRerunStep = vi.fn();
@@ -153,6 +208,11 @@ function renderJobs(
           }
           rerun={options.rerun ?? null}
           canRunNow={options.canRunNow ?? true}
+          // `"role" in options` et non `?? "admin"` : un rôle **absent** (`GET /me` en
+          // échec, ROLE-12) doit rester `undefined` jusqu'à l'écran.
+          role={("role" in options ? options.role : "admin") as never}
+          ownerId={options.ownerId === undefined ? "user-1" : options.ownerId}
+          currentUserId={options.currentUserId ?? "user-1"}
           onRerunStep={onRerunStep}
           onRunNow={onRunNow}
         />
@@ -281,6 +341,9 @@ describe("Jobs — heure prévue d'une étape planifiée (UI-20, SCH-03)", () =>
             documentState={"analysis_running" as never}
             rerun={null}
             canRunNow
+            role={"admin" as never}
+            ownerId="user-1"
+            currentUserId="user-1"
             onRerunStep={onRerunStep}
             onRunNow={onRunNow}
           />
@@ -414,5 +477,263 @@ describe("Jobs — exécution immédiate (UI-20, SCH-08)", () => {
       fireEvent.click(button);
     }
     expect(onRunNow).not.toHaveBeenCalled();
+  });
+});
+
+// T-063 — relancer une étape dépense des appels de modèle (STEP-09).
+//
+// Ce que l'API refuse réellement, lu dans `routes/steps.py` :
+// `POST /books/{slug}/steps/{step}/rerun` exige `require_role(Role.ONESHOT)` puis
+// `owned_book` — le propriétaire, ou un `admin` (ROLE-13). La **lecture** du job
+// (`GET /jobs/{job_id}`) n'exige que `tester` : le suivi reste donc consultable sans être
+// relançable, et c'est ce que l'écran sert d'abord (UI-20).
+//
+// Le propriétaire arrive par la prop `ownerId` : le document est une seconde lecture, dont
+// l'échec ne doit pas emporter le suivi. `null` veut dire « propriétaire inconnu », donc
+// aucune relance offerte — le repli sûr.
+describe("Jobs — relance conditionnée au rôle et au propriétaire (ROLE-10, ROLE-13)", () => {
+  function rerunButtons(container: HTMLElement): Element[] {
+    return [...container.querySelectorAll("[data-step-rerun]")];
+  }
+
+  it("offre la relance au propriétaire ayant le rôle minimum de la route", () => {
+    // `oneshot` est exactement le minimum de la route : il doit suffire.
+    const { container } = renderJobs({
+      role: "oneshot",
+      ownerId: "user-1",
+      currentUserId: "user-1",
+    });
+    expect(container.querySelector('[data-step-rerun="P3"]')).not.toBeNull();
+  });
+
+  it("n'offre la relance à aucune étape pour un tester, sous le minimum de la route", () => {
+    // Un `tester` lit le job (`GET /jobs/{job_id}` exige `tester`) mais ne relance rien :
+    // une relance dépense des appels de modèle (ROLE-10).
+    const { container } = renderJobs({
+      role: "tester",
+      ownerId: "user-1",
+      currentUserId: "user-1",
+    });
+    expect(rerunButtons(container)).toEqual([]);
+  });
+
+  it("n'offre pas la relance sur le document d'un autre utilisateur", () => {
+    // `owned_book` répond 404 : le bouton serait une dépense proposée à vide.
+    const { container } = renderJobs({
+      role: "oneshot",
+      ownerId: "user-2",
+      currentUserId: "user-1",
+    });
+    expect(rerunButtons(container)).toEqual([]);
+  });
+
+  it("garde la relance pour un admin sur le document d'un autre utilisateur", () => {
+    const { container } = renderJobs({
+      role: "admin",
+      ownerId: "user-2",
+      currentUserId: "user-1",
+    });
+    expect(container.querySelector('[data-step-rerun="P3"]')).not.toBeNull();
+  });
+
+  it("n'offre aucune relance quand le rôle de l'appelant n'est pas connu", () => {
+    // `GET /me` peut être absent ou en échec (ROLE-12) : `atLeast(undefined, …)` est faux,
+    // donc rien n'est offert.
+    const { container } = renderJobs({
+      role: undefined,
+      ownerId: "user-1",
+      currentUserId: "user-1",
+    });
+    expect(rerunButtons(container)).toEqual([]);
+  });
+
+  it("n'offre aucune relance quand le propriétaire du document n'est pas connu", () => {
+    // Le document est une seconde lecture : son échec laisse `ownerId` à `null`. On ne
+    // devine pas la propriété, on cesse d'offrir l'action.
+    const { container } = renderJobs({
+      role: "oneshot",
+      ownerId: null,
+      currentUserId: "user-1",
+    });
+    expect(rerunButtons(container)).toEqual([]);
+  });
+
+  it("ne remonte aucune relance quand elle n'est pas offerte", () => {
+    // L'action non rendue, et non grisée : rien à cliquer, donc aucun rappel.
+    const { container, onRerunStep } = renderJobs({
+      role: "tester",
+      ownerId: "user-1",
+      currentUserId: "user-1",
+    });
+    expect(container.querySelector('[data-step-rerun="P3"]')).toBeNull();
+    expect(onRerunStep).not.toHaveBeenCalled();
+  });
+
+  it("garde la relance du propriétaire sur chaque étape qui n'est pas en cours", () => {
+    // Non-régression : la garde de rôle s'ajoute à celle de STEP-09, elle ne la remplace
+    // pas — une étape `running` reste la seule exclusion pour le propriétaire.
+    const { container, onRerunStep } = renderJobs({
+      role: "oneshot",
+      ownerId: "user-1",
+      currentUserId: "user-1",
+    });
+    for (const step of ["P0", "P3", "P4", "P5", "P6", "P7"]) {
+      expect(container.querySelector(`[data-step-rerun="${step}"]`), step).not.toBeNull();
+    }
+    fireEvent.click(control(container, '[data-step-rerun="P3"]'));
+    expect(onRerunStep).toHaveBeenCalledWith("P3");
+  });
+
+  it("n'affiche aucun libellé en clé de traduction brute sans droit de relance", () => {
+    const { container } = renderJobs({ role: "tester", currentUserId: "user-1" });
+    expect(container.textContent ?? "").not.toMatch(/\bjobs?\.[a-zA-Z.]+/);
+  });
+});
+
+describe("Jobs — le suivi reste lisible sans droit d'écriture (UI-20)", () => {
+  // UI-20 : « état du document, statut par séquence et par étape, heure prévue des étapes
+  // `scheduled`, journaux ». Rien de tout cela n'est une écriture : un `tester`, ou le
+  // propriétaire d'un autre document, doit encore comprendre pourquoi un document est
+  // bloqué. Un écran qui se viderait faute de droit de relance perdrait sa raison d'être.
+  const READ_ONLY = { role: "tester", ownerId: "user-2", currentUserId: "user-1" };
+
+  it("affiche l'état du document, le statut du job et la séquence", () => {
+    const { container } = renderJobs({ ...READ_ONLY, documentState: "awaiting_validation" });
+    expect(control(container, "[data-job-state]").textContent?.trim()).not.toBe("");
+    expect(control(container, "[data-job-status]").getAttribute("data-job-status")).toBe("running");
+    expect(control(container, "[data-job-sequence]").getAttribute("data-job-sequence")).toBe("A");
+  });
+
+  it("affiche le statut de chaque étape", () => {
+    const { container } = renderJobs(READ_ONLY);
+    for (const step of STEPS) {
+      const node = control(container, `[data-step-status="${step.step}"]`);
+      expect((node.textContent ?? "").trim(), step.step).not.toBe("");
+    }
+    expect([...container.querySelectorAll("[data-job-step]")].length).toBe(STEPS.length);
+  });
+
+  it("affiche les horodatages et l'heure prévue d'une étape planifiée", () => {
+    const { container } = renderJobs(READ_ONLY);
+    expect(control(container, '[data-step-started-at="P0"]').textContent?.trim()).not.toBe("");
+    expect(control(container, '[data-step-ended-at="P0"]').textContent?.trim()).not.toBe("");
+    expect(control(container, '[data-step-scheduled-for="P4"]').textContent?.trim()).not.toBe("");
+  });
+
+  it("affiche l'erreur d'une étape en échec, son message et sa trace", () => {
+    const { container } = renderJobs(READ_ONLY);
+    const error = control(container, '[data-step-error="PDF_ENCRYPTED"]');
+    expect(error.textContent).toContain(ERROR.message);
+    expect(control(container, '[data-step-trace="P3"]').textContent).toContain("Traceback");
+  });
+
+  it("affiche les artefacts produits par une étape", () => {
+    const { container } = renderJobs(READ_ONLY);
+    expect(
+      [...row(container, "P0").querySelectorAll("[data-step-artifact]")].map((node) =>
+        node.getAttribute("data-step-artifact"),
+      ),
+    ).toEqual([`runs/${SLUG}/source.pdf`, `runs/${SLUG}/v1/00_ingest/manifest.json`]);
+  });
+
+  it("montre les étapes invalidées par une relance déjà planifiée", () => {
+    // Le relevé d'une relance est une lecture : le propriétaire d'un autre document voit ce
+    // que la relance a invalidé, même s'il n'a pas pu la demander (STEP-09).
+    const { container } = renderJobs({
+      ...READ_ONLY,
+      rerun: {
+        job_id: JOB_ID,
+        step: "P6",
+        scheduled_for: "2026-12-01T22:00:00Z",
+        invalidated: ["P7", "P8"],
+      } as unknown as RerunPlanned,
+    });
+    expect(
+      [...container.querySelectorAll("[data-rerun-invalidated]")].map((node) =>
+        node.getAttribute("data-rerun-invalidated"),
+      ),
+    ).toEqual(["P7", "P8"]);
+  });
+});
+
+describe("Jobs — la relance et l'exécution immédiate sont deux gardes distinctes (SCH-08)", () => {
+  // Deux routes, deux minima : `POST /jobs/{job_id}/run-now` exige `batch`,
+  // `POST /books/{slug}/steps/{step}/rerun` exige `oneshot` et le document de l'appelant.
+  // Confondre les deux gardes retirerait l'une à qui y a droit.
+  it("garde l'exécution immédiate d'un batch qui ne possède pas le document", () => {
+    const { container, onRunNow } = renderJobs({
+      role: "batch",
+      ownerId: "user-2",
+      currentUserId: "user-1",
+      canRunNow: true,
+    });
+    expect(container.querySelector("[data-step-rerun]")).toBeNull();
+    const button = runNowButton(container);
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    expect(onRunNow).toHaveBeenCalledTimes(1);
+  });
+
+  it("garde la relance du propriétaire sans droit d'exécution immédiate", () => {
+    const { container, onRerunStep, onRunNow } = renderJobs({
+      role: "oneshot",
+      ownerId: "user-1",
+      currentUserId: "user-1",
+      canRunNow: false,
+    });
+    const run = container.querySelector("[data-job-run-now]") as HTMLButtonElement | null;
+    expect(run === null || run.disabled).toBe(true);
+    fireEvent.click(control(container, '[data-step-rerun="P3"]'));
+    expect(onRerunStep).toHaveBeenCalledWith("P3");
+    expect(onRunNow).not.toHaveBeenCalled();
+  });
+});
+
+describe("Jobs — le filtre ne remplace pas la décision du serveur (ROLE-10, ROLE-13)", () => {
+  // Une garde d'interface n'est pas une garde de sécurité : le rôle lu par `GET /me` peut
+  // être périmé, le propriétaire d'un document peut changer entre l'affichage et le clic, et
+  // une relance peut être refusée pour une raison que l'interface ne connaît pas (quota).
+  // Le bandeau d'échec de T-047 reste donc monté sur la route du job.
+  function renderRoute() {
+    return render(
+      <MemoryRouter initialEntries={[`/jobs/${JOB_ID}`]}>
+        <I18nProvider>
+          <AppRoutes />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+  }
+
+  it("affiche le bandeau d'échec quand l'API refuse, malgré le filtre", () => {
+    stub.caller = { id: "user-1", role: "oneshot" };
+    stub.ownerId = "user-1";
+    stub.rerunError = new Error("FORBIDDEN");
+    const { container } = renderRoute();
+    const banner = container.querySelector("[data-action-error]");
+    expect(banner, "the T-047 failure banner must stay in place").not.toBeNull();
+    expect(banner?.textContent).toContain("FORBIDDEN");
+  });
+
+  it("filtre tout de même la relance que l'API refuserait", () => {
+    // Les deux choses coexistent : un `tester` n'obtient aucune relance, et un refus déjà
+    // survenu reste visible.
+    stub.caller = { id: "user-1", role: "tester" };
+    stub.ownerId = "user-1";
+    stub.rerunError = new Error("FORBIDDEN");
+    const { container } = renderRoute();
+    expect(container.querySelector("[data-action-error]")).not.toBeNull();
+    expect(container.querySelector("[data-step-rerun]")).toBeNull();
+  });
+
+  it("passe le rôle, l'identité et le propriétaire lus par l'API, et non un jeton décodé", () => {
+    // ROLE-11 : le seul double qui fournit le rôle et l'identité est `useMe` (`GET /me`), et
+    // le propriétaire vient du document (`GET /books/{slug}`). Si l'écran ne les recevait
+    // pas, le test précédent tomberait.
+    stub.caller = { id: "user-1", role: "oneshot" };
+    stub.ownerId = "user-2";
+    stub.rerunError = null;
+    const { container } = renderRoute();
+    expect(container.querySelector("[data-job-step]")).not.toBeNull();
+    expect(container.querySelector("[data-step-rerun]")).toBeNull();
   });
 });
