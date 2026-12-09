@@ -26,6 +26,7 @@ modifiable — sont couverts par des tests Vitest à côté des écrans :
 - `web/src/pages/Book.test.tsx`
 - `web/src/pages/Cover.test.tsx`
 - `web/src/pages/Translations.test.tsx`
+- `web/src/pages/Jobs.test.tsx` (T-063 : la relance d'une étape)
 
 Contraintes : aucun appel réseau (QA-06), aucun appel à `npm` ni à `node` — ces tests
 tournent dans la CI Python, où la chaîne d'outils front n'est pas installée. On se limite
@@ -434,6 +435,211 @@ def test_the_failure_banner_of_the_refusal_stays_in_place(name: str) -> None:
 
 
 # --- les tests de comportement, que ce fichier ne remplace pas -----------------------
+
+
+# --- T-063 : le suivi des jobs, où la relance d'étape dépense des appels de modèle ---
+#
+# `Jobs.tsx` n'était pas dans le périmètre de T-059 : il offrait « Relancer » sur chaque
+# étape à tous les rôles, alors que `POST /books/{slug}/steps/{step}/rerun` exige un rôle
+# minimum et le document de l'appelant. Les gardes ci-dessous sont celles des quatre
+# écrans précédents, appliquées à cet écran.
+
+JOBS_PAGE = PAGES / "Jobs.tsx"
+
+#: La relance d'une étape : le minimum attendu de l'écran est lu dans ce `require_role`.
+RERUN_ROUTE = ("steps", "post", "/books/{slug}/steps/{step}/rerun")
+
+#: L'exécution immédiate (SCH-08) : une **autre** route, donc un autre minimum.
+RUN_NOW_ROUTE = ("jobs", "post", "/jobs/{job_id}/run-now")
+
+#: Ce que l'écran doit montrer sans aucun droit d'écriture (UI-20) : c'est sa raison
+#: d'être, et une garde de rôle ne doit en emporter aucun.
+READABLE_MARKERS = (
+    "data-job-step",
+    "data-step-status",
+    "data-step-scheduled-for",
+    "data-step-started-at",
+    "data-step-ended-at",
+    "data-step-error",
+    "data-step-trace",
+)
+
+
+def test_the_job_screen_receives_the_caller_role_and_identity() -> None:
+    """Vérifie ROLE-11, ROLE-13, UI-20 : le suivi d'un job reçoit **en props** le rôle de
+    l'appelant et son identifiant, posés par `routes.tsx` depuis `useMe`.
+
+    Jusqu'ici l'écran ne recevait que `canRunNow`, qui ne concerne que l'exécution
+    immédiate (SCH-08) : il n'avait aucun moyen de savoir si la relance d'une étape lui
+    était permise, et la proposait donc à tous. Le rôle vient de `GET /me`, jamais d'un
+    jeton décodé côté client, et une lecture absente laisse `undefined` — donc rien
+    d'offert (ROLE-12).
+    """
+    code = source(JOBS_PAGE)
+    assert re.search(r"\brole\b", code), "Jobs.tsx must take the caller's role as a prop"
+    assert "currentUserId" in code, (
+        "Jobs.tsx must take currentUserId as a prop to tell the caller's documents apart (ROLE-13)"
+    )
+    routes = source(ROUTES_FILE)
+    element = re.search(r"<Jobs\b.*?/>", routes, flags=re.DOTALL)
+    assert element is not None, "routes.tsx must mount <Jobs>"
+    mounted = element.group(0)
+    assert re.search(r"\brole=", mounted), "routes.tsx must pass role={…} to <Jobs> (ROLE-11)"
+    assert re.search(r"\bcurrentUserId=", mounted), (
+        "routes.tsx must pass currentUserId={…} to <Jobs> (ROLE-13)"
+    )
+    assert re.search(r"me\.data\?\.\s*role", mounted) and re.search(
+        r"me\.data\?\.\s*id", mounted
+    ), (
+        "<Jobs> must receive the role and the identity as me.data?.role and me.data?.id, so "
+        "an absent GET /me offers nothing (ROLE-11, ROLE-12)"
+    )
+
+
+def test_the_step_rerun_requires_the_same_minimum_as_its_api_route() -> None:
+    """Vérifie ROLE-10, UI-20 : la relance d'une étape n'est offerte qu'au rôle minimum
+    qu'exige `POST /books/{slug}/steps/{step}/rerun`, lu dans son `require_role(...)` et non
+    recopié ici.
+
+    Une relance dépense des appels de modèle : c'est exactement le genre d'action qu'il ne
+    faut pas promettre à qui n'y a pas droit (ROLE-10). La comparaison passe par `atLeast`,
+    les rôles étant cumulatifs — une égalité priverait un `batch` d'un droit qu'il a.
+    """
+    minimum = required_role(*RERUN_ROUTE)
+    code = source(JOBS_PAGE)
+    assert guards_at_least(code, minimum), (
+        f'Jobs.tsx must guard the step rerun with atLeast(role, "{minimum}"), the minimum '
+        "required by POST /books/{slug}/steps/{step}/rerun (ROLE-10)"
+    )
+
+
+def test_no_role_is_compared_by_equality_in_the_job_screen() -> None:
+    """Vérifie ROLE-10 : « les rôles DOIVENT être cumulatifs dans l'ordre
+    `viewer < tester < oneshot < batch < admin` ». Le suivi des jobs ne compare donc aucun
+    rôle par égalité : tout passe par `atLeast`.
+
+    `role === "oneshot"` dirait la bonne chose aujourd'hui et retirerait la relance à un
+    `batch` et à un `admin`, qui en ont le droit.
+    """
+    code = source(JOBS_PAGE)
+    assert not ROLE_EQUALITY.findall(code), (
+        f"Jobs.tsx must compare roles through atLeast: {ROLE_EQUALITY.findall(code)} (ROLE-10)"
+    )
+
+
+def test_the_step_rerun_is_only_offered_on_a_document_the_caller_owns() -> None:
+    """Vérifie ROLE-13, UI-20 : « un utilisateur NE DOIT accéder qu'à ses propres documents
+    […] sauf s'il est `admin` ». La route de relance passe par `owned_book` : l'écran
+    n'offre donc la relance que sur un document de l'appelant, et la garde pour un `admin`.
+
+    L'écran reçoit le propriétaire du document (`ownerId`, posé par `routes.tsx` depuis
+    `Book.owner_id`) et le compare à `currentUserId`, comme `owned_book` le fait côté
+    serveur. Sans cela, le propriétaire d'un autre document obtiendrait un bouton que
+    l'API refuse par un 404 — une dépense proposée à vide.
+    """
+    assert "owned_book" in handler(*RERUN_ROUTE), (
+        "sanity check: POST /books/{slug}/steps/{step}/rerun is reserved to the owner or an "
+        "admin (ROLE-13)"
+    )
+    code = source(JOBS_PAGE)
+    assert "ownerId" in code and "currentUserId" in code, (
+        "Jobs.tsx must compare the document's owner to currentUserId before offering the "
+        "rerun, as owned_book does (ROLE-13)"
+    )
+    assert guards_at_least(code, "admin"), (
+        'Jobs.tsx must keep the rerun for an admin on any document: atLeast(role, "admin")'
+    )
+    routes = source(ROUTES_FILE)
+    element = re.search(r"<Jobs\b.*?/>", routes, flags=re.DOTALL)
+    assert element is not None, "routes.tsx must mount <Jobs>"
+    assert re.search(r"ownerId=\{[^}]*owner_id", element.group(0)), (
+        "routes.tsx must pass the document's owner to <Jobs> (ownerId={book.data?.owner_id "
+        "?? null}), the value owned_book compares (ROLE-13)"
+    )
+
+
+def test_the_immediate_run_keeps_a_guard_of_its_own() -> None:
+    """Vérifie ROLE-10, UI-20 : l'exécution immédiate (SCH-08) et la relance d'une étape
+    sont deux routes, deux minima : les deux gardes ne se confondent pas.
+
+    `POST /jobs/{job_id}/run-now` et `POST /books/{slug}/steps/{step}/rerun` n'exigent pas
+    le même rôle. Confondre les deux gardes retirerait la relance à qui y a droit, ou
+    offrirait l'exécution immédiate à qui n'y a pas droit — et `canRunNow` seul, qui était
+    tout ce que l'écran recevait, ne dit rien de la relance.
+    """
+    rerun_minimum = required_role(*RERUN_ROUTE)
+    run_now_minimum = required_role(*RUN_NOW_ROUTE)
+    assert rerun_minimum != run_now_minimum, (
+        "sanity check: the two routes declare different minima, so one guard cannot stand "
+        "for both (ROLE-10)"
+    )
+    routes = source(ROUTES_FILE)
+    element = re.search(r"<Jobs\b.*?/>", routes, flags=re.DOTALL)
+    assert element is not None, "routes.tsx must mount <Jobs>"
+    assert guards_at_least(element.group(0), run_now_minimum), (
+        f'routes.tsx must keep canRunNow={{atLeast(…, "{run_now_minimum}")}} for the '
+        "immediate run (SCH-08)"
+    )
+    code = source(JOBS_PAGE)
+    assert guards_at_least(code, rerun_minimum), (
+        f'Jobs.tsx must guard the rerun with its own minimum, atLeast(role, "{rerun_minimum}")'
+    )
+    assert not guards_at_least(code, run_now_minimum) or "canRunNow" in code, (
+        "sanity check: the immediate run keeps its own prop, decided by its own route"
+    )
+
+
+def test_the_job_tracking_stays_readable_without_any_write_right() -> None:
+    """Vérifie UI-20, ROLE-13 : « Suivi des jobs : état du document, statut par séquence et
+    par étape, heure prévue des étapes `scheduled`, journaux […] ». Tout cela reste affiché
+    sans aucun droit d'écriture : c'est ce que l'écran sert d'abord.
+
+    La garde ne retire que les actions. Un `tester`, ou le propriétaire d'un autre
+    document, doit encore comprendre pourquoi un document est bloqué — statut par étape,
+    horodatages, heure de reprise, erreur enregistrée et sa trace (STEP-07). Un écran qui
+    se viderait faute de droit d'écriture perdrait sa raison d'être.
+    """
+    code = source(JOBS_PAGE)
+    for marker in READABLE_MARKERS:
+        assert marker in code, f"Jobs.tsx must keep showing {marker} to a read-only caller (UI-20)"
+    behaviour = read(JOBS_PAGE.with_suffix(".test.tsx"))
+    assert re.search(r"UI-20", behaviour), (
+        "Jobs.test.tsx must cover the readability of the tracking without write rights (UI-20)"
+    )
+
+
+def test_the_failure_banner_of_the_job_route_stays_in_place() -> None:
+    """Vérifie ROLE-10, ROLE-13 : l'écran de suivi **filtre**, il ne remplace pas la
+    décision du serveur. Le bandeau d'échec de T-047 (`<Failures>`, `data-action-error`)
+    reste monté sur la route du job.
+
+    Le rôle lu par `GET /me` peut être périmé et le propriétaire d'un document peut
+    changer : `require_role` et `owned_book` restent seuls juges. Retirer le bandeau sous
+    prétexte que l'écran filtre rendrait un refus invisible — un clic sans effet, et
+    l'utilisateur recommence.
+    """
+    routes = source(ROUTES_FILE)
+    wrapper = re.search(r"function \w*Job\w*Route\(\).*?\n\}", routes, flags=re.DOTALL)
+    assert wrapper is not None, "routes.tsx must load the data of <Jobs> in its own wrapper"
+    assert "<Failures" in wrapper.group(0), (
+        "the route of <Jobs> must keep the T-047 failure banner: the screen filters, it does "
+        "not replace the server's decision (API-05)"
+    )
+
+
+def test_the_behaviour_tests_of_the_job_rerun_exist() -> None:
+    """Vérifie ROLE-10, ROLE-13, UI-20 : le comportement du suivi des jobs est couvert par
+    des tests Vitest, que ce fichier ne peut pas remplacer — la relance absente pour un rôle
+    sous le minimum, absente sur le document d'autrui, présente pour un `admin`, et le suivi
+    toujours lisible sans droit d'écriture.
+
+    Ces tests citent leurs exigences dans leurs `describe`, mais `scripts/trace.py` ne les
+    lit pas : d'où ce test, qui garantit leur existence.
+    """
+    code = read(JOBS_PAGE.with_suffix(".test.tsx"))
+    assert re.search(r"ROLE-10", code) and re.search(r"ROLE-13", code), (
+        "Jobs.test.tsx must cover the role-aware rerun and cite the requirements"
+    )
 
 
 @pytest.mark.parametrize("name", sorted(TICKET_SCREENS))
