@@ -20,6 +20,7 @@ import { TranslationProfiles } from "@/pages/TranslationProfiles";
 type TranslationProfile = components["schemas"]["TranslationProfile"];
 type ProfileCreate = components["schemas"]["ProfileCreate"];
 type ProfileUpdate = components["schemas"]["ProfileUpdate"];
+type Role = components["schemas"]["Role"];
 
 const ACADEMIC = {
   schema_version: "1.0.0",
@@ -53,7 +54,13 @@ const PLAIN = {
 
 const PROFILES = [ACADEMIC, PLAIN];
 
-function renderProfiles(profiles: TranslationProfile[] = PROFILES) {
+// Le rôle et l'identité de l'appelant viennent de `GET /me` (ROLE-11) et sont posés en
+// props par `routes.tsx`. Par défaut, ici : un `admin` propriétaire de `academic`, ce
+// qui laisse tout ouvert — les restrictions sont vérifiées en passant un autre rôle.
+function renderProfiles(
+  profiles: TranslationProfile[] = PROFILES,
+  caller: { role?: Role; currentUserId?: string } = {},
+) {
   const onCreate = vi.fn();
   const onUpdate = vi.fn();
   const onDelete = vi.fn();
@@ -62,6 +69,8 @@ function renderProfiles(profiles: TranslationProfile[] = PROFILES) {
       <I18nProvider>
         <TranslationProfiles
           profiles={profiles}
+          role={caller.role ?? "admin"}
+          currentUserId={caller.currentUserId ?? "user-1"}
           onCreate={onCreate}
           onUpdate={onUpdate}
           onDelete={onDelete}
@@ -237,5 +246,96 @@ describe("TranslationProfiles — glossaire (UI-18)", () => {
     const { container } = renderProfiles();
     edit(container, "academic");
     expect(container.textContent ?? "").not.toMatch(/\bprofiles\.[a-zA-Z.]+/);
+  });
+});
+
+// T-059 — actions conditionnées au rôle et au propriétaire.
+//
+// Ce que l'API refuse réellement, lu dans `routes/translation_profiles.py` :
+// `_writable_or_error` répond 403 sur un profil `shared` dont l'appelant n'est pas
+// `admin` (ROLE-05) ; créer ou partager un profil `shared` exige `admin` ; tout le CRUD
+// exige au minimum `oneshot` (`require_role(Role.ONESHOT)`) ; un profil d'un autre
+// utilisateur, non partagé, répond 404 — l'existence n'est pas révélée (ROLE-13), et
+// `list_profiles` ne le rend donc jamais.
+//
+// L'écran ne fait que cesser de proposer ce que ces règles refuseraient : la décision
+// reste celle du serveur, et le bandeau d'échec de T-047 reste affiché (voir
+// `src/routes.test.tsx`).
+describe("TranslationProfiles — rôle et propriétaire (ROLE-05, ROLE-10, ROLE-13, UI-18)", () => {
+  const OWN = { role: "oneshot" as Role, currentUserId: "user-1" };
+
+  function action(container: HTMLElement, id: string, kind: "edit" | "delete"): Element | null {
+    return container.querySelector(`[data-profile="${id}"] [data-profile-${kind}]`);
+  }
+
+  it("n'offre ni modification ni suppression d'un profil partagé d'un autre utilisateur", () => {
+    // ROLE-05 : `plain` est `shared` et appartient à `user-2` ; `_writable_or_error`
+    // répondrait 403 à ce `oneshot`. Les deux boutons seraient des pièges à clics.
+    const { container } = renderProfiles(PROFILES, OWN);
+    expect(action(container, "plain", "edit")).toBeNull();
+    expect(action(container, "plain", "delete")).toBeNull();
+  });
+
+  it("montre tout de même le profil partagé, qui reste lisible", () => {
+    // Il est servi par `GET /translation-profiles` et utilisable pour traduire : le
+    // masquer priverait l'utilisateur d'un profil auquel il a droit.
+    const { container } = renderProfiles(PROFILES, OWN);
+    expect(container.querySelector('[data-profile="plain"]')).not.toBeNull();
+  });
+
+  it("conserve ces deux actions pour un admin sur le même profil partagé", () => {
+    const { container } = renderProfiles(PROFILES, { role: "admin", currentUserId: "user-1" });
+    expect(action(container, "plain", "edit")).not.toBeNull();
+    expect(action(container, "plain", "delete")).not.toBeNull();
+  });
+
+  it("laisse un profil possédé entièrement modifiable (non-régression)", () => {
+    // La restriction porte sur le partage, pas sur la propriété : priver quelqu'un de
+    // ses propres profils serait pire que le défaut qu'on corrige.
+    const { container, onUpdate, onDelete } = renderProfiles(PROFILES, OWN);
+    expect(action(container, "academic", "edit")).not.toBeNull();
+    expect(action(container, "academic", "delete")).not.toBeNull();
+
+    edit(container, "academic");
+    fireEvent.change(control(container, '[data-profile-field="instructions"]'), {
+      target: { value: "Ne pas reformuler." },
+    });
+    fireEvent.click(control(container, "[data-profile-save]"));
+    const [id, patch] = onUpdate.mock.calls[0] as [string, ProfileUpdate];
+    expect(id).toBe("academic");
+    expect(patch.instructions).toBe("Ne pas reformuler.");
+
+    fireEvent.click(control(container, '[data-profile="academic"] [data-profile-delete]'));
+    expect(onDelete).toHaveBeenCalledWith("academic");
+  });
+
+  it("n'offre la case « partagé » qu'à un admin", () => {
+    // ROLE-05 : `create_profile` et `update_profile` répondent 403 si `shared` est posé
+    // par un non-`admin`. Une case cochable ferait refuser le formulaire entier.
+    const { container } = renderProfiles(PROFILES, OWN);
+    edit(container, "academic");
+    expect(control(container, '[data-profile-field="shared"]').disabled).toBe(true);
+  });
+
+  it("rend la case « partagé » modifiable pour un admin", () => {
+    const { container } = renderProfiles(PROFILES, { role: "admin", currentUserId: "user-1" });
+    edit(container, "academic");
+    expect(control(container, '[data-profile-field="shared"]').disabled).toBe(false);
+  });
+
+  it("n'offre pas de créer un profil partagé à un non-admin", () => {
+    const { container } = renderProfiles(PROFILES, OWN);
+    fireEvent.click(control(container, "[data-profile-new]"));
+    expect(control(container, '[data-profile-field="shared"]').disabled).toBe(true);
+  });
+
+  it("n'offre aucune écriture sous le minimum exigé par la route", () => {
+    // ROLE-10 : tout le CRUD de `/translation-profiles` exige `oneshot`. Un `tester`
+    // peut voir ses profils, pas en écrire — et les rôles étant cumulatifs, c'est bien
+    // « au moins `oneshot` » qui est demandé, jamais une égalité.
+    const { container } = renderProfiles(PROFILES, { role: "tester", currentUserId: "user-1" });
+    expect(container.querySelector("[data-profile-new]")).toBeNull();
+    expect(action(container, "academic", "edit")).toBeNull();
+    expect(action(container, "academic", "delete")).toBeNull();
   });
 });

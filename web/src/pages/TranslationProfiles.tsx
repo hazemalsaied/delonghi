@@ -23,15 +23,21 @@ import type { components } from "@/api/schema";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
+import { atLeast } from "@/lib/roles";
 import { GLOSSARY_CSV_HEADER, glossaryFromCsv, glossaryToCsv } from "@/lib/glossaryCsv";
 
 type TranslationProfile = components["schemas"]["TranslationProfile"];
+type Role = components["schemas"]["Role"];
 type ProfileCreate = components["schemas"]["ProfileCreate"];
 type ProfileUpdate = components["schemas"]["ProfileUpdate"];
 type GlossaryEntry = components["schemas"]["GlossaryEntry"];
 
 type TranslationProfilesProps = {
   profiles: TranslationProfile[];
+  /** Le rôle de l'appelant, venu de `GET /me` (ROLE-11) ; `undefined` tant qu'il charge. */
+  role: Role | undefined;
+  /** L'identifiant de l'appelant : le droit d'écrire dépend du profil (ROLE-05). */
+  currentUserId: string;
   onCreate: (profile: ProfileCreate) => void;
   onUpdate: (id: string, patch: ProfileUpdate) => void;
   onDelete: (id: string) => void;
@@ -101,11 +107,33 @@ function csvHref(entries: GlossaryEntry[]): string {
 
 export function TranslationProfiles({
   profiles,
+  role,
+  currentUserId,
   onCreate,
   onUpdate,
   onDelete,
 }: TranslationProfilesProps) {
   const t = useT();
+  /**
+   * Qui peut écrire **ce** profil (ROLE-05, UI-18).
+   *
+   * `GET /translation-profiles` rend aussi les profils `shared` des autres utilisateurs :
+   * ils servent à traduire, donc ils restent visibles. Mais `_writable_or_error` répond
+   * 403 sur un profil partagé dont l'appelant n'est pas `admin` — offrir « Modifier » et
+   * « Supprimer » sur chacun, comme avant ce ticket, était un piège à clics.
+   *
+   * Un profil que l'on possède reste entièrement modifiable : la restriction ne doit pas
+   * priver quelqu'un de ses propres profils.
+   *
+   * Cette garde n'est pas une garde de sécurité : le rôle vient d'une réponse mise en
+   * cache, et c'est le serveur qui décide. Le bandeau d'échec reste affiché s'il refuse.
+   */
+  const canWrite = (profile: TranslationProfile): boolean =>
+    atLeast(role, "oneshot") &&
+    (profile.owner === currentUserId || atLeast(role, "admin"));
+  // Créer ou modifier un profil `shared` est réservé à l'`admin` (ROLE-05) : la case
+  // reste visible pour que chacun voie ce qu'est un profil partagé, mais inerte.
+  const canShare = atLeast(role, "admin");
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const fieldLabels: Record<(typeof GLOSSARY_FIELDS)[number], string> = {
@@ -181,9 +209,13 @@ export function TranslationProfiles({
         <Text as="h1" className="text-lg font-semibold">
           {t("profiles.title")}
         </Text>
-        <Button data-profile-new onClick={() => setDraft(newDraft())}>
-          {t("profiles.new")}
-        </Button>
+        {/* `POST /translation-profiles` exige le rôle `oneshot` : un `tester` ou un
+            `viewer` ne crée rien, et le lui proposer serait un clic refusé. */}
+        {atLeast(role, "oneshot") ? (
+          <Button data-profile-new onClick={() => setDraft(newDraft())}>
+            {t("profiles.new")}
+          </Button>
+        ) : null}
       </header>
 
       {profiles.length === 0 ? (
@@ -201,16 +233,24 @@ export function TranslationProfiles({
               {profile.shared === true ? (
                 <Text className="text-xs text-muted-foreground">{t("profiles.sharedFlag")}</Text>
               ) : null}
-              <Button
-                data-profile-edit
-                variant="outline"
-                onClick={() => setDraft(draftOf(profile))}
-              >
-                {t("profiles.edit")}
-              </Button>
-              <Button data-profile-delete variant="outline" onClick={() => onDelete(profile.id)}>
-                {t("profiles.delete")}
-              </Button>
+              {canWrite(profile) ? (
+                <>
+                  <Button
+                    data-profile-edit
+                    variant="outline"
+                    onClick={() => setDraft(draftOf(profile))}
+                  >
+                    {t("profiles.edit")}
+                  </Button>
+                  <Button
+                    data-profile-delete
+                    variant="outline"
+                    onClick={() => onDelete(profile.id)}
+                  >
+                    {t("profiles.delete")}
+                  </Button>
+                </>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -259,7 +299,14 @@ export function TranslationProfiles({
                 data-profile-field="shared"
                 type="checkbox"
                 checked={draft.shared}
-                onChange={(event) => setDraft({ ...draft, shared: event.target.checked })}
+                disabled={!canShare}
+                onChange={(event) => {
+                  // La règle est ici, et non dans l'attribut `disabled` : un partage
+                  // demandé par un non-`admin` serait refusé (403).
+                  if (canShare) {
+                    setDraft({ ...draft, shared: event.target.checked });
+                  }
+                }}
               />
               <span className="text-muted-foreground">{t("profiles.fields.shared")}</span>
             </label>

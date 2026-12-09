@@ -22,6 +22,7 @@ import { Cover } from "@/pages/Cover";
 type BookModel = components["schemas"]["Book"];
 type CoverRectification = components["schemas"]["CoverRectification"];
 type AnalyzedPage = artifacts["schemas"]["AnalyzedPage"];
+type Role = components["schemas"]["Role"];
 
 const SLUG = "muqaddima-0a1b2c3d";
 
@@ -76,7 +77,14 @@ function urlFor(path: string): string | undefined {
   return `https://signed.example/${path}?sig=x`;
 }
 
-function renderCover(book: BookModel = BOOK, pages: AnalyzedPage[] = PAGES) {
+// Le rôle et l'identité de l'appelant viennent de `GET /me` (ROLE-11) et sont posés en
+// props par `routes.tsx`. Par défaut ici : un `admin` propriétaire du document ; les
+// restrictions sont vérifiées en passant un autre appelant.
+function renderCover(
+  book: BookModel = BOOK,
+  pages: AnalyzedPage[] = PAGES,
+  caller: { role?: Role; currentUserId?: string } = {},
+) {
   const onRectify = vi.fn();
   const onUpload = vi.fn(async (file: File) => `uploads/user-1/${file.name}`);
   const result = render(
@@ -86,6 +94,8 @@ function renderCover(book: BookModel = BOOK, pages: AnalyzedPage[] = PAGES) {
           book={book}
           pages={pages}
           urlFor={urlFor}
+          role={caller.role ?? "admin"}
+          currentUserId={caller.currentUserId ?? "user-1"}
           onRectify={onRectify}
           onUpload={onUpload}
         />
@@ -229,5 +239,49 @@ describe("Cover — les quatre rectifications (UI-15)", () => {
   it("n'affiche aucun libellé en clé de traduction brute", () => {
     const { container } = renderCover();
     expect(container.textContent ?? "").not.toMatch(/\bcover\.[a-zA-Z.]+/);
+  });
+});
+
+// T-059 — une rectification de couverture dépense des appels de modèle (P2).
+//
+// Ce que l'API refuse réellement, lu dans `routes/cover.py` :
+// `POST /books/{slug}/cover` exige `require_role(Role.TESTER)` puis `owned_book` — le
+// propriétaire du document, ou un `admin` (ROLE-13). La galerie des vignettes reste
+// lisible : seule la rectification est réservée.
+describe("Cover — rectification conditionnée au rôle et au propriétaire (ROLE-10, ROLE-13)", () => {
+  const OPERATIONS = ["select_page", "crop", "upload", "isbn"] as const;
+  const FOREIGN = { ...BOOK, owner_id: "user-2" } as unknown as BookModel;
+
+  function submits(container: HTMLElement): number {
+    return OPERATIONS.filter(
+      (operation) => container.querySelector(`[data-cover-submit="${operation}"]`) !== null,
+    ).length;
+  }
+
+  it("offre les quatre rectifications au propriétaire ayant le rôle minimum", () => {
+    // `tester` est exactement le minimum de la route : il doit suffire.
+    const { container } = renderCover(BOOK, PAGES, { role: "tester", currentUserId: "user-1" });
+    expect(submits(container)).toBe(OPERATIONS.length);
+  });
+
+  it("n'offre aucune rectification sous le rôle minimum de la route", () => {
+    const { container } = renderCover(BOOK, PAGES, { role: "viewer", currentUserId: "user-1" });
+    expect(submits(container)).toBe(0);
+  });
+
+  it("n'offre aucune rectification sur le document d'un autre utilisateur", () => {
+    const { container } = renderCover(FOREIGN, PAGES, { role: "tester", currentUserId: "user-1" });
+    expect(submits(container)).toBe(0);
+  });
+
+  it("garde les rectifications pour un admin sur le document d'un autre utilisateur", () => {
+    const { container } = renderCover(FOREIGN, PAGES, { role: "admin", currentUserId: "user-1" });
+    expect(submits(container)).toBe(OPERATIONS.length);
+  });
+
+  it("laisse la galerie et la couverture actuelle visibles sans droit d'écriture", () => {
+    const { container } = renderCover(FOREIGN, PAGES, { role: "tester", currentUserId: "user-1" });
+    expect(container.querySelectorAll("[data-cover-page]").length).toBe(PAGES.length);
+    expect(container.querySelector("[data-cover-current]")).not.toBeNull();
   });
 });

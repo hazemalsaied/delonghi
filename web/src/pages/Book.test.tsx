@@ -24,6 +24,7 @@ import { Book } from "@/pages/Book";
 type BookModel = components["schemas"]["Book"];
 type MetadataPatch = components["schemas"]["MetadataPatch"];
 type UsageSummary = components["schemas"]["UsageSummary"];
+type Role = components["schemas"]["Role"];
 
 const GENERATED = {
   provider: "vertex",
@@ -124,11 +125,24 @@ const USAGE = {
   },
 } as unknown as UsageSummary;
 
-function renderBook(onSaveMetadata = vi.fn()) {
+// Le rôle et l'identité de l'appelant viennent de `GET /me` (ROLE-11) et sont posés en
+// props par `routes.tsx`. Par défaut ici : un `admin` propriétaire du document, qui a
+// donc tous les droits ; les restrictions sont vérifiées en passant un autre appelant.
+function renderBook(
+  onSaveMetadata = vi.fn(),
+  caller: { role?: Role; currentUserId?: string } = {},
+  book: BookModel = BOOK,
+) {
   const result = render(
-    <MemoryRouter initialEntries={[`/books/${BOOK.slug}/document`]}>
+    <MemoryRouter initialEntries={[`/books/${book.slug}/document`]}>
       <I18nProvider>
-        <Book book={BOOK} usage={USAGE} onSaveMetadata={onSaveMetadata} />
+        <Book
+          book={book}
+          usage={USAGE}
+          role={caller.role ?? "admin"}
+          currentUserId={caller.currentUserId ?? "user-1"}
+          onSaveMetadata={onSaveMetadata}
+        />
       </I18nProvider>
     </MemoryRouter>,
   );
@@ -299,7 +313,13 @@ describe("Book — registre de consommation (UI-13)", () => {
     const { container } = render(
       <MemoryRouter>
         <I18nProvider>
-          <Book book={BOOK} usage={empty} onSaveMetadata={vi.fn()} />
+          <Book
+          book={BOOK}
+          usage={empty}
+          role="admin"
+          currentUserId="user-1"
+          onSaveMetadata={vi.fn()}
+        />
         </I18nProvider>
       </MemoryRouter>,
     );
@@ -310,5 +330,51 @@ describe("Book — registre de consommation (UI-13)", () => {
   it("n'affiche aucun libellé en clé de traduction brute", () => {
     const { container } = renderBook();
     expect(container.textContent ?? "").not.toMatch(/\bbook\.[a-zA-Z.]+/);
+  });
+});
+
+// T-059 — l'édition des métadonnées est conditionnée au rôle et au propriétaire.
+//
+// Ce que l'API refuse réellement, lu dans `routes/metadata.py` :
+// `PATCH /books/{slug}/metadata` exige `require_role(Role.TESTER)` puis `owned_book`,
+// qui n'accepte que le propriétaire du document ou un `admin` (ROLE-13). La fiche reste
+// lisible pour un document de démonstration : c'est l'écriture, et elle seule, qui est
+// réservée.
+describe("Book — édition conditionnée au rôle et au propriétaire (ROLE-10, ROLE-13)", () => {
+  const FOREIGN = { ...BOOK, owner_id: "user-2" } as unknown as BookModel;
+
+  function saveControl(container: HTMLElement): Element | null {
+    return container.querySelector("[data-metadata-save]");
+  }
+
+  it("offre l'édition au propriétaire ayant le rôle minimum de la route", () => {
+    // `tester` est exactement le minimum de `PATCH /books/{slug}/metadata` : il doit
+    // suffire, sans quoi l'écran serait plus strict que l'API.
+    const { container } = renderBook(vi.fn(), { role: "tester", currentUserId: "user-1" });
+    expect(saveControl(container)).not.toBeNull();
+  });
+
+  it("n'offre pas l'édition sous le rôle minimum de la route", () => {
+    const { container } = renderBook(vi.fn(), { role: "viewer", currentUserId: "user-1" });
+    expect(saveControl(container)).toBeNull();
+  });
+
+  it("n'offre pas l'édition sur le document d'un autre utilisateur", () => {
+    // `owned_book` répondrait 404 : l'action n'existe pas pour cet appelant.
+    const { container } = renderBook(vi.fn(), { role: "tester", currentUserId: "user-1" }, FOREIGN);
+    expect(saveControl(container)).toBeNull();
+  });
+
+  it("garde l'édition pour un admin sur le document d'un autre utilisateur", () => {
+    const { container } = renderBook(vi.fn(), { role: "admin", currentUserId: "user-1" }, FOREIGN);
+    expect(saveControl(container)).not.toBeNull();
+  });
+
+  it("affiche les métadonnées même quand l'édition n'est pas offerte", () => {
+    // La lecture n'est pas conditionnée : un document de démonstration se consulte.
+    const { container } = renderBook(vi.fn(), { role: "tester", currentUserId: "user-1" }, FOREIGN);
+    expect(container.querySelector('[data-metadata-field="title"]')).not.toBeNull();
+    // Les valeurs sont dans des champs de saisie : on les lit donc par leur `value`.
+    expect(input(container, '[data-metadata-input="authors"]').value).toContain("Ibn Khaldoun");
   });
 });
