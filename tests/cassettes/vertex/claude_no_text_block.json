@@ -1,0 +1,18 @@
+{
+  "provider": "vertex-anthropic",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "msg_01nothing",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          { "type": "tool_use", "id": "toolu_01", "name": "noop", "input": {} }
+        ],
+        "stop_reason": "tool_use",
+        "usage": { "input_tokens": 300, "output_tokens": 12 }
+      }
+    }
+  ]
+}

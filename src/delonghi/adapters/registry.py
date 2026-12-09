@@ -30,6 +30,7 @@ from delonghi.adapters.providers.langfuse_tracer import (
 )
 from delonghi.adapters.providers.openlibrary import openlibrary_factory
 from delonghi.adapters.providers.vertex import vertex_llm_factory, vertex_vision_factory
+from delonghi.adapters.providers.vertex_claude import vertex_claude_llm_factory
 from delonghi.core.config import PipelineConfig, load_config, load_config_files
 from delonghi.core.container import AdapterRegistry, Ports, build_ports
 from delonghi.core.errors import ConfigError
@@ -55,6 +56,10 @@ def local_registry(
     registry.register("metadata_source", "openlibrary", openlibrary_factory())
     registry.register("llm", "deepseek", deepseek_provider_factory())
     registry.register("llm", "vertex", vertex_llm_factory())
+    # AI-02 : Claude reste optionnel et passe par l'API Anthropic de Vertex
+    # (`rawPredict`), pas par le point d'accès compatible OpenAI — d'où un adaptateur
+    # distinct, enregistré sous son propre nom de fournisseur.
+    registry.register("llm", "claude", vertex_claude_llm_factory(env=os.environ))
     registry.register("vision", "vertex", vertex_vision_factory())
     registry.register("pdf_reader", "pypdfium2", lambda ctx: Pypdfium2Reader())
     registry.register("image_processor", "pillow", lambda ctx: PillowImageProcessor())
@@ -103,6 +108,10 @@ def gcp_registry(
     registry.register("metadata_source", "openlibrary", openlibrary_factory())
     registry.register("llm", "deepseek", deepseek_provider_factory())
     registry.register("llm", "vertex", vertex_llm_factory())
+    # AI-02 : Claude reste optionnel et passe par l'API Anthropic de Vertex
+    # (`rawPredict`), pas par le point d'accès compatible OpenAI — d'où un adaptateur
+    # distinct, enregistré sous son propre nom de fournisseur.
+    registry.register("llm", "claude", vertex_claude_llm_factory(env=os.environ))
     registry.register("vision", "vertex", vertex_vision_factory())
     registry.register("pdf_reader", "pypdfium2", lambda ctx: Pypdfium2Reader())
     registry.register("image_processor", "pillow", lambda ctx: PillowImageProcessor())

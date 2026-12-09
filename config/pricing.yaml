@@ -60,9 +60,21 @@ models:
     # ⚠ Prix de lancement valable jusqu'au 31/12/2026. À partir du 01/01/2027 :
     #   { input: 1.50, cached_input: 0.15, output: 7.50 }
     flat: { input: 0.75, cached_input: 0.075, output: 3.75 }
-  vertex/claude:
-    verified: true
-    # Modèle retenu : Claude Sonnet 5.5, endpoint global.
-    # Les endpoints régionaux (us-east5, europe-west1…) coûtent environ 10 % de plus :
-    #   { input: 2.20, cached_input: 0.11, output: 11.00 }
-    flat: { input: 2.00, cached_input: 0.10, output: 10.00 }
+  # ⚠ À COMPLÉTER (T-052) : la clé doit porter l'identifiant de modèle **publié** par
+  # Vertex AI, sous la forme `claude/<identifiant>`. L'ancienne clé `vertex/claude` était
+  # fausse deux fois : « claude » n'est pas un identifiant de modèle, et le fournisseur
+  # est `claude` (l'API Anthropic de Vertex, `rawPredict`) et non `vertex` (le point
+  # d'accès compatible OpenAI). Elle était pourtant marquée `verified: true`, ce qui
+  # aurait fait passer des coûts faux pour des coûts vérifiés.
+  #
+  # Tant que l'identifiant n'est pas relevé sur la page des modèles partenaires, aucune
+  # clé Claude n'existe : un appel lèvera `PriceUnknownError`, ce qui est le bon
+  # comportement (USE-02) — mieux vaut refuser un appel que le facturer au hasard.
+  #
+  # Prix relevés pour Claude Sonnet 5.5 sur l'endpoint global, à revérifier avec
+  # l'identifiant exact ; les endpoints régionaux coûtent environ 10 % de plus
+  # ({ input: 2.20, cached_input: 0.11, output: 11.00 }) :
+  #
+  # claude/<identifiant-publié>:
+  #   verified: false
+  #   flat: { input: 2.00, cached_input: 0.10, output: 10.00 }
