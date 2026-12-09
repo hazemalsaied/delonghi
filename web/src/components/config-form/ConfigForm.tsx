@@ -16,7 +16,7 @@
  * les deux ne se confondent pas.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
@@ -42,6 +42,16 @@ type ConfigFormProps = {
   schema: JsonSchema;
   /** L'ensemble des surcharges, à chaque modification (partiel, imbriqué). */
   onChange: (overrides: Record<string, unknown>) => void;
+  /**
+   * Les surcharges déjà enregistrées, affichées à l'ouverture.
+   *
+   * Indispensable au volet d'administration (UI-21) : `PUT /admin/config` **remplace** le
+   * fragment `AdminDefaults`, donc un formulaire ouvert sur les défauts du schéma ferait
+   * effacer tout réglage non resaisi. L'écran de dépôt (UI-19) n'en passe pas : ses
+   * surcharges ne valent que pour le job qu'il lance, et renvoyer davantage que ce que
+   * l'utilisateur a modifié écraserait le preset qu'il vient de choisir (DATA-13).
+   */
+  initial?: Record<string, unknown>;
 };
 
 type Control = "number" | "boolean" | "enum" | "string" | "array";
@@ -181,9 +191,25 @@ function withValue(
   return { ...tree, [head]: withValue(child, rest, value) };
 }
 
-export function ConfigForm({ schema, onChange }: ConfigFormProps) {
+export function ConfigForm({ schema, onChange, initial }: ConfigFormProps) {
   const t = useT();
-  const [overrides, setOverrides] = useState<Record<string, unknown>>({});
+  const [overrides, setOverrides] = useState<Record<string, unknown>>(initial ?? {});
+
+  /**
+   * Les surcharges initiales sont **annoncées** à l'ouverture.
+   *
+   * Sans cela, chaque appelant devrait amorcer son propre état avec la même valeur, et
+   * celui qui l'oublierait enregistrerait un fragment vide à la place des réglages en
+   * place (UI-21) : l'effacement silencieux que T-062 ferme. Le formulaire étant la
+   * source de ce qu'il y a à enregistrer, c'est à lui de le dire.
+   */
+  const announced = useRef(false);
+  useEffect(() => {
+    if (!announced.current) {
+      announced.current = true;
+      onChange(overrides);
+    }
+  }, [onChange, overrides]);
 
   const set = (path: string[], value: unknown) => {
     const next = withValue(overrides, path, value);

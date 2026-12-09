@@ -25,6 +25,12 @@ Se posait aussi la question du chemin de l'OCR : ADR-025 indiquait que l'OCR Tes
 - Moteur OCR Docling personnalisé délégant à `OcrEngine` : respecterait ADR-025 à la lettre, mais s'appuie sur une API interne de Docling non garantie stable, pour le même binaire `tesseract` au final.
 - Laisser le noyau importer Docling directement : violerait ARCH-20 à ARCH-29 (le noyau ne parle qu'aux ports) et rendrait les tests du noyau dépendants de Docling.
 
+## Complément
+
+*Mise à jour T-054 : la signature du port gagne une plage de pages facultative pour le
+découpage d'ARCH-43. Voir [ADR-033](ADR-033-extraction-par-tranches-de-pages.md), qui
+étend la première décision ci-dessus sans la remplacer.*
+
 ## Conséquences
 
 - Le noyau reste sans import de Docling ; seul l'adaptateur `DoclingExtractor` en dépend.

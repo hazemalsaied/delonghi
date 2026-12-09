@@ -20,6 +20,7 @@ from delonghi.api.routes.admin_config import resolve_config
 from delonghi.core.config import resolve_llm_schedule
 from delonghi.core.errors import DuplicateDocumentError, JobNotFoundError, PdfTooLargeError
 from delonghi.core.events import INGESTION_REQUESTED
+from delonghi.core.job_status import with_status
 from delonghi.core.models import (
     Book,
     IngestionJob,
@@ -61,11 +62,18 @@ class JobCreated(BaseModel):
 
 
 def visible_job(deps: Any, job_id: str, user: User) -> IngestionJob:
-    """The job, if the caller owns it or is an `admin` (ROLE-13); else `JobNotFoundError`."""
+    """The job, if the caller owns it or is an `admin` (ROLE-13); else `JobNotFoundError`.
+
+    The status served is the one **derived** from the steps (`core.job_status`), not the
+    stored field: the §12 describes this route as « Statut d'un job et de ses étapes », and
+    a stored value that a crash or an older version left behind would announce `pending`
+    for a document finished long ago. The derivation reads the steps, which record every
+    status change (STEP-05).
+    """
     job = deps.state_store.get_job(job_id)
     if job is None or (job.user_id != user.id and user.role is not Role.ADMIN):
         raise JobNotFoundError(f"no job {job_id!r}")
-    return job
+    return with_status(job)
 
 
 def latest_job_for(deps: Any, slug: str) -> IngestionJob | None:

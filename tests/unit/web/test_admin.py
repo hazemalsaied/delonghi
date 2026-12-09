@@ -322,10 +322,14 @@ def test_the_default_configuration_is_read_and_written_as_a_fragment() -> None:
     assert set(properties("ConfigBody")) == {"config"}, (
         "PUT /admin/config takes only the fragment: presets stay files (CFG-05)"
     )
-    # `>=` et non `==` : rien dans la spec ne fixe la forme de cette réponse, et lui
-    # ajouter le fragment enregistré est la façon de ne plus l'effacer en silence
-    # (T-062). Une égalité ici interdirait ce correctif depuis un test.
-    assert set(properties("ConfigView")) >= {"config", "presets"}
+    # `>=` et non `==` : rien dans la spec ne fixe la forme de cette réponse. T-062 y
+    # ajoute `defaults`, le fragment `AdminDefaults` **brut** : sans lui, le formulaire ne
+    # peut pas se préremplir et tout réglage non resaisi est effacé au premier `PUT`.
+    # L'écran doit donc lire ce champ, et non la seule configuration résolue.
+    assert set(properties("ConfigView")) >= {"config", "presets", "defaults"}
+    assert re.search(r"\bdefaults\b", source(SCREENS["Config"])), (
+        "Config.tsx must open the form on the stored AdminDefaults fragment (DATA-13, T-062)"
+    )
     assert re.search(r"\bconfig\b", caller), "the body of PUT /admin/config carries config"
 
 
@@ -580,8 +584,7 @@ def test_the_dashboard_shows_the_vision_fallback_share_without_recomputing_it() 
     client dériverait de celle de l'API."""
     field = sorted(key for key in properties("Dashboard") if "vision" in key)
     assert field == ["vision_fallback_ratio"], (
-        "GET /admin/dashboard must serve the vision fallback share (NFR-41), "
-        f"got {field}"
+        f"GET /admin/dashboard must serve the vision fallback share (NFR-41), got {field}"
     )
     code = source(SCREENS["Dashboard"])
     assert re.search(r"\bvision_fallback_ratio\b", code), (

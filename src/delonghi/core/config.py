@@ -117,6 +117,13 @@ class OcrConfig(_Section):
 class ExtractConfig(_Section):
     ocr: OcrConfig = OcrConfig()
     remove_headers_footers: bool = True
+    max_pages_per_slice: PositiveInt = 300
+    """ARCH-43: above this many pages, P5 extracts the document slice by slice.
+
+    The threshold is also the size of a slice: ARCH-43 names 300 pages and says
+    nothing about how large a slice should be, so one setting is enough and a
+    second one would have to be explained. A document at the threshold exactly
+    stays a single pass."""
     keep: list[Literal["footnotes", "images", "tables", "figures"]] = [
         "footnotes",
         "images",

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from delonghi.core.config import load_config
+from delonghi.core.container import build_ports
 from delonghi.core.models import (
     AdminDefaults,
     Book,
@@ -22,7 +25,10 @@ from delonghi.core.models import (
     User,
 )
 from delonghi.core.models.jobs import RightsDeclaration
+from delonghi.core.orchestrator import Orchestrator
 from delonghi.core.ports import StateStore
+from delonghi.core.steps import StepResult
+from tests.fakes import fake_registry
 
 NOW = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
 
@@ -124,14 +130,55 @@ def test_job_with_steps_round_trip_and_update(state_store: StateStore) -> None:
     assert stored.steps[0].status is StepStatus.DONE
 
 
-def test_jobs_filtered_by_slug_and_status(state_store: StateStore) -> None:
-    """Vérifie GEN-10 : les jobs se filtrent par document et par statut."""
-    state_store.save_job(_job("job-2", "doc-a-00000001", StepStatus.RUNNING))
-    state_store.save_job(_job("job-1", "doc-a-00000001", StepStatus.DONE))
-    state_store.save_job(_job("job-3", "doc-b-00000002", StepStatus.RUNNING))
+@dataclass
+class _NoopStep:
+    """Étape factice sans dépendance : elle sert uniquement à faire progresser un job."""
 
+    id: str
+    name: str
+    depends_on: tuple[str, ...] = ()
+
+    def run(self, ctx: object) -> StepResult:
+        return StepResult()
+
+
+def _advance(state_store: StateStore, job_id: str, steps: list[str]) -> None:
+    """Exécute `steps` du job via le noyau, sur **ce** `StateStore`.
+
+    T-056 : le filtre `list_jobs(status=…)` était éprouvé sur des jobs `running`/`done`
+    fabriqués à la main, états que le système ne produisait jamais. Les états testés sont
+    désormais atteints par exécution réelle des étapes, donc écrits par le noyau lui-même.
+    """
+    config = load_config()
+    registry = fake_registry()
+    for name in ("sqlite", "firestore"):
+        registry.register("state_store", name, lambda ctx: state_store)
+    ports = build_ports(config, registry)
+    orchestrator = Orchestrator(
+        ports=ports, config=config, steps=[_NoopStep("P0", "p0"), _NoopStep("P1", "p1")]
+    )
+    orchestrator.run_steps(job_id, steps)
+
+
+def test_jobs_filtered_by_slug_and_status(state_store: StateStore) -> None:
+    """Vérifie GEN-10 : les jobs se filtrent par document et par statut, sur des statuts
+    réellement produits par le noyau — `running` pour une séquence commencée, `done` pour une
+    séquence terminée (T-056)."""
+    state_store.save_job(_job("job-2", "doc-a-00000001"))
+    state_store.save_job(_job("job-1", "doc-a-00000001"))
+    state_store.save_job(_job("job-3", "doc-b-00000002"))
+
+    _advance(state_store, "job-1", ["P0", "P1"])  # séquence terminée -> done
+    _advance(state_store, "job-2", ["P0"])  # séquence commencée -> running
+    _advance(state_store, "job-3", ["P0"])
+
+    assert [j.status for j in state_store.list_jobs(slug="doc-a-00000001")] == [
+        StepStatus.DONE,
+        StepStatus.RUNNING,
+    ]
     assert [j.id for j in state_store.list_jobs(slug="doc-a-00000001")] == ["job-1", "job-2"]
     assert [j.id for j in state_store.list_jobs(status=StepStatus.RUNNING)] == ["job-2", "job-3"]
+    assert [j.id for j in state_store.list_jobs(status=StepStatus.DONE)] == ["job-1"]
     assert [
         j.id for j in state_store.list_jobs(slug="doc-b-00000002", status=StepStatus.DONE)
     ] == []

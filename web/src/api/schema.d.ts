@@ -1006,6 +1006,10 @@ export interface components {
             config: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
+            /** Defaults */
+            defaults: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
             /** Presets */
             presets: string[];
         };

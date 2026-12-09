@@ -165,7 +165,12 @@ class DoclingExtractor:
     """`Extractor` port implementation: Docling with Tesseract (P5-01, ADR-005)."""
 
     def extract(
-        self, data: bytes, *, mode: OcrMode, languages: Sequence[str]
+        self,
+        data: bytes,
+        *,
+        mode: OcrMode,
+        languages: Sequence[str],
+        page_range: tuple[int, int] | None = None,
     ) -> list[ExtractedPage]:
         from docling.datamodel.base_models import DocumentStream, InputFormat
         from docling.document_converter import DocumentConverter, PdfFormatOption
@@ -175,7 +180,13 @@ class DoclingExtractor:
             format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
         )
         stream = DocumentStream(name="source.pdf", stream=io.BytesIO(data))
-        result = converter.convert(stream)
+        # ARCH-43: Docling's own `page_range` keeps the document-wide page numbers, which
+        # is exactly the port's contract — nothing to renumber on either side.
+        result = (
+            converter.convert(stream)
+            if page_range is None
+            else converter.convert(stream, page_range=page_range)
+        )
         blocks = _blocks_by_page(result.document)
         pages = []
         for page_no in sorted(result.document.pages):

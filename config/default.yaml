@@ -38,6 +38,7 @@ steps:
       force_vision_all: false
     remove_headers_footers: true
     keep: [footnotes, images, tables, figures]
+    max_pages_per_slice: 300    # ARCH-43 : au-delà, extraction par tranches de cette taille
   summary_plan:
     min_tokens: 1500
     max_tokens: 12000

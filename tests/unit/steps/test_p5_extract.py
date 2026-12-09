@@ -25,7 +25,7 @@ from delonghi.core.models import (
 )
 from delonghi.core.steps.base import StepContext
 from delonghi.core.steps.p5_extract import ExtractStep
-from tests.fakes import FakeExtractor, fake_registry
+from tests.fakes import FakeExtractor, FakePdf, FakePdfReader, fake_registry
 
 SLUG = "le-petit-prince-a71c0e94"
 HEADER_BOX = BoundingBox(left=0.1, top=0.02, right=0.9, bottom=0.06)
@@ -51,10 +51,15 @@ def _setup(
     *,
     config_layer: dict[str, Any] | None = None,
     main_language: str = "fra",
+    pdf: FakePdf | None = None,
 ) -> tuple[StepContext, Ports, FakeExtractor]:
+    """Le monde de P5. `pdf` sert au découpage d'ARCH-43 : P5 prend le nombre de pages du
+    PDF, donc un faux d'une page pour un document de 320 serait un monde incohérent."""
     extractor = FakeExtractor(pages)
     registry = fake_registry()
     registry.register("extractor", "docling", lambda ctx: extractor)
+    if pdf is not None:
+        registry.register("pdf_reader", "pypdfium2", lambda ctx: FakePdfReader(pdf))
     config = load_config(config_layer or {})
     ports = build_ports(config, registry)
     ports.storage.write(paths.source_pdf(SLUG), b"%PDF-1.7 fake content")
