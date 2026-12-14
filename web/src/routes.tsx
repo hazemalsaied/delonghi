@@ -48,6 +48,7 @@ import { Text } from "@/components/Text";
 import { useT } from "@/i18n";
 import { atLeast } from "@/lib/roles";
 import { CATALOG_URL, loadDemoCatalog } from "@/demo/catalog";
+import { loadDemoBook, loadDemoReaderArtifacts } from "@/demo/reader";
 import { Book } from "@/pages/Book";
 import { AdminNav } from "@/pages/admin/AdminNav";
 import { Config } from "@/pages/admin/Config";
@@ -164,6 +165,71 @@ function ReaderRoute() {
   if (artifacts.data.pdfUrl === undefined) {
     // Le PDF source est écrit par P0 : son absence veut dire que l'ingestion n'a pas
     // abouti, pas que le lecteur est cassé.
+    return <Status>{t("reader.noSource")}</Status>;
+  }
+
+  return (
+    <Reader
+      book={book.data}
+      pages={artifacts.data.pages}
+      pdfUrl={artifacts.data.pdfUrl}
+      chunks={artifacts.data.chunks}
+      urlFor={artifacts.data.urlFor}
+    />
+  );
+}
+
+/**
+ * Lecteur de démonstration (UI-03, UI-12, NFR-03, ADR-014, T-064) : un visiteur
+ * anonyme, sans compte et sans quota (ROLE-12). Même écran que le lecteur ouvert aux
+ * comptes connus, alimenté par une source différente, lue sous `/demo/`, jamais par
+ * l'API ni par un lien signé — la garde qui le vérifie couvre déjà tout chemin
+ * commençant par `/demo`, sans modification de sa part.
+ */
+function DemoReaderRoute() {
+  const t = useT();
+  const { slug = "" } = useParams();
+  const book = useQuery({
+    queryKey: ["demo", "books", slug],
+    enabled: slug !== "",
+    queryFn: async () => {
+      const result = await loadDemoBook(slug);
+      if (result === undefined) {
+        // `undefined` n'est pas une valeur de requête valide : un slug sans
+        // publication doit se lire comme un échec de lecture, pas comme une absence
+        // de données qui laisserait la requête indéfiniment en chargement.
+        throw new Error("no demo document for this slug");
+      }
+      return result;
+    },
+    // Une publication de la démonstration ne change pas pendant la visite : pas de
+    // redemande en arrière-plan à surveiller.
+    staleTime: Infinity,
+  });
+  const artifacts = useQuery({
+    queryKey: ["demo", "books", slug, "artifacts"],
+    enabled: book.data !== undefined,
+    queryFn: () => {
+      if (book.data === undefined) {
+        throw new Error("the demo document must be loaded before its artifacts");
+      }
+      return loadDemoReaderArtifacts(book.data);
+    },
+    staleTime: Infinity,
+  });
+
+  if (book.isPending || (book.data !== undefined && artifacts.isPending)) {
+    return <Status>{t("app.loading")}</Status>;
+  }
+  if (book.isError || book.data === undefined) {
+    // Un slug publié nulle part : le lien ne venait pas de l'accueil, ou la
+    // publication a été retirée depuis.
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (artifacts.isError || artifacts.data === undefined) {
+    return <Status>{t("app.error")}</Status>;
+  }
+  if (artifacts.data.pdfUrl === undefined) {
     return <Status>{t("reader.noSource")}</Status>;
   }
 
@@ -718,6 +784,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomeRoute />} />
       <Route path="/library" element={<LibraryRoute />} />
+      <Route path="/demo/books/:slug" element={<DemoReaderRoute />} />
       <Route path="/books/:slug" element={<ReaderRoute />} />
       <Route path="/books/:slug/document" element={<BookRoute />} />
       <Route path="/books/:slug/cover" element={<CoverRoute />} />

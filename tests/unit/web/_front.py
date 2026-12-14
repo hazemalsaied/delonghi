@@ -158,7 +158,7 @@ def hardcoded_strings() -> dict[str, list[str]]:
 
 FETCH_CALL = re.compile(r"\bfetch\s*\(")
 
-FETCH_ALLOWED = ("api/client.ts", "api/artifactFiles.ts", "demo/catalog.ts")
+FETCH_ALLOWED = ("api/client.ts", "api/artifactFiles.ts", "demo/catalog.ts", "demo/reader.ts")
 """Les seuls modules autorisés à nommer `fetch`.
 
 `api/client.ts` le fournit à `openapi-fetch` (API-04). `api/artifactFiles.ts` charge les
@@ -170,6 +170,11 @@ Hosting (UI-03, ADR-014) : c'est précisément le chemin de données qui **ne do
 passer par l'API, puisque les écrans du `viewer` ne l'appellent jamais (NFR-03). Un
 fichier statique n'apparaît dans aucun schéma OpenAPI, donc le client généré ne peut pas
 le servir non plus.
+
+`demo/reader.ts` (T-064) lit, par le même chemin, les artefacts d'**un** document de
+démonstration — le PDF source, l'extraction, les chunks — publiés sous `/demo/files/`
+par `scripts/build_demo.py` : même raison que `demo/catalog.ts`, pour un document plutôt
+que pour le catalogue.
 """
 
 
