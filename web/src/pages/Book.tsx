@@ -44,6 +44,12 @@ type BookProps = {
   role: Role | undefined;
   /** L'identifiant de l'appelant, pour savoir s'il possède le document (ROLE-13). */
   currentUserId: string;
+  /**
+   * Le job le plus récent de ce document (SEQ-16), `null` tant qu'aucun n'existe ou
+   * n'a pu être lu. Sans lui, le suivi d'UI-20 n'a aucun lien depuis la fiche : le
+   * `job_id` ne survivait qu'à la réponse du lancement.
+   */
+  latestJobId: string | null;
   onSaveMetadata: (patch: MetadataPatch) => void;
 };
 
@@ -204,7 +210,14 @@ function UsageTable({
   );
 }
 
-export function Book({ book, usage, role, currentUserId, onSaveMetadata }: BookProps) {
+export function Book({
+  book,
+  usage,
+  role,
+  currentUserId,
+  latestJobId,
+  onSaveMetadata,
+}: BookProps) {
   const t = useT();
   // `PATCH /books/{slug}/metadata` exige le rôle `tester` et le document de l'appelant
   // (`owned_book`, ROLE-13) ; un `admin` passe outre. Offrir le bouton à un `viewer` ou
@@ -300,6 +313,14 @@ export function Book({ book, usage, role, currentUserId, onSaveMetadata }: BookP
           <Link to={`/books/${book.slug}/translations`} className="hover:underline">
             {t("book.links.translations")}
           </Link>
+          {/* Suivi du job le plus récent (UI-20, SEQ-16) : sans ce lien, l'écran de
+              suivi livré par T-049 ne s'atteignait qu'en connaissant déjà son
+              `job_id`, perdu dès que l'écran de lancement était quitté. */}
+          {latestJobId !== null ? (
+            <Link to={`/jobs/${latestJobId}`} className="hover:underline">
+              {t("book.links.jobs")}
+            </Link>
+          ) : null}
         </nav>
       </header>
 

@@ -30,7 +30,7 @@ import {
 import { useBatch, useBatches, useValidateBatch } from "@/api/batches";
 import { useBook, useBooks, useReaderArtifacts } from "@/api/books";
 import { useMe, useSubmitIngestion } from "@/api/ingestion";
-import { useJob, useRerunStep, useRunNow } from "@/api/jobs";
+import { useBookJobs, useJob, useRerunStep, useRunNow } from "@/api/jobs";
 import {
   useCoverPages,
   useCreateProfile,
@@ -187,6 +187,10 @@ function BookRoute() {
   // Leur absence n'empêche pas la lecture : elle n'offre simplement aucune écriture.
   const me = useMe();
   const patch = usePatchMetadata(slug);
+  // SEQ-16 : découvrabilité du job le plus récent, pour le lien d'UI-20. Non bloquant —
+  // une erreur ou un rôle trop bas (la route exige `tester`) laisse simplement le lien
+  // absent, plutôt que de refuser la fiche elle-même.
+  const jobs = useBookJobs(slug);
 
   // L'erreur d'abord : `useUsage` dépend du document et reste `pending` tant qu'il
   // n'est pas là, donc tester l'attente en premier afficherait « chargement » pour
@@ -208,6 +212,7 @@ function BookRoute() {
         usage={usage.data}
         role={me.data?.role}
         currentUserId={me.data?.id ?? ""}
+        latestJobId={jobs.data?.[0]?.id ?? null}
         onSaveMetadata={patch.mutate}
       />
     </>

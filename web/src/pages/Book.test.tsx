@@ -132,6 +132,7 @@ function renderBook(
   onSaveMetadata = vi.fn(),
   caller: { role?: Role; currentUserId?: string } = {},
   book: BookModel = BOOK,
+  latestJobId: string | null = null,
 ) {
   const result = render(
     <MemoryRouter initialEntries={[`/books/${book.slug}/document`]}>
@@ -141,6 +142,7 @@ function renderBook(
           usage={USAGE}
           role={caller.role ?? "admin"}
           currentUserId={caller.currentUserId ?? "user-1"}
+          latestJobId={latestJobId}
           onSaveMetadata={onSaveMetadata}
         />
       </I18nProvider>
@@ -318,6 +320,7 @@ describe("Book — registre de consommation (UI-13)", () => {
           usage={empty}
           role="admin"
           currentUserId="user-1"
+          latestJobId={null}
           onSaveMetadata={vi.fn()}
         />
         </I18nProvider>
@@ -376,5 +379,26 @@ describe("Book — édition conditionnée au rôle et au propriétaire (ROLE-10,
     expect(container.querySelector('[data-metadata-field="title"]')).not.toBeNull();
     // Les valeurs sont dans des champs de saisie : on les lit donc par leur `value`.
     expect(input(container, '[data-metadata-input="authors"]').value).toContain("Ibn Khaldoun");
+  });
+});
+
+describe("Book — lien vers le suivi du job (UI-20, SEQ-16)", () => {
+  function jobLink(container: HTMLElement): HTMLAnchorElement | null {
+    return [...container.querySelectorAll("a")].find((a) => a.getAttribute("href")?.startsWith("/jobs/")) ?? null;
+  }
+
+  it("mène au suivi du job le plus récent quand `routes.tsx` l'a trouvé", () => {
+    const { container } = renderBook(vi.fn(), {}, BOOK, "job-42");
+    const link = jobLink(container);
+    expect(link, "missing link to the job tracking screen").not.toBeNull();
+    expect(link?.getAttribute("href")).toBe("/jobs/job-42");
+  });
+
+  it("n'affiche aucun lien tant qu'aucun job n'a été trouvé", () => {
+    // SEQ-16 n'est pas bloquant pour la fiche (rôle insuffisant, lecture en erreur) :
+    // `routes.tsx` passe alors `null`, et la fiche se lit sans ce lien plutôt que de
+    // refuser l'écran entier.
+    const { container } = renderBook(vi.fn(), {}, BOOK, null);
+    expect(jobLink(container)).toBeNull();
   });
 });
