@@ -115,13 +115,12 @@ Livrable : Interface web et démonstration publique pour le CV.
 | [T-051](../tasks/T-051.md) | Démonstration statique, accueil public et vitrine | T-046 | 5 h |
 | [T-059](../tasks/T-059.md) | Front : actions conditionnées au rôle et au propriétaire | T-047 | 3 h |
 | [T-060](../tasks/T-060.md) | Revue groupée d'un batch | T-048 | 3 h |
-| [T-061](../tasks/T-061.md) | Découvrabilité des jobs et navigation (bloqué : route §12 manquante) | T-049 | 3 h |
+| [T-061](../tasks/T-061.md) | Découvrabilité des jobs et navigation (fait : route §12 livrée, SEQ-16) | T-049 | 3 h |
 | [T-062](../tasks/T-062.md) | Réglages par défaut relisibles (plus d'effacement silencieux) | T-050 | 2 h |
 | [T-063](../tasks/T-063.md) | Relance d'étape conditionnée au rôle et au propriétaire | T-059 | 1 h |
-| [T-064](../tasks/T-064.md) | Lecteur de démonstration statique (bloqué : OPEN-03) | T-051 | 3 h |
+| [T-064](../tasks/T-064.md) | Lecteur de démonstration statique (débloqué : OPEN-03 tranché) | T-051 | 3 h |
 
 ## Points ouverts bloquants
 
-- **OPEN-03** (documents de démonstration) bloque le ticket de vitrine de la phase 5.
 - **OPEN-06** (identifiants et tarifs DeepSeek) à vérifier avant le ticket du registre de consommation.
 - Le **corpus de référence** (`tests/corpus/README.md`) doit être fourni avant la phase 1 pour les tests golden.

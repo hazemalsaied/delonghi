@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.20.0 |
+| Version | 1.20.1 |
 | Statut | Référence pour le développement |
-| Date | 2026-12-09 |
+| Date | 2026-12-14 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -1180,7 +1180,7 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 |----|----------|-------------------|
 | OPEN-01 | Langues cibles de traduction par défaut | Langues de {`fra`, `eng`, `ara`} différentes de la langue principale |
 | OPEN-02 | Nom définitif du projet | « Delonghi » (nom de code) |
-| OPEN-03 | Documents de démonstration (un français, un anglais, un arabe, du domaine public) | À sélectionner. Bloquant pour UI-03 |
+| OPEN-03 | *Résolu en v1.20.1 : trois documents du domaine public — français : « Le Tour du monde en quatre-vingts jours » (Jules Verne, Wikisource) ; anglais : « Alice's Adventures in Wonderland » (Lewis Carroll, édition scannée de 1898, archive.org) ; arabe : « مقدمة ابن خلدون » (Ibn Khaldoun, édition scannée 1909-1910, Wikisource arabe).* | — |
 | OPEN-04 | *Résolu en v1.1.0 par SEQ-02 : la validation humaine s'applique à tous les documents.* | — |
 | OPEN-05 | Comportement en fin de fenêtre creuse | `finish_step` |
 | OPEN-06 | Identifiants exacts des modèles DeepSeek et grille tarifaire en vigueur | À vérifier lors de la création de `config/pricing.yaml` |
@@ -1218,3 +1218,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.18.0 | 2026-12-09 | H. AL SAIED | DEC-33 et ADR-033 : extraction de P5 par tranches de pages, ARCH-43 étant un « PEUT » désormais exercé (T-054). **Aucune exigence modifiée** — ARCH-43 est inchangée, et ARCH-35 décrit le port `Extractor` par son rôle, sans sa signature, que portait ADR-027 ; ce dernier est annoté d'un renvoi vers ADR-033, qui l'étend sans le remplacer. Sans suppression, sans changement du contrat de données. Au passage : l'ordre des lignes 1.16.0 et 1.17.0 de cet historique, inversé en v1.17.0, est rétabli. |
 | 1.19.0 | 2026-12-09 | H. AL SAIED | Nouvelles exigences SEQ-14 et SEQ-15 : le statut d'un `IngestionJob` DOIT refléter l'avancement de sa séquence courante, dérivé des statuts de ses étapes, et NE DOIT PAS être maintenu par des transitions propres, la valeur enregistrée n'étant qu'un cache au service du filtre `list_jobs(status=…)`. Aucune exigence ne couvrait le statut au niveau du job : le §12 décrivait la route en prose, le §14.2 listait le champ, de sorte que les 25 tests de T-056 citaient SEQ-12 « par analogie » et chargeaient sa ligne de traçabilité de tests qui ne la vérifient pas, SEQ-12 portant sur l'état du *document*. SEQ-14 tranche en outre le cas d'une étape `review` : terminée au sens du §5.1, elle ne retient pas le job — ce que la dérivation ne fait pas encore (T-065). DEC-34 et ADR-034. Renvoi du §0.3 vers l'historique corrigé (§22 et non §20). Sans suppression, sans changement du contrat de données : le champ `status` et son énumération sont inchangés. |
 | 1.20.0 | 2026-12-09 | H. AL SAIED | Nouvelle exigence SEQ-16 et route `GET /books/{slug}/jobs` au §12 : l'API DOIT permettre de lister les jobs d'un document, du plus récent au plus ancien. Le §12 n'exposait que `GET /jobs/{id}`, de sorte que le `job_id` n'apparaissait que dans la réponse de `POST /jobs` (ou dans `BatchCreated.jobs[]`) et que l'écran de suivi des jobs d'UI-20, livré par T-049, était inatteignable dès cette réponse perdue ; `Book` ne porte aucun identifiant de job, et c'est juste, une réingestion créant une version (NAM-12). C'est le même manque que SEQ-13 a comblé pour les batchs en v1.17.0, réparé de la même façon : par la relation réelle (les jobs **d'un document**) plutôt que par une liste globale `GET /jobs`, surtout utile à un `admin` et déjà couverte par les indicateurs d'UI-21 et NFR-41. UI-20 et ROLE-13 inchangées : leur support manquait, pas leur énoncé. Sans suppression, sans changement du contrat de données, sans nouvel ADR : le port `StateStore.list_jobs` accepte déjà `slug=` (ARCH-21). Débloque T-061, dont le second point — le regroupement des étapes par séquence — reste ouvert. |
+| 1.20.1 | 2026-12-14 | H. AL SAIED | OPEN-03 tranché : trois documents de démonstration du domaine public retenus (français, anglais, arabe), détaillés avec leur source au §21. Débloque T-064. Clarification sans changement de comportement : le mécanisme de publication (`is_demo`, `rights_level`, `build_demo.py`, `core.visibility`) existait déjà depuis T-051 ; seul le choix des titres restait ouvert. |
