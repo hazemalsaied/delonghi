@@ -10,8 +10,6 @@
  * sans reconfigurer un déploiement. Ce module ne lit rien et n'appelle rien.
  */
 
-export const REPO_URL = "";
-/** TODO(humain) : l'URL du dépôt GitHub du projet. */
+export const REPO_URL = "https://github.com/hazemalsaied/";
 
-export const CV_URL = "";
-/** TODO(humain) : l'URL du CV vers lequel la vitrine renvoie. */
+export const CV_URL = "https://hazemalsaied.github.io/";
