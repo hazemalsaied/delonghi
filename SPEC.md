@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.21.0 |
+| Version | 1.22.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-15 |
 | Auteur | Hazem AL SAIED |
@@ -1124,7 +1124,7 @@ limits:
 | QA-05 | Les sorties attendues du corpus (tests golden) DOIVENT être versionnées dans `tests/golden/`. |
 | QA-06 | Les appels aux modèles DOIVENT être enregistrés puis rejoués dans les tests (cassettes). Les tests NE DOIVENT effectuer aucun appel réseau, sauf ceux marqués `@pytest.mark.live`. |
 | QA-07 | Le code DOIT passer `ruff` (lint et format) et `mypy --strict` sur `delonghi.core`. |
-| QA-08 | Un benchmark OCR DOIT être maintenu dans `benchmarks/ocr/` : environ 20 pages difficiles avec transcription de référence, moteurs Tesseract, DeepSeek-V4.1-Flash (Vertex AI) et Gemini, métriques CER, WER, temps et coût par page. |
+| QA-08 | *Supprimée en v1.22.0.* |
 | QA-09 | Une évaluation des résumés DOIT être maintenue dans `benchmarks/summaries/` : fidélité et couverture par LLM juge, comparaison avec une base extractive, échantillonnage humain. Les scores DOIVENT être publiés dans Langfuse (OBS-15). |
 
 ---
@@ -1221,3 +1221,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.20.0 | 2026-12-09 | H. AL SAIED | Nouvelle exigence SEQ-16 et route `GET /books/{slug}/jobs` au §12 : l'API DOIT permettre de lister les jobs d'un document, du plus récent au plus ancien. Le §12 n'exposait que `GET /jobs/{id}`, de sorte que le `job_id` n'apparaissait que dans la réponse de `POST /jobs` (ou dans `BatchCreated.jobs[]`) et que l'écran de suivi des jobs d'UI-20, livré par T-049, était inatteignable dès cette réponse perdue ; `Book` ne porte aucun identifiant de job, et c'est juste, une réingestion créant une version (NAM-12). C'est le même manque que SEQ-13 a comblé pour les batchs en v1.17.0, réparé de la même façon : par la relation réelle (les jobs **d'un document**) plutôt que par une liste globale `GET /jobs`, surtout utile à un `admin` et déjà couverte par les indicateurs d'UI-21 et NFR-41. UI-20 et ROLE-13 inchangées : leur support manquait, pas leur énoncé. Sans suppression, sans changement du contrat de données, sans nouvel ADR : le port `StateStore.list_jobs` accepte déjà `slug=` (ARCH-21). Débloque T-061, dont le second point — le regroupement des étapes par séquence — reste ouvert. |
 | 1.20.1 | 2026-12-14 | H. AL SAIED | OPEN-03 tranché : trois documents de démonstration du domaine public retenus (français, anglais, arabe), détaillés avec leur source au §21. Débloque T-064. Clarification sans changement de comportement : le mécanisme de publication (`is_demo`, `rights_level`, `build_demo.py`, `core.visibility`) existait déjà depuis T-051 ; seul le choix des titres restait ouvert. |
 | 1.21.0 | 2026-12-15 | H. AL SAIED | Révision de P0-03 et P0-07, décidée pour lever les trois `xfail` du corpus de référence (T-016, T-053) : une couche texte DOIT désormais être imprimable à au moins 80 % pour être exploitable (P0-03), une page dont la couche exploitable est intégralement rendue invisible (mode de rendu, une page océrisée) ne compte plus comme page à couche texte native, et les pages blanches (ni texte exploitable ni image couvrant plus de 1 % de la surface) sont exclues du calcul de la proportion native/scanné (P0-07). DEC-35 et ADR-035 : le port `PdfReader` gagne une méthode de détection de visibilité, en complément d'ADR-024. Sans suppression, sans changement du contrat de données existant : `Diagnosis` et `PageDiagnosis` ne font que gagner des champs. |
+| 1.22.0 | 2026-12-15 | H. AL SAIED | Suppression de QA-08 : le projet renonce à la vérification et à la comparaison des moteurs OCR (Tesseract, DeepSeek-V4.1-Flash, Gemini), sur demande explicite de l'humain. T-031 est annulé : `benchmarks/ocr/` et `tests/unit/ocr_benchmark/` sont retirés. Le choix de Tesseract comme moteur par défaut et du repli vision optionnel (ADR-005, ADR-021, ADR-023) n'est pas remis en cause, seule sa mesure comparative disparaît. |

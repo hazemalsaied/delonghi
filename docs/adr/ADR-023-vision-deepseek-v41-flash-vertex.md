@@ -26,5 +26,5 @@ ADR-004 retenait DeepSeek-OCR en API gérée sur Vertex AI (`deepseek-ocr-maas`,
 ## Conséquences
 
 - Facturation au token (pas à la page) ; prix relevés sur la page des tarifs des modèles partenaires, à confirmer.
-- Modèle généraliste multimodal plutôt que spécialisé OCR : la qualité sur l'arabe scanné doit être mesurée par le benchmark (QA-08).
+- Modèle généraliste multimodal plutôt que spécialisé OCR : la qualité sur l'arabe scanné n'est plus mesurée par un benchmark dédié (QA-08 supprimée en v1.22.0, le projet y renonce), seulement observée à l'usage.
 - Disponibilité non garantie au-delà du 28/11/2026 : surveiller les notes de version et les dépréciations de Vertex AI ; le format exact des images (`image_url` en URI `data:`) est à confirmer par le test `live`.

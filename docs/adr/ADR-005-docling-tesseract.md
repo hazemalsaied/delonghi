@@ -5,7 +5,7 @@
 | Statut | Acceptée |
 | Date | 2026-11-28 |
 | Référence | DEC-05 (`SPEC.md` §20) |
-| Exigences liées | `P5-01`, `P5-12`, `QA-08` |
+| Exigences liées | `P5-01`, `P5-12` |
 
 ## Contexte
 
@@ -18,7 +18,7 @@ L'extraction utilise Docling avec Tesseract (langues `fra`, `eng`, `ara`) comme 
 ## Alternatives écartées
 
 - DeepSeek-OCR ou Gemini sur tout le document : qualité homogène, mais coût, lenteur et non-déterminisme.
-- Marker, Unstructured, PyMuPDF : plus rapides ou plus simples, structure moins riche. Marker figure dans le benchmark OCR.
+- Marker, Unstructured, PyMuPDF : plus rapides ou plus simples, structure moins riche.
 
 ## Conséquences
 

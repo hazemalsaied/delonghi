@@ -125,28 +125,13 @@ export const CV_URL = "https://hazemalsaied.github.io/";
 
 ---
 
-## 6. Le corpus du benchmark OCR (T-031)
+## 6. Le benchmark OCR — annulé, rien à faire ✅ *annulé le 2026-12-15*
 
-**Ce qui existe.** Tout l'outillage : calcul du CER et du WER, comparaison de trois
-moteurs, rapport agrégeant temps et coût par page et par moteur. Testé.
-
-**Ce qui manque.** Les pages. Il en faut une vingtaine, *difficiles* — manuscrites,
-scannées de mauvaise qualité, arabe, mise en page complexe —, chacune en deux fichiers de
-même nom dans `benchmarks/ocr/pages/` :
-
-```
-pages/p01.png   # l'image de la page
-pages/p01.txt   # sa transcription de référence, UTF-8, texte brut
-```
-
-La transcription doit être le texte **exact** de la page, tel qu'un lecteur humain le
-lirait, ponctuation comprise : c'est elle qui sert de vérité, donc une transcription
-approximative donnerait un benchmark approximatif. Le format complet est dans
-`benchmarks/ocr/README.md`.
-
-**Pourquoi le ticket reste ouvert.** Il avait été décidé explicitement de ne pas le clore
-avant que le test `live` ait réellement tourné. Un benchmark dont le jeu de données est
-vide ne mesure rien, et le marquer « fait » laisserait croire le contraire.
+Sur ta demande explicite, le projet renonce à la vérification et à la comparaison des
+moteurs OCR. `QA-08` est supprimée (`SPEC.md` v1.22.0), `T-031` est annulé,
+`benchmarks/ocr/` et `tests/unit/ocr_benchmark/` sont retirés. Tesseract reste le moteur
+par défaut et le repli vision reste disponible en option : seule la mesure comparative
+disparaît.
 
 ---
 
@@ -266,7 +251,7 @@ peut être très long), le tableau de bord, et l'accueil public.
 | 3 | ~~identifiant et tarif du modèle Claude~~ — fait | les appels à Claude sont possibles ; reste à le choisir comme rôle par défaut si tu veux |
 | 4 | déposer les trois documents du domaine public (ingestion + marquage `is_demo`) | la vitrine affiche enfin quelque chose — T-051, T-064 sont prêts à les recevoir |
 | 5 | ~~les deux URL (dépôt, CV)~~ — faites | les liens de l'accueil fonctionnent |
-| 6 | ~20 pages difficiles + transcriptions | T-031 |
+| 6 | ~~~20 pages difficiles + transcriptions~~ — annulé, rien à faire | — |
 | 7 | décisions P0 + corpus + deux fichiers de vérité | T-053 |
 | 8 | lancer les tests `live` une fois | la confiance dans les cassettes |
 | 9 | `terraform validate`, puis `apply` | le déploiement |

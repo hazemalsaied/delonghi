@@ -6,7 +6,7 @@
 |-------|----------|---------|-----------:|
 | 0 — Fondations | `delonghi --help`, CI verte, socle testé (ports, orchestrateur, registre, traceur, fournisseurs) | T-001 à T-014 | 57 h |
 | 1 — Pages liminaires | Couverture, métadonnées et brouillon de TDM produits en local | T-015 à T-023 | 35 h |
-| 2 — Contenu, structure et séquence A | Séquence A complète en local, revue et validation en CLI, benchmark OCR | T-024 à T-031 | 37 h |
+| 2 — Contenu, structure et séquence A | Séquence A complète en local, revue et validation en CLI | T-024 à T-030 | 33 h |
 | 3 — Génération (séquence B) | Pipeline complet en local (A + B), exports dont TEI, heures creuses, évaluation | T-032 à T-039 | 37 h |
 | 4 — Cloud | Pipeline sur GCP, API et workers déployables | T-040 à T-044, T-054 à T-058 | 53 h |
 | 5 — Front-end et vitrine | Interface web et démonstration publique pour le CV | T-045 à T-051 | 37 h |
@@ -54,7 +54,7 @@ Livrable : Couverture, métadonnées et brouillon de TDM produits en local.
 
 ## Phase 2 — Contenu, structure et séquence A
 
-Livrable : Séquence A complète en local, revue et validation en CLI, benchmark OCR.
+Livrable : Séquence A complète en local, revue et validation en CLI.
 
 | Ticket | Titre | Dépend de | Estimation |
 |--------|-------|-----------|-----------:|
@@ -65,7 +65,7 @@ Livrable : Séquence A complète en local, revue et validation en CLI, benchmark
 | [T-028](../tasks/T-028.md) | P7 — Structure du document | T-027 | 4 h |
 | [T-029](../tasks/T-029.md) | P8 — Plan de résumés | T-028, T-011 | 5 h |
 | [T-030](../tasks/T-030.md) | CLI : séquence A, revue et validation en local | T-029, T-013, T-008 | 4 h |
-| [T-031](../tasks/T-031.md) | Benchmark OCR | T-024, T-026 | 4 h |
+| ~~[T-031](../tasks/T-031.md)~~ | ~~Benchmark OCR~~ — annulé (QA-08 supprimée, v1.22.0) | T-024, T-026 | — |
 | [T-065](../tasks/T-065.md) | Une étape `review` retient le job et bloque la séquence A | T-056 | 2 h |
 
 ## Phase 3 — Génération (séquence B)

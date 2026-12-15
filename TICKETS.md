@@ -22,8 +22,8 @@ git log --no-merges --format=%h --grep '^T-050' | xargs -I{} git show --stat {}
 `docs/TRACEABILITY.md` et le ticket lui-même sont exclus des décomptes : ils changent à
 chaque ticket et ne disent rien de son périmètre.
 
-**État au 2026-12-15 : 61 terminés, 3 ouverts.** Les trois ouverts attendent tous une
-décision ou une donnée humaine ; ils sont regroupés à la fin.
+**État au 2026-12-15 : 61 terminés, 2 ouverts, 1 annulé.** Les deux ouverts attendent tous
+une décision ou une donnée humaine ; ils sont regroupés à la fin, avec l'annulé.
 
 ---
 
@@ -549,15 +549,6 @@ d'écriture n'est offerte (ROLE-12).
 
 ## Ouverts : en attente d'une décision ou d'une donnée humaine
 
-### T-031 — Benchmark OCR ⏸ *en cours*
-L'outillage est construit et testé — CER, WER, rapport, temps et coût par page et par
-moteur — mais le corpus manque : il faut une vingtaine de pages difficiles avec leurs
-transcriptions de référence. Il avait été décidé de ne pas clore le ticket avant que le
-test `live` ait réellement tourné.
-
-*Dossiers* — `benchmarks/ocr/` (5) · `tests/unit/ocr_benchmark/` (3) · `benchmarks/` (1)
-
-*Fichiers (10)* — `tests/unit/ocr_benchmark/test_ocr_metrics.py`, `tests/unit/ocr_benchmark/test_ocr_report.py`, `tests/unit/ocr_benchmark/test_ocr_run.py`, `benchmarks/__init__.py`, `benchmarks/ocr/README.md`, `benchmarks/ocr/__init__.py`, `benchmarks/ocr/metrics.py`, `benchmarks/ocr/pages/.gitkeep`, `benchmarks/ocr/report.py`, `benchmarks/ocr/run.py`
 ### T-053 — Révision de P0-07 / P0-03 et du corpus de référence ⛔ *bloqué*
 Atteindre le critère d'acceptation de P0 demande trois décisions de spécification puis un
 `/spec-change`, trois PDF de corpus à remplacer, deux fichiers de vérité de référence et
@@ -578,13 +569,21 @@ document réel à mesurer : ce n'est pas du code applicatif.
 *Fichiers (16)* — `src/delonghi/api/routes/books.py`, `src/delonghi/api/routes/public.py`, `src/delonghi/core/visibility.py`, `web/src/demo/catalog.ts`, `web/src/i18n/fr.json`, `web/src/pages/Home.test.tsx`, `web/src/pages/Home.tsx`, `web/src/routes.tsx`, `web/src/site.ts`, `scripts/build_demo.py`, `tests/unit/api/test_arch.py`, `tests/unit/test_build_demo.py`, + 4 autres
 ---
 
+## Annulés
+
+### T-031 — Benchmark OCR ❌ *annulé le 2026-12-15*
+Sur demande explicite de l'humain, le projet renonce à la vérification et à la comparaison
+des moteurs OCR. `QA-08`, seule exigence de ce ticket, est supprimée (`SPEC.md` v1.22.0).
+L'outillage construit (CER, WER, rapport) et ses tests sont retirés avec lui ; le choix de
+Tesseract par défaut et du repli vision optionnel ne change pas.
+---
+
 ## Ce qui attend l'humain, tous tickets confondus
 
 | Attendu | Bloque |
 |---|---|
 | Déposer les trois documents de démonstration retenus par OPEN-03 (ingestion, puis `POST /admin/books/{slug}/demo`) | T-051 : le catalogue public reste vide sans eux |
-| Un corpus de pages difficiles et leurs transcriptions | T-031 |
-| Les décisions de spécification sur P0-07 et P0-03, et un corpus conforme | T-053 |
+| Trois PDF de corpus à remplacer, deux fichiers de vérité de référence, des exécutions `live` | T-053 (les décisions de spécification sur P0-07 et P0-03 sont prises, v1.21.0) |
 | Un job de CI Node pour Lighthouse | NFR-10 (T-051) |
 | `git push`, `terraform apply`, `gcloud … deploy` | le déploiement, par convention du projet |
 
