@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 import pytest
 
-pytest_plugins = ["pytester", "tests.plugins.network_guard", "tests.plugins.golden"]
+pytest_plugins = ["pytester", "tests.plugins.network_guard"]
 
 
 @pytest.fixture(autouse=True)

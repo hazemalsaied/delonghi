@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import shutil
 from pathlib import Path
 
@@ -88,27 +89,40 @@ def test_missing_binary_is_reported(tmp_path: Path) -> None:
         TesseractOcr(binary=str(tmp_path / "no-tesseract")).recognize(b"\x89PNG", languages=["fra"])
 
 
-TEXT_PAGE = 12
+ARABIC_FONT = "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
+
+
+def _rendered_text_image(text: str, *, rtl: bool = False) -> bytes:
+    """A real raster image of `text` — no corpus, no human-provided scan (QA-04 removed)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = 800, 200
+    image = Image.new("L", (width, height), 255)
+    draw = ImageDraw.Draw(image)
+    if rtl:
+        font = ImageFont.truetype(ARABIC_FONT, 48)
+        draw.text((width - 60, 80), text, fill=0, font=font, anchor="rm")
+    else:
+        draw.text((60, 80), text, fill=0, font=ImageFont.load_default(size=48))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 @pytest.mark.live
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract is not installed")
 @pytest.mark.parametrize(
-    ("pdf", "language"), [("fr-scanned.pdf", "fra"), ("ar-scanned-no-bookmarks.pdf", "ara")]
+    ("text", "language", "rtl"),
+    [("Bonjour le monde, ceci est un essai.", "fra", False), ("مرحبا بالعالم اليوم", "ara", True)],
 )
-def test_live_tesseract_on_corpus_page(pdf: str, language: str) -> None:
-    """Vérifie ARCH-24, P1-05, QA-06 : Tesseract réel sur une page scannée du corpus, en `fra` et en `ara` (marqueur `live`)."""
-    from delonghi.adapters.local.pdf_reader import Pypdfium2Reader
-    from tests.plugins.golden import require_corpus
+def test_live_tesseract_on_a_rendered_text_image(text: str, language: str, rtl: bool) -> None:
+    """Vérifie ARCH-24, P1-05, QA-06 : Tesseract réel sur une image rendue, en `fra` et en `ara` (marqueur `live`)."""
+    if rtl and not Path(ARABIC_FONT).is_file():
+        pytest.skip(f"Arabic font not installed: {ARABIC_FONT}")
 
-    data = require_corpus(pdf).read_bytes()
-    document = Pypdfium2Reader().open(data)
-    try:
-        image = document.render(TEXT_PAGE, dpi=150)  # a scanned page with text (not a blank one)
-    finally:
-        document.close()
+    image = _rendered_text_image(text, rtl=rtl)
 
     result = TesseractOcr().recognize(image, languages=[language])
 
-    assert len(result.text) > 50
+    assert len(result.text) > 5
     assert result.confidence > 0.3

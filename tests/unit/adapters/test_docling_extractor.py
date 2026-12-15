@@ -1,8 +1,10 @@
-"""Tests de l'adaptateur Docling (ARCH-35, ADR-027). Les tests marqués `live` sur le
-corpus de référence vérifient des invariants structurels, pas une sortie figée : ce ne
-sont pas des tests golden (`tests/golden/`, QA-05) au sens strict, faute de référence
-versionnée à comparer, mais une intégration réelle avec le binaire `tesseract`
-(P5-01, P5-07, P5-10, ADR-005, ADR-027).
+"""Tests de l'adaptateur Docling (ARCH-35, ADR-027). Les tests marqués `live` vérifient
+des invariants structurels avec une intégration réelle de Docling et du binaire
+`tesseract`, pas une sortie figée : ce ne sont pas des tests golden au sens strict
+(P5-01, P5-07, P5-10, ADR-005, ADR-027). Depuis la suppression de QA-04, ils construisent
+leurs propres PDF (`tests/fakes/pdf_builder.py`) au lieu de lire un corpus fourni par
+l'humain — y compris la page « scannée », une image rendue par Pillow avec un texte
+connu, réellement reconnue par Tesseract.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import pytest
 
 from delonghi.adapters.local.docling_extractor import DoclingExtractor
 from delonghi.core.ports import Extractor
+from tests.fakes.pdf_builder import build_pdf
 
 _requires_docling = pytest.mark.skipif(
     importlib.util.find_spec("docling") is None, reason="docling is not installed"
@@ -21,6 +24,24 @@ _requires_docling = pytest.mark.skipif(
 _requires_tesseract = pytest.mark.skipif(
     shutil.which("tesseract") is None, reason="tesseract is not installed"
 )
+
+
+def _scanned_page_pdf(text: str = "Bonjour le monde") -> bytes:
+    """A one-page PDF with no text layer, only an image carrying real, OCR-able text."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = 800, 1000
+    image = Image.new("L", (width, height), 255)
+    ImageDraw.Draw(image).text((60, 400), text, fill=0, font=ImageFont.load_default(size=48))
+    return build_pdf(
+        [""],
+        full_page_image=True,
+        image_data=image.tobytes(),
+        image_width=width,
+        image_height=height,
+        width=width,
+        height=height,
+    )
 
 
 def test_docling_extractor_implements_the_extractor_protocol() -> None:
@@ -33,7 +54,6 @@ def test_docling_extractor_implements_the_extractor_protocol() -> None:
 def test_every_block_gets_a_stable_unique_id() -> None:
     """Vérifie P5-14 : l'extracteur réel pose un identifiant sur chaque bloc (pour retrouver
     plus tard le bloc d'appel d'une note), déterministe et unique sur tout le document."""
-    from tests.fakes.pdf_builder import build_pdf
 
     data = build_pdf(["Premiere page.\nDeuxieme ligne.", "Seconde page."])
 
@@ -55,14 +75,16 @@ def test_every_block_gets_a_stable_unique_id() -> None:
 @pytest.mark.live
 @_requires_docling
 @_requires_tesseract
-@pytest.mark.parametrize("pdf", ["fr-native-bookmarks.pdf", "fr-scanned.pdf"])
-def test_extract_on_corpus_pdf_gives_one_page_per_pdf_page(pdf: str) -> None:
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(build_pdf(["Premiere page.\nDeuxieme ligne.", "Seconde page."]), id="native"),
+        pytest.param(_scanned_page_pdf(), id="scanned"),
+    ],
+)
+def test_extract_on_a_real_and_a_scanned_pdf_gives_one_page_per_pdf_page(data: bytes) -> None:
     """Vérifie P5-01, P5-03, P5-14, P5-16 : Docling réel rend une page par page du PDF, avec moteur,
     confiance, identifiants de bloc, et une structure cohérente pour les tableaux rencontrés."""
-    from tests.plugins.golden import require_corpus
-
-    data = require_corpus(pdf).read_bytes()
-
     pages = DoclingExtractor().extract(data, mode="auto", languages=["fra", "eng", "ara"])
 
     assert pages
@@ -87,9 +109,7 @@ def test_extract_on_corpus_pdf_gives_one_page_per_pdf_page(pdf: str) -> None:
 @_requires_tesseract
 def test_off_mode_never_calls_ocr_on_a_scanned_page() -> None:
     """Vérifie P5-02 : en mode `off`, une page sans calque de texte ressort sans texte retenu."""
-    from tests.plugins.golden import require_corpus
-
-    data = require_corpus("fr-scanned.pdf").read_bytes()
+    data = _scanned_page_pdf()
 
     pages = DoclingExtractor().extract(data, mode="off", languages=["fra"])
 

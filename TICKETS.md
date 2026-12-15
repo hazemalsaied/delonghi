@@ -1,6 +1,6 @@
 # Tickets
 
-Vue d'ensemble des 64 tickets de `docs/tasks/`. Chaque entrée donne son titre et deux
+Vue d'ensemble des 65 tickets de `docs/tasks/`. Chaque entrée donne son titre et deux
 phrases : ce que le ticket fait, et ce qu'il faut en retenir.
 
 La référence reste `docs/tasks/T-NNN.md` : ce fichier résume, il ne fait pas foi. L'ordre
@@ -22,8 +22,8 @@ git log --no-merges --format=%h --grep '^T-050' | xargs -I{} git show --stat {}
 `docs/TRACEABILITY.md` et le ticket lui-même sont exclus des décomptes : ils changent à
 chaque ticket et ne disent rien de son périmètre.
 
-**État au 2026-12-15 : 61 terminés, 2 ouverts, 1 annulé.** Les deux ouverts attendent tous
-une décision ou une donnée humaine ; ils sont regroupés à la fin, avec l'annulé.
+**État au 2026-12-15 : 61 terminés, 1 à faire, 1 ouvert, 2 annulés.** L'ouvert attend une
+décision ou une donnée humaine ; le reste est regroupé à la fin.
 
 ---
 
@@ -547,15 +547,18 @@ d'écriture n'est offerte (ROLE-12).
 *Fichiers (6)* — `web/src/demo/reader.ts`, `web/src/routes.tsx`, `web/src/demo/reader.test.ts`, `web/src/routes.demo.test.tsx`, `tests/unit/web/_front.py`, `tests/unit/web/test_demo_reader.py`
 ---
 
+## À faire, sans blocage
+
+### T-066 — P0 — Visibilité de la couche texte et exclusion des pages blanches
+Reprend la partie code de l'ancien T-053 : implémenter ADR-035 (DEC-35, v1.21.0), la
+décision déjà prise sur P0-03 et P0-07. Ne dépend plus d'aucune donnée humaine depuis la
+suppression de QA-04/QA-05 (v1.23.0) : se vérifie avec des PDF construits par le test
+(`tests/fakes/pdf_builder.py`), pas avec un corpus.
+
+*Fichiers* — aucun commit : ticket non commencé.
+
 ## Ouverts : en attente d'une décision ou d'une donnée humaine
 
-### T-053 — Révision de P0-07 / P0-03 et du corpus de référence ⛔ *bloqué*
-Atteindre le critère d'acceptation de P0 demande trois décisions de spécification puis un
-`/spec-change`, trois PDF de corpus à remplacer, deux fichiers de vérité de référence et
-des exécutions `live`. Les trois `xfail` actuels décrivent fidèlement l'écart entre la spec
-et la réalité : les lever sans réviser la spec serait truquer le corpus.
-
-*Fichiers* — aucun commit : ticket non commencé. Périmètre prévu dans son ticket (`tests/golden/`, le corpus, et selon la décision `src/delonghi/core/steps/p0_ingest.py`).
 ### T-051 — Démonstration statique, accueil public et vitrine ⛔ *bloqué*
 L'export statique, l'accueil public, le chargement du catalogue, les gardes GEN-03/04/05
 et le lecteur (T-064) sont livrés ; les deux URL de la vitrine sont renseignées. OPEN-03
@@ -576,6 +579,12 @@ Sur demande explicite de l'humain, le projet renonce à la vérification et à l
 des moteurs OCR. `QA-08`, seule exigence de ce ticket, est supprimée (`SPEC.md` v1.22.0).
 L'outillage construit (CER, WER, rapport) et ses tests sont retirés avec lui ; le choix de
 Tesseract par défaut et du repli vision optionnel ne change pas.
+
+### T-053 — Révision de P0-07 / P0-03 et du corpus de référence ❌ *annulé le 2026-12-15*
+Sur demande explicite de l'humain, le projet renonce à la vérification sur un corpus de
+référence. `QA-04` et `QA-05` sont supprimées (`SPEC.md` v1.23.0), `tests/golden/` et
+`tests/corpus/` sont retirés. La partie code restante (ADR-035) est reprise par T-066,
+sans dépendre d'un corpus.
 ---
 
 ## Ce qui attend l'humain, tous tickets confondus
@@ -583,7 +592,6 @@ Tesseract par défaut et du repli vision optionnel ne change pas.
 | Attendu | Bloque |
 |---|---|
 | Déposer les trois documents de démonstration retenus par OPEN-03 (ingestion, puis `POST /admin/books/{slug}/demo`) | T-051 : le catalogue public reste vide sans eux |
-| Trois PDF de corpus à remplacer, deux fichiers de vérité de référence, des exécutions `live` | T-053 (les décisions de spécification sur P0-07 et P0-03 sont prises, v1.21.0) |
 | Un job de CI Node pour Lighthouse | NFR-10 (T-051) |
 | `git push`, `terraform apply`, `gcloud … deploy` | le déploiement, par convention du projet |
 

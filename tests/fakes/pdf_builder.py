@@ -76,18 +76,28 @@ def build_pdf(
     encrypted: bool = False,
     image_xmp_title: str | None = None,
     full_page_image: bool = False,
+    image_data: bytes | None = None,
+    image_width: int = 2,
+    image_height: int = 2,
     width: int = 595,
     height: int = 842,
 ) -> bytes:
+    """`image_data` overrides the fixed 2x2 placeholder (`image_width`/`image_height` must
+    then match it): raw 8-bit grayscale samples, row-major, no filter — exactly what an
+    OCR-able synthetic scan needs, without a human-provided corpus (QA-04 removed)."""
     objs = _Objects()
     catalog = objs.add()
     pages_obj = objs.add()
     font = objs.add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     page_ids: list[int] = []
+    raw_image = image_data if image_data is not None else b"\x10\x80\x80\xf0"
     image = (
         objs.add(
-            b"<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray "
-            b"/BitsPerComponent 8 /Length 4 >>\nstream\n\x10\x80\x80\xf0\nendstream"
+            b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray "
+            b"/BitsPerComponent 8 /Length %d >>\nstream\n"
+            % (image_width, image_height, len(raw_image))
+            + raw_image
+            + b"\nendstream"
         )
         if full_page_image
         else None

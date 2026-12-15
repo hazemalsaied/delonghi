@@ -1,4 +1,4 @@
-"""Tests de l'outillage de test : garde réseau, golden, corpus et cassettes (QA-04 à QA-06)."""
+"""Tests de l'outillage de test : garde réseau et cassettes (QA-06)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,8 @@ import httpx
 import pytest
 
 from tests.fakes.http_replay import CassetteRecorder, Replay
-from tests.plugins.golden import require_corpus
 
-PLUGINS = ["-p", "tests.plugins.network_guard", "-p", "tests.plugins.golden"]
+PLUGINS = ["-p", "tests.plugins.network_guard"]
 
 
 def test_network_call_outside_live_fails(pytester: pytest.Pytester) -> None:
@@ -73,53 +72,6 @@ def test_local_unix_sockets_stay_allowed() -> None:
         client.close()
         server.close()
         shutil.rmtree(directory, ignore_errors=True)
-
-
-def test_golden_mismatch_fails_and_update_rewrites(pytester: pytest.Pytester) -> None:
-    """Vérifie QA-05 : sans `--update-golden`, une différence fait échouer ; avec, le fichier attendu est réécrit."""
-    pytester.makepyfile(
-        """
-        def test_output(golden):
-            golden.check("sample/out.json", '{"value": 2}\\n')
-        """
-    )
-    expected = pytester.path / "expected"
-    (expected / "sample").mkdir(parents=True)
-    (expected / "sample" / "out.json").write_text('{"value": 1}\n', encoding="utf-8")
-
-    failing = pytester.runpytest_inprocess(*PLUGINS, f"--golden-dir={expected}")
-    failing.assert_outcomes(failed=1)
-    failing.stdout.fnmatch_lines(["*--update-golden*"])
-
-    updated = pytester.runpytest_inprocess(*PLUGINS, f"--golden-dir={expected}", "--update-golden")
-    updated.assert_outcomes(passed=1)
-    assert (expected / "sample" / "out.json").read_text(encoding="utf-8") == '{"value": 2}\n'
-
-    again = pytester.runpytest_inprocess(*PLUGINS, f"--golden-dir={expected}")
-    again.assert_outcomes(passed=1)
-
-
-def test_missing_golden_file_fails_with_hint(pytester: pytest.Pytester) -> None:
-    """Vérifie QA-05 : un fichier attendu absent fait échouer avec l'indication `--update-golden`."""
-    pytester.makepyfile(
-        """
-        def test_output(golden):
-            golden.check("new.txt", "x\\n")
-        """
-    )
-    result = pytester.runpytest_inprocess(*PLUGINS, f"--golden-dir={pytester.path / 'expected'}")
-    result.assert_outcomes(failed=1)
-    result.stdout.fnmatch_lines(["*--update-golden*"])
-
-
-def test_missing_corpus_file_skips_with_explicit_message(tmp_path: Path) -> None:
-    """Vérifie QA-04 : un PDF du corpus manquant fait passer le test en `skip` avec un message explicite."""
-    with pytest.raises(pytest.skip.Exception, match=r"fr-scanned\.pdf.*tests/corpus/README\.md"):
-        require_corpus("fr-scanned.pdf", corpus_dir=tmp_path)
-
-    present = tmp_path / "fr-scanned.pdf"
-    present.write_bytes(b"%PDF")
-    assert require_corpus("fr-scanned.pdf", corpus_dir=tmp_path) == present
 
 
 def test_cassette_is_recorded_then_replayed(tmp_path: Path) -> None:

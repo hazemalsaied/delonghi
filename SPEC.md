@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.22.0 |
+| Version | 1.23.0 |
 | Statut | Référence pour le développement |
 | Date | 2026-12-15 |
 | Auteur | Hazem AL SAIED |
@@ -404,8 +404,6 @@ runs/{slug}/
 | P0-06 | L'étape DOIT refuser un PDF chiffré sans mot de passe, avec le code d'erreur `PDF_ENCRYPTED`. |
 | P0-07 | L'étape DOIT qualifier le document de `native` (plus de 90 % des pages non blanches portent une couche texte exploitable et visible), `scanned` (moins de 10 %, ou dont la couche texte exploitable est intégralement rendue en mode invisible — une page océrisée) ou `mixed`. Une page est dite blanche si elle n'a ni couche texte exploitable ni image couvrant plus de 1 % de sa surface ; elle DOIT être exclue du calcul de la proportion. |
 
-**Critères d'acceptation** : sur le corpus de référence, le type `native` / `scanned` / `mixed` et la langue principale sont corrects pour 100 % des documents.
-
 ---
 
 ### P1 — `preanalysis`
@@ -422,8 +420,6 @@ runs/{slug}/
 | P1-06 | La classification à partir des descripteurs DOIT être réalisée par le modèle `light`, en deux appels par document au plus (hors pages traitées par vision) : un pour les `n` premières pages, puis un pour les `m` dernières pages lorsque P1-02 l'exige. |
 | P1-07 | L'étape DOIT produire une vignette WebP (largeur 300 px) de chaque page analysée. |
 | P1-08 | Les mots-clés détectés DOIVENT inclure au minimum : `isbn`, `table des matières`, `sommaire`, `contents`, `table of contents`, `الفهرس`, `المحتويات`, `فهرس المحتويات`, `©`, `dépôt légal`. |
-
-**Critères d'acceptation** : sur le corpus de référence, précision d'au moins 90 % sur les classes `cover`, `toc` et `metadata`.
 
 ---
 
@@ -459,8 +455,6 @@ runs/{slug}/
 | P3-08 | À l'issue de l'extraction des métadonnées, l'étape DOIT déterminer le type de document `document_kind` : `book` ou `article`. |
 | P3-09 | Un document DOIT être classé `article` s'il compte moins de `article_max_pages` pages (25 par défaut), ou s'il ne possède ni signets exploitables (P4-02) ni page classée `toc` par P1. Il DOIT être classé `book` dans les autres cas. Les chapitres isolés et documents courts sont traités comme des articles. |
 | P3-10 | `document_kind` DOIT être modifiable par l'utilisateur pendant la revue (SEQ-02). Un changement de `article` vers `book` DOIT relancer P4 à P8. Un changement de `book` vers `article` DOIT passer P4 et P6 à `skipped` et relancer P7 et P8. |
-
-**Critères d'acceptation** : sur le corpus de référence, `title`, `authors` et `isbn` (quand il figure dans le document) sont corrects pour 100 % des documents natifs et au moins 80 % des documents scannés.
 
 ---
 
@@ -524,8 +518,6 @@ runs/{slug}/
 | P6-08 | Si la proportion d'entrées `verified` ou `shifted` est inférieure à `min_verified_ratio` (0,8 par défaut), l'étape DOIT lever une alerte de qualité (SEQ-09). |
 | P6-09 | Les corrections apportées pendant la revue DOIVENT être enregistrées avec la provenance `manual` et déclencher SEQ-06. |
 | P6-10 | Pour un document `article`, l'étape DOIT être au statut `skipped`. |
-
-**Critères d'acceptation** : sur le corpus de référence, au moins 95 % des entrées de TDM ont une `pdf_page` correcte après P6, sans intervention humaine, pour les documents natifs.
 
 ---
 
@@ -1120,8 +1112,8 @@ limits:
 | QA-01 | Le développement DOIT suivre une démarche TDD : les tests d'une exigence DOIVENT être écrits avant son implémentation. |
 | QA-02 | Chaque exigence testable DOIT être couverte par au moins un test qui cite son identifiant. |
 | QA-03 | La couverture du code de `delonghi.core` DOIT être d'au moins 85 %. |
-| QA-04 | Un corpus de référence DOIT être constitué dans `tests/corpus/` avec au minimum : un PDF natif français avec signets ; un PDF natif anglais sans signets ; un PDF scanné français ; un PDF arabe scanné sans signets ; un PDF avec TDM en fin de volume ; un PDF avec pages liminaires en chiffres romains et décalage de pagination. Tous DOIVENT être libres de droits. |
-| QA-05 | Les sorties attendues du corpus (tests golden) DOIVENT être versionnées dans `tests/golden/`. |
+| QA-04 | *Supprimée en v1.23.0.* |
+| QA-05 | *Supprimée en v1.23.0.* |
 | QA-06 | Les appels aux modèles DOIVENT être enregistrés puis rejoués dans les tests (cassettes). Les tests NE DOIVENT effectuer aucun appel réseau, sauf ceux marqués `@pytest.mark.live`. |
 | QA-07 | Le code DOIT passer `ruff` (lint et format) et `mypy --strict` sur `delonghi.core`. |
 | QA-08 | *Supprimée en v1.22.0.* |
@@ -1222,3 +1214,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.20.1 | 2026-12-14 | H. AL SAIED | OPEN-03 tranché : trois documents de démonstration du domaine public retenus (français, anglais, arabe), détaillés avec leur source au §21. Débloque T-064. Clarification sans changement de comportement : le mécanisme de publication (`is_demo`, `rights_level`, `build_demo.py`, `core.visibility`) existait déjà depuis T-051 ; seul le choix des titres restait ouvert. |
 | 1.21.0 | 2026-12-15 | H. AL SAIED | Révision de P0-03 et P0-07, décidée pour lever les trois `xfail` du corpus de référence (T-016, T-053) : une couche texte DOIT désormais être imprimable à au moins 80 % pour être exploitable (P0-03), une page dont la couche exploitable est intégralement rendue invisible (mode de rendu, une page océrisée) ne compte plus comme page à couche texte native, et les pages blanches (ni texte exploitable ni image couvrant plus de 1 % de la surface) sont exclues du calcul de la proportion native/scanné (P0-07). DEC-35 et ADR-035 : le port `PdfReader` gagne une méthode de détection de visibilité, en complément d'ADR-024. Sans suppression, sans changement du contrat de données existant : `Diagnosis` et `PageDiagnosis` ne font que gagner des champs. |
 | 1.22.0 | 2026-12-15 | H. AL SAIED | Suppression de QA-08 : le projet renonce à la vérification et à la comparaison des moteurs OCR (Tesseract, DeepSeek-V4.1-Flash, Gemini), sur demande explicite de l'humain. T-031 est annulé : `benchmarks/ocr/` et `tests/unit/ocr_benchmark/` sont retirés. Le choix de Tesseract comme moteur par défaut et du repli vision optionnel (ADR-005, ADR-021, ADR-023) n'est pas remis en cause, seule sa mesure comparative disparaît. |
+| 1.23.0 | 2026-12-15 | H. AL SAIED | Suppression de QA-04 et QA-05, sur demande explicite de l'humain : le projet renonce à la vérification sur un corpus de référence fourni par l'humain (`tests/corpus/`) et à ses sorties attendues versionnées (`tests/golden/`). Retrait des quatre critères d'acceptation qui s'y adossaient (P0, P1, P3, P6) ; chaque exigence `DOIT` de ces sections reste vérifiée, désormais par des tests unitaires ou des intégrations `live` construisant leurs propres PDF (`tests/fakes/pdf_builder.py`) plutôt qu'en lisant un corpus curé à la main. Sans changement de comportement du pipeline : seule la méthode de vérification change. |

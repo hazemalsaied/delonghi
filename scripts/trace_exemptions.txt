@@ -2,3 +2,4 @@
 # Format : IDENTIFIANT : raison. Toute ligne ajoutée se justifie en revue.
 QA-01 : démarche TDD, règle de travail vérifiée par la revue (tests écrits avant le code)
 P12-07 : DEVRAIT (pas DOIT) ; implémentation maison choisie à la place du HybridChunker de Docling (T-035, justifiée en revue, voir docs/tasks/T-035.md)
+NFR-12 : DEVRAIT (pas DOIT) ; mesurer réellement demande un document natif de 300 pages et de vrais appels modèle (coût, temps) sur tout le pipeline en mode `now` ; son seul test (`tests/golden/test_nfr12_300_pages_duration.py`) ne faisait toujours que sauter, et a été retiré avec QA-04/QA-05 (SPEC.md v1.23.0) plutôt que de réintroduire une dépendance à un corpus fourni par l'humain pour ne rien vérifier de plus

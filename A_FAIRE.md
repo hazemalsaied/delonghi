@@ -18,27 +18,18 @@ restent) — les `/spec-change` du § 2 sont déjà faits.
 
 ## 1. Pousser ce qui est fait
 
-**Où on en est, au 2026-12-15.** Tous les tests passent : 2350 côté Python, 431 côté front.
-Le travail est réparti sur plusieurs branches locales, aucune poussée :
-
-- `main` a 5 commits que `origin/main` n'a pas (dont la fusion de **T-061**, faite avec ton
-  accord).
-- `t-064-lecteur-demo` contient tout ce qui précède **plus** le `/spec-change` d'OPEN-03,
-  **T-064**, les deux URL de la vitrine et la tarification Claude — `main` en est un
-  ancêtre direct, donc l'y fusionner serait une simple avance rapide (`git merge
-  t-064-lecteur-demo`, sans conflit).
-- `open-03-documents-demonstration` est un sous-ensemble de la branche ci-dessus ; une fois
-  celle-ci fusionnée, elle n'apporte plus rien de nouveau.
+**Où on en est, au 2026-12-15.** Tout est déjà sur `main`, 13 commits que `origin/main`
+n'a pas — T-061, OPEN-03, T-064, la vitrine, la tarification Claude, la révision de
+P0-03/P0-07 (ADR-035, pas encore implémentée en code, voir T-066), l'annulation de T-031 et
+de T-053. Tous les tests passent : 2332 côté Python, 431 côté front.
 
 ```bash
-git checkout main && git merge t-064-lecteur-demo   # avance rapide, à confirmer avec moi
-git log --oneline origin/main..main                 # ce que tu t'apprêtes à pousser
+git log --oneline origin/main..main   # ce que tu t'apprêtes à pousser
 git push
 ```
 
 **Pourquoi c'est toi.** `CLAUDE.md` m'interdit `git push`, et c'est une bonne règle :
-pousser est la première action dont les conséquences sortent de ta machine. Je n'ai pas
-fait la fusion ci-dessus moi-même : dis-le-moi et je la fais, c'est mécanique.
+pousser est la première action dont les conséquences sortent de ta machine.
 
 **Un point de procédure déjà réglé.** T-062, T-056 et T-054 partageaient une branche,
 déjà fusionnée dans `main` — les trois commits restent distincts et lisibles, donc si tu
@@ -135,41 +126,20 @@ disparaît.
 
 ---
 
-## 7. Les décisions sur P0 et le corpus de référence (T-053)
+## 7. Le corpus de référence — annulé, rien à faire ✅ *annulé le 2026-12-15*
 
-C'est le plus gros morceau, et le seul qui demande de **réviser la spec parce qu'elle a
-tort**, et non parce que le code a tort.
+Sur ta demande explicite, le projet renonce à la vérification sur un corpus de référence
+fourni par l'humain. `QA-04` et `QA-05` sont supprimées (`SPEC.md` v1.23.0), `T-053` est
+annulé, `tests/golden/` et `tests/corpus/` sont retirés. Les quatre critères d'acceptation
+chiffrés qui s'y adossaient (P0, P1, P3, P6) disparaissent ; chaque exigence `DOIT` reste
+vérifiée, désormais par des tests construisant leurs propres PDF
+(`tests/fakes/pdf_builder.py`) — y compris les deux tests qui lisaient vraiment le corpus
+en OCR réel (Docling+Tesseract), remplacés par une image rendue avec du texte connu.
 
-**Le constat.** P0 classe un document en `native`, `scanned` ou `mixed`. Son critère
-d'acceptation est « type et langue corrects pour 100 % du corpus ». Trois documents du
-corpus ne passent pas, et l'analyse montre que **c'est la règle qui est mal écrite**, pas le
-code :
-
-- un scan accompagné d'une couche OCR est classé `native` par la lettre de P0-07, alors
-  qu'un humain le dirait scanné ;
-- les pages blanches comptent dans le calcul et faussent les proportions ;
-- une couche texte illisible (des caractères de contrôle) est comptée comme exploitable
-  par P0-03.
-
-**Pourquoi j'ai laissé trois `xfail` plutôt que de les faire passer.** Les faire passer
-demandait soit de changer la règle — ce que je ne peux pas faire —, soit de remplacer les
-documents du corpus par des documents plus commodes. La seconde option est une tentation
-qu'il faut nommer : ce serait truquer le corpus pour qu'il valide une règle fausse. Les
-trois `xfail` décrivent fidèlement l'écart entre la spec et la réalité, et c'est
-l'information la plus utile qu'ils puissent porter.
-
-**Ce qu'il faut, dans l'ordre.**
-
-1. **Trancher les trois règles**, puis `/spec-change` : classer `scanned` un texte en couche
-   OCR invisible, exclure les pages blanches, exiger une proportion minimale de caractères
-   exploitables.
-2. **Remplacer les PDF du corpus** qui ne respectent pas QA-04 (`fr-native-bookmarks.pdf`
-   n'a aucun signet, alors que son nom annonce le contraire).
-3. **Produire deux fichiers de vérité de référence** :
-   `tests/golden/labels/p1_pages.yaml` et `p3_metadata.yaml`. Les modèles sont à côté
-   (`*.example.yaml`). C'est à toi : décider que telle page est une page de titre, c'est
-   précisément le jugement humain qu'on mesure.
-4. **Lancer les tests `live`** (voir § 8).
+**Ce qui reste, sans dépendre de toi.** La décision de spécification que ce ticket avait
+fait trancher (ADR-035 — couche texte invisible, pages blanches, proportion de caractères
+imprimables) n'est pas encore implémentée en code. C'est repris par **T-066**, qui ne
+demande plus rien de ta part : il se teste avec des PDF construits, pas un corpus.
 
 ---
 
@@ -252,10 +222,11 @@ peut être très long), le tableau de bord, et l'accueil public.
 | 4 | déposer les trois documents du domaine public (ingestion + marquage `is_demo`) | la vitrine affiche enfin quelque chose — T-051, T-064 sont prêts à les recevoir |
 | 5 | ~~les deux URL (dépôt, CV)~~ — faites | les liens de l'accueil fonctionnent |
 | 6 | ~~~20 pages difficiles + transcriptions~~ — annulé, rien à faire | — |
-| 7 | décisions P0 + corpus + deux fichiers de vérité | T-053 |
+| 7 | ~~décisions P0 + corpus + deux fichiers de vérité~~ — annulé, rien à faire | — (T-066 reprend le code, sans toi) |
 | 8 | lancer les tests `live` une fois | la confiance dans les cassettes |
 | 9 | `terraform validate`, puis `apply` | le déploiement |
 | 10 | ouvrir le front et le regarder, y compris `/demo/books/:slug` | tout ce que les tests ne voient pas |
 
-Les § 2, 3 et 5 sont faits. Le § 4 se termine par « dis-le-moi » une fois les PDF déposés,
-si tu veux que je vérifie le résultat (catalogue, export statique).
+Les § 2, 3, 5, 6 et 7 sont faits ou annulés — rien n'y reste à faire. Le § 4 se termine
+par « dis-le-moi » une fois les PDF déposés, si tu veux que je vérifie le résultat
+(catalogue, export statique).
