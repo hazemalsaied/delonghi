@@ -41,3 +41,4 @@ infra/**/*.tfvars
 .vscode/
 demo/sources/*.pdf 
 tests/corpus/*.pdf
+docs/GUIDE_LOCAL.md
