@@ -10,6 +10,10 @@
  * **L'exécution immédiate ne lance rien** : elle ramène l'échéance des étapes
  * `scheduled` à maintenant, et c'est le worker qui les exécute (SCH-08, ARCH-06). Le job
  * renvoyé porte les nouvelles échéances.
+ *
+ * **Découvrabilité du job d'un document (SEQ-16).** `useBookJobs` est ce qui rend
+ * `GET /jobs/{job_id}` atteignable depuis la fiche : sans lui, le `job_id` n'existait
+ * que dans la réponse du lancement (`POST /jobs`), perdue dès que l'écran était quitté.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +38,20 @@ export function useJob(jobId: string) {
         params: { path: { job_id: jobId } },
       });
       return data ?? fail(error, "JOB_NOT_FOUND");
+    },
+  });
+}
+
+/** Les jobs d'un document, du plus récent au plus ancien (SEQ-16). */
+export function useBookJobs(slug: string) {
+  return useQuery<IngestionJob[]>({
+    queryKey: ["books", slug, "jobs"],
+    enabled: slug !== "",
+    queryFn: async () => {
+      const { data, error } = await apiClient.GET("/books/{slug}/jobs", {
+        params: { path: { slug } },
+      });
+      return data ?? fail(error, "DOCUMENT_NOT_FOUND");
     },
   });
 }
