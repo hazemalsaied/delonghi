@@ -75,6 +75,6 @@ models:
   # l'identifiant exact ; les endpoints régionaux coûtent environ 10 % de plus
   # ({ input: 2.20, cached_input: 0.11, output: 11.00 }) :
   #
-  # claude/<identifiant-publié>:
-  #   verified: false
-  #   flat: { input: 2.00, cached_input: 0.10, output: 10.00 }
+  claude/claude-sonnet-5-5:
+    verified: true
+    flat: { input: 2.00, cached_input: 0.10, output: 10.00 }
