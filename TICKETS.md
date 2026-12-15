@@ -22,7 +22,7 @@ git log --no-merges --format=%h --grep '^T-050' | xargs -I{} git show --stat {}
 `docs/TRACEABILITY.md` et le ticket lui-même sont exclus des décomptes : ils changent à
 chaque ticket et ne disent rien de son périmètre.
 
-**État au 2026-12-09 : 59 terminés, 5 ouverts.** Les cinq ouverts attendent tous une
+**État au 2026-12-15 : 61 terminés, 3 ouverts.** Les trois ouverts attendent tous une
 décision ou une donnée humaine ; ils sont regroupés à la fin.
 
 ---
@@ -143,9 +143,10 @@ la suite reproductible.
 ### T-052 — Fournisseur Claude via Vertex AI (optionnel) ✅
 Rend Claude attribuable à un rôle texte, par l'API Anthropic de Vertex (`rawPredict`,
 format Messages) et non par le point d'accès compatible OpenAI, d'où un adaptateur
-distinct. Appel HTTP direct, sans dépendance nouvelle ; **la clé tarifaire attend
-l'identifiant de modèle publié**, et tant qu'elle manque un appel est refusé plutôt que
-facturé au hasard.
+distinct. Appel HTTP direct, sans dépendance nouvelle ; la clé tarifaire
+(`claude/claude-sonnet-5-5`, vérifiée) a été renseignée le 2026-12-14 dans
+`config/pricing.yaml`. Reste à brancher Claude sur un rôle (`strong` ou autre) dans
+`config/default.yaml` si on veut l'utiliser — `models.strong` pointe encore vers DeepSeek.
 
 *Dossiers* — `tests/cassettes/vertex/` (5) · `tests/integration/` (1) · `config/` (1)
 
@@ -526,6 +527,24 @@ modèle : la proposer à qui ne peut pas la faire promettait une dépense refus�
 *Dossiers* — `web/src/pages/` (2) · `web/src/` (1) · `tests/unit/web/` (1)
 
 *Fichiers (4)* — `web/src/pages/Jobs.test.tsx`, `web/src/pages/Jobs.tsx`, `web/src/routes.tsx`, `tests/unit/web/test_role_aware_actions.py`
+### T-061 — Découvrabilité des jobs et navigation ✅
+Donne une entrée à chaque écran livré sans lien, puis ajoute `GET /books/{slug}/jobs`
+(SEQ-16, tranché par `/spec-change` en v1.20.0) et le lien depuis la fiche du document
+vers le suivi de son job le plus récent. Le regroupement des étapes par séquence reste
+hors périmètre, faute de décision.
+
+*Dossiers* — `web/src/pages/` (4) · `web/src/` (3) · `web/src/api/` (2)
+
+*Fichiers (12)* — `src/delonghi/api/routes/jobs.py`, `web/src/api/jobs.ts`, `web/src/api/schema.d.ts`, `web/src/App.tsx`, `web/src/i18n/fr.json`, `web/src/pages/Book.tsx`, `web/src/pages/Library.tsx`, `web/src/pages/admin/AdminNav.tsx`, `web/src/routes.tsx`, `web/openapi.json`, `tests/unit/api/test_jobs.py`, `tests/unit/web/test_navigation.py`, + 3 autres
+### T-064 — Lecteur de démonstration servi par les JSON statiques ✅
+Monte `/demo/books/:slug`, qui lit ses artefacts sous `/demo/files/…` sans jamais passer
+par le client API généré (UI-03, NFR-03) — la garde de `tests/unit/web/test_home.py` la
+couvre sans être modifiée. Un document partiellement publié reste lisible ; aucune action
+d'écriture n'est offerte (ROLE-12).
+
+*Dossiers* — `web/src/demo/` (2) · `web/src/` (2) · `tests/unit/web/` (2)
+
+*Fichiers (6)* — `web/src/demo/reader.ts`, `web/src/routes.tsx`, `web/src/demo/reader.test.ts`, `web/src/routes.demo.test.tsx`, `tests/unit/web/_front.py`, `tests/unit/web/test_demo_reader.py`
 ---
 
 ## Ouverts : en attente d'une décision ou d'une donnée humaine
@@ -547,41 +566,25 @@ et la réalité : les lever sans réviser la spec serait truquer le corpus.
 
 *Fichiers* — aucun commit : ticket non commencé. Périmètre prévu dans son ticket (`tests/golden/`, le corpus, et selon la décision `src/delonghi/core/steps/p0_ingest.py`).
 ### T-051 — Démonstration statique, accueil public et vitrine ⛔ *bloqué*
-L'export statique, l'accueil public, le chargement du catalogue et les gardes
-GEN-03/04/05 sont livrés ; manquent les trois documents du domaine public (OPEN-03) et les
-deux URL de la vitrine. NFR-10 (LCP < 2 s mesuré par Lighthouse) demande un job de CI Node
-et un document réel à mesurer : ce n'est pas du code applicatif.
+L'export statique, l'accueil public, le chargement du catalogue, les gardes GEN-03/04/05
+et le lecteur (T-064) sont livrés ; les deux URL de la vitrine sont renseignées. OPEN-03
+est tranché (trois documents du domaine public retenus, v1.20.1) mais **pas encore
+déposés** : le catalogue public reste vide tant qu'aucun des trois n'est ingéré et marqué
+`is_demo`. NFR-10 (LCP < 2 s mesuré par Lighthouse) demande en plus un job de CI Node et un
+document réel à mesurer : ce n'est pas du code applicatif.
 
 *Dossiers* — `src/delonghi/api/routes/` (2) · `tests/unit/web/` (2) · `web/src/` (2)
 
 *Fichiers (16)* — `src/delonghi/api/routes/books.py`, `src/delonghi/api/routes/public.py`, `src/delonghi/core/visibility.py`, `web/src/demo/catalog.ts`, `web/src/i18n/fr.json`, `web/src/pages/Home.test.tsx`, `web/src/pages/Home.tsx`, `web/src/routes.tsx`, `web/src/site.ts`, `scripts/build_demo.py`, `tests/unit/api/test_arch.py`, `tests/unit/test_build_demo.py`, + 4 autres
-### T-064 — Lecteur de démonstration servi par les JSON statiques ⛔ *bloqué*
-L'accueil renvoie vers `/demo/books/:slug`, qui n'existe pas encore : c'est la moitié
-d'UI-03 qui sert réellement le contenu à un visiteur sans compte. **À clore avant de
-publier le moindre document de démonstration**, sinon la vitrine offrira un lien mort.
-
-*Fichiers* — aucun commit : ticket non commencé. Périmètre prévu dans son ticket (`web/src/demo/`, `web/src/routes.tsx`, `web/src/pages/Reader.tsx`).
-### T-061 — Découvrabilité des jobs et navigation ⛔ *bloqué*
-La moitié navigation est livrée : chaque écran a désormais une entrée, offerte au seul rôle
-qui peut s'en servir. Reste la découvrabilité du `job_id` — rien ne liste les jobs d'un
-document —, qui demande une route au §12, donc un `/spec-change`.
-
-*Dossiers* — `web/src/` (3) · `web/src/pages/` (2) · `web/src/pages/admin/` (1)
-
-*Fichiers (8)* — `web/src/App.test.tsx`, `web/src/App.tsx`, `web/src/i18n/fr.json`, `web/src/pages/Library.test.tsx`, `web/src/pages/Library.tsx`, `web/src/pages/admin/AdminNav.tsx`, `web/src/routes.tsx`, `tests/unit/web/test_navigation.py`
 ---
 
 ## Ce qui attend l'humain, tous tickets confondus
 
 | Attendu | Bloque |
 |---|---|
-| `/spec-change` : une exigence sur le statut d'un job | la traçabilité de T-056, dont les tests citent `SEQ-12` par analogie |
-| `/spec-change` : une route de liste des jobs d'un document | T-061 |
-| L'identifiant de modèle Claude publié sur Vertex et son tarif | la clé `claude/<identifiant>` de `config/pricing.yaml` (T-052) |
-| OPEN-03 : trois documents du domaine public (français, anglais, arabe) | T-051, T-064 |
-| Les deux URL de la vitrine (dépôt, CV) | T-051 |
+| Déposer les trois documents de démonstration retenus par OPEN-03 (ingestion, puis `POST /admin/books/{slug}/demo`) | T-051 : le catalogue public reste vide sans eux |
 | Un corpus de pages difficiles et leurs transcriptions | T-031 |
 | Les décisions de spécification sur P0-07 et P0-03, et un corpus conforme | T-053 |
-| Un job de CI Node pour Lighthouse | NFR-10 (T-051, T-064) |
+| Un job de CI Node pour Lighthouse | NFR-10 (T-051) |
 | `git push`, `terraform apply`, `gcloud … deploy` | le déploiement, par convention du projet |
 

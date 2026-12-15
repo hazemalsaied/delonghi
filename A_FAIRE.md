@@ -11,173 +11,117 @@ d'un modèle), soit d'une **action à effet réel** que la convention du projet 
 (`git push`, `terraform apply`). Inventer l'une de ces trois choses aurait produit du code
 qui a l'air fini et qui est faux — le pire résultat possible.
 
-Si tu ne fais qu'une chose aujourd'hui : **le § 1** (pousser) et **le § 2** (les
-`/spec-change` qui restent).
+Si tu ne fais qu'une chose aujourd'hui : **le § 1** (pousser et fusionner les branches qui
+restent) — les `/spec-change` du § 2 sont déjà faits.
 
 ---
 
 ## 1. Pousser ce qui est fait
 
-**Où on en est.** `main` a 35 commits que `origin/main` n'a pas. Tous les tests passent :
-2341 côté Python, 418 côté front.
+**Où on en est, au 2026-12-15.** Tous les tests passent : 2350 côté Python, 431 côté front.
+Le travail est réparti sur plusieurs branches locales, aucune poussée :
+
+- `main` a 5 commits que `origin/main` n'a pas (dont la fusion de **T-061**, faite avec ton
+  accord).
+- `t-064-lecteur-demo` contient tout ce qui précède **plus** le `/spec-change` d'OPEN-03,
+  **T-064**, les deux URL de la vitrine et la tarification Claude — `main` en est un
+  ancêtre direct, donc l'y fusionner serait une simple avance rapide (`git merge
+  t-064-lecteur-demo`, sans conflit).
+- `open-03-documents-demonstration` est un sous-ensemble de la branche ci-dessus ; une fois
+  celle-ci fusionnée, elle n'apporte plus rien de nouveau.
 
 ```bash
-git log --oneline origin/main..main   # ce que tu t'apprêtes à pousser
+git checkout main && git merge t-064-lecteur-demo   # avance rapide, à confirmer avec moi
+git log --oneline origin/main..main                 # ce que tu t'apprêtes à pousser
 git push
 ```
 
-**Pourquoi c'est toi.** `CLAUDE.md` me l'interdit explicitement, et c'est une bonne règle :
-pousser est la première action dont les conséquences sortent de ta machine.
+**Pourquoi c'est toi.** `CLAUDE.md` m'interdit `git push`, et c'est une bonne règle :
+pousser est la première action dont les conséquences sortent de ta machine. Je n'ai pas
+fait la fusion ci-dessus moi-même : dis-le-moi et je la fais, c'est mécanique.
 
-**Un point de procédure à arbitrer avant.** La règle du projet est « un ticket = une
-branche = une pull request ». Je l'ai respectée partout sauf une fois : **T-062, T-056 et
-T-054 partagent une branche**, déjà fusionnée dans `main`. Les trois commits restent
-distincts et lisibles, donc si tu travailles sans PR, il n'y a rien à faire. Si tu veux une
-PR par ticket, il faut rejouer ces trois commits sur trois branches — dis-le-moi et je le
-fais, c'est mécanique (`git cherry-pick`).
+**Un point de procédure déjà réglé.** T-062, T-056 et T-054 partageaient une branche,
+déjà fusionnée dans `main` — les trois commits restent distincts et lisibles, donc si tu
+travailles sans PR par ticket, il n'y a rien à faire.
 
 ---
 
-## 2. Deux `/spec-change` à lancer (le premier est fait)
+## 2. Les trois `/spec-change` — tous faits
 
-**Pourquoi toi.** La commande `/spec-change` m'est techniquement interdite, et c'est
-volontaire : `SPEC.md` fait foi dans ce projet. Si je pouvais modifier la référence quand
-mon code ne lui correspond pas, la référence ne servirait plus à rien — je n'aurais plus
-qu'à ajuster la spec à chaque défaut. Les demandes ci-dessous sont donc des propositions, à
-lancer avec leur texte, et tu valides ou tu refuses.
+Les trois demandes de cette section ont toutes été tranchées et appliquées, dans l'ordre
+où elles ont été proposées :
 
-### 2.a — La ligne DEC-33, pour l'ADR du découpage de P5 ✅ *fait le 2026-12-09*
+- **2.a — DEC-33** (découpage de P5) ✅ *fait le 2026-12-09*, `SPEC.md` v1.18.0.
+- **2.b — SEQ-14/SEQ-15** (statut d'un job dérivé des étapes) ✅ *fait le 2026-12-09*,
+  `SPEC.md` v1.19.0 — le statut d'un `IngestionJob` est désormais une exigence normative,
+  et non plus une analogie dans les docstrings de T-056.
+- **2.c — SEQ-16** (route `GET /books/{slug}/jobs`) ✅ *fait le 2026-12-09*, `SPEC.md`
+  v1.20.0, et **implémentée** le 2026-12-14 (T-061 : route, client front, lien depuis la
+  fiche du document vers le suivi de son job le plus récent). Fusionnée dans `main`.
 
-T-054 avait changé le contrat d'un port — `Extractor.extract` accepte désormais une plage
-de pages — et un changement de contrat demande un ADR, donc une ligne « DEC » au §20.
-C'est fait : `SPEC.md` est en **v1.18.0**, le §20 porte DEC-33, le §22 porte sa ligne
-d'historique, et `ADR-033` est passée de « Proposée » à **« Acceptée »** (dans l'ADR,
-dans l'index `docs/adr/README.md` et dans T-054).
-
-**Aucune exigence n'a été modifiée** : ARCH-43 est un « PEUT » qui était simplement resté
-non exercé, et ARCH-35 décrit le port par son rôle, sans sa signature.
-
-### 2.b — Une exigence pour le statut d'un job
-
-**Le problème.** T-056 a corrigé un vrai défaut : `IngestionJob.status` restait `pending`
-toute sa vie, donc la route que le §12 décrit comme « statut d'un job » annonçait
-« en attente » pour des documents terminés depuis des semaines. Mais **aucune exigence de
-`SPEC.md` ne dit quand ce statut doit changer**. Ses tests citent donc `SEQ-12` « par
-analogie » — en le disant dans leur docstring — alors que SEQ-12 porte sur l'état du
-*document*, pas du job.
-
-**Pourquoi ça compte.** `scripts/trace.py` lit ces docstrings pour construire
-`docs/TRACEABILITY.md`. Résultat : la ligne SEQ-12 est désormais chargée d'une trentaine de
-tests qui ne la vérifient pas. La traçabilité reste verte, mais elle dit quelque chose de
-faux. C'est exactement le genre de petite fausseté qui rend un tableau de bord inutile au
-bout d'un an.
-
-```
-/spec-change Nouvelle exigence : le statut d'un IngestionJob DOIT refléter l'avancement de
-sa séquence courante, dérivé du statut de ses étapes. Aucune exigence ne couvre aujourd'hui
-le statut au niveau du job (le §12 le décrit en prose, le §14.2 liste le champ), de sorte
-que les tests de T-056 citent SEQ-12 par analogie et chargent sa ligne de traçabilité de
-tests qui ne la vérifient pas.
-```
-
-### 2.c — Une route pour lister les jobs d'un document
-
-**Le problème.** L'écran de suivi des jobs existe et affiche tout ce qu'UI-20 demande, mais
-**on ne peut y arriver que si on connaît déjà le `job_id`**. Le §12 n'expose que
-`GET /jobs/{id}` : rien ne liste les jobs, rien ne donne le job d'un document à partir de
-son `slug`. L'identifiant n'apparaît donc que dans la réponse du lancement, et disparaît
-dès qu'on quitte l'écran.
-
-C'est le même manque que celui que SEQ-13 a comblé pour les lots en v1.17.0, et il se
-répare de la même façon.
-
-```
-/spec-change Route GET /books/{slug}/jobs au §12 : les jobs d'un document, du plus récent
-au plus ancien. Sans elle l'écran de suivi des jobs (UI-20) est inatteignable, le job_id
-n'apparaissant que dans la réponse du lancement ; le port StateStore.list_jobs accepte
-déjà slug=, donc aucune extension de port.
-```
-
-**Ensuite.** Dis-le-moi et j'implémente T-061 (route + écran) dans l'heure.
+Rien n'attend plus de décision sur ces trois points.
 
 ---
 
-## 3. L'identifiant du modèle Claude et son tarif
+## 3. L'identifiant du modèle Claude et son tarif ✅ *fait le 2026-12-14*
 
-**Où ça bloque.** T-052 a livré le fournisseur Claude sur Vertex AI, testé et câblé. Mais
-`config/pricing.yaml` ne contient **aucune clé tarifaire pour Claude** : j'y ai laissé un
-commentaire à la place.
-
-**Pourquoi je ne l'ai pas inventé.** Le fichier contenait une clé `vertex/claude` marquée
-`verified: true` avec des prix. Elle était fausse deux fois — « claude » n'est pas un
-identifiant de modèle Vertex, et le fournisseur est `claude` et non `vertex` — et surtout
-elle faisait passer des coûts inventés pour des coûts vérifiés. Les identifiants publiés
-diffèrent d'une source à l'autre (`claude-opus-5-5`, des formes datées en `@20251001`…) :
-j'aurais eu une chance sur trois de tomber juste, et deux sur trois de te facturer des
-coûts faux sans que rien ne le signale.
-
-**Ce qu'il faut.** Va dans le Model Garden de Vertex AI, relève l'identifiant **exact** du
-modèle Claude que tu veux utiliser et son tarif, puis écris dans `config/pricing.yaml` :
+Tu as renseigné `config/pricing.yaml` toi-même :
 
 ```yaml
-  claude/<identifiant-exact>:
-    verified: true          # seulement si tu as relevé le prix toi-même
-    flat: { input: ..., cached_input: ..., output: ... }
+  claude/claude-sonnet-5-5:
+    verified: true
+    flat: { input: 2.00, cached_input: 0.10, output: 10.00 }
 ```
 
-Et dans la configuration du modèle :
+C'était exactement la donnée humaine demandée — l'identifiant **exact** publié par Vertex
+AI et son tarif vérifié — je ne pouvais pas l'inventer sans risquer de faire passer un coût
+faux pour un coût vérifié (voir plus bas pourquoi).
+
+**Ce qui reste, et qui n'est pas bloquant.** `config/default.yaml` pointe encore
+`models.strong` vers DeepSeek ; Claude est câblé et tarifé mais n'est utilisé par aucun
+rôle par défaut. Si tu veux t'en servir :
 
 ```yaml
 models:
-  strong: { provider: claude, model: <identifiant-exact>, region: <région> }
+  strong: { provider: claude, model: claude-sonnet-5-5, region: <région> }
 ```
 
-**En attendant, le comportement est volontairement strict** : un appel à Claude lève
-`PriceUnknownError`. Mieux vaut refuser un appel que le facturer au hasard.
+**Pour mémoire, pourquoi je n'avais pas inventé la clé moi-même.** Le fichier contenait
+auparavant une clé `vertex/claude` marquée `verified: true` avec des prix : elle était
+fausse deux fois (« claude » n'est pas un identifiant de modèle, et le fournisseur est
+`claude`, pas `vertex`), et surtout elle faisait passer des coûts inventés pour des coûts
+vérifiés. En attendant une clé correcte, le comportement était volontairement strict : un
+appel à Claude levait `PriceUnknownError` plutôt que de facturer au hasard.
 
 ---
 
-## 4. Les trois documents de démonstration (OPEN-03)
+## 4. Les trois documents de démonstration (OPEN-03) — décision prise, dépôt restant
 
-**Ce que c'est.** La vitrine du projet montre trois documents du domaine public — un
-français, un anglais, un arabe. C'est `OPEN-03` dans `SPEC.md`, resté ouvert depuis le
-début.
+**La décision est tranchée** (`/spec-change` du 2026-12-14, `SPEC.md` v1.20.1) : français
+« Le Tour du monde en quatre-vingts jours » (Jules Verne, Wikisource), anglais « Alice's
+Adventures in Wonderland » (Lewis Carroll, édition scannée 1898, archive.org), arabe
+« مقدمة ابن خلدون » (Ibn Khaldoun, édition scannée 1909-1910, Wikisource arabe).
 
-**Pourquoi c'est à toi.** Ces trois livres seront la première chose que verra quelqu'un qui
-ouvre le lien depuis ton CV. Le choix dit ce que le projet sait faire et sur quoi il a été
-éprouvé ; ce n'est pas un détail d'implémentation. (Je peux te proposer trois candidats
-avec leurs sources si tu préfères arbitrer sur une liste — demande-le.)
+**Le lecteur qui les servira est fait.** T-064 (`/demo/books/:slug`) est livré, testé et
+clos : l'écran qui affichera ces trois documents à un visiteur sans compte existe
+désormais. Ce n'était plus l'obstacle.
 
-**Ce qui est déjà prêt pour les accueillir.** Le script d'export
-(`scripts/build_demo.py`), l'accueil public, le chargement du catalogue statique et la
-garde « aucun écran de visiteur n'appelle l'API ». Le catalogue vide est géré : l'accueil
-annonce qu'aucune démonstration n'est publiée, au lieu d'afficher une grille vide qu'on ne
-distingue pas d'une panne.
-
-**⚠ L'ordre compte.** L'accueil renvoie vers `/demo/books/:slug`, une route qui **n'existe
-pas encore** : c'est T-064, le lecteur de démonstration. Tant qu'il n'est pas fait, le lien
-ne mène nulle part — c'est sans conséquence aujourd'hui, puisque le catalogue est vide et
-que le lien n'est donc jamais affiché. Mais **il faut clore T-064 avant de publier le
-moindre document**, sinon ta vitrine offrira un lien mort. Une fois les trois documents
-choisis, dis-le-moi : j'enchaîne T-064.
+**Ce qui reste, et qui n'est pas du code.** Déposer réellement les trois PDF : les
+ingérer (pipeline normal), puis les marquer `POST /admin/books/{slug}/demo` pour qu'ils
+entrent dans le catalogue public et dans l'export statique (`scripts/build_demo.py`). Tant
+que ce n'est pas fait, l'accueil public affiche à juste titre « aucune démonstration n'est
+publiée » plutôt qu'une grille vide.
 
 ---
 
-## 5. Les deux URL de la vitrine
+## 5. Les deux URL de la vitrine ✅ *fait le 2026-12-14*
 
-UI-10 demande sur l'accueil un lien vers le dépôt GitHub et un lien vers ton CV. Le fichier
-existe, il attend les valeurs :
+Tu les as fournies, et elles sont dans `web/src/site.ts` :
 
 ```ts
-// web/src/site.ts
-export const REPO_URL = "";   // ← l'URL du dépôt
-export const CV_URL = "";     // ← l'URL de ton CV
+export const REPO_URL = "https://github.com/hazemalsaied/";
+export const CV_URL = "https://hazemalsaied.github.io/";
 ```
-
-**Pourquoi vides et pas devinées.** Un lien de vitrine qui ne mène nulle part est pire que
-son absence : c'est la page qu'un employeur ouvre en premier. L'écran est écrit pour
-**masquer** un lien dont l'URL est vide, plutôt que d'afficher un lien mort — tu peux donc
-en remplir un seul, ou aucun, sans rien casser.
 
 ---
 
@@ -296,7 +240,7 @@ trop limité pour ça.
 
 ## 10. Regarder le front avec tes yeux
 
-**Le point aveugle de tout ce travail.** Le front est couvert par 418 tests : chaque action
+**Le point aveugle de tout ce travail.** Le front est couvert par 431 tests : chaque action
 est vérifiée, chaque libellé vient du fichier de traduction, chaque garde de rôle est
 éprouvée. **Mais personne n'a jamais regardé l'interface.** Un test vérifie qu'un bouton
 existe et appelle la bonne fonction ; il ne dit rien de ce que ça donne à l'écran — un
@@ -317,16 +261,16 @@ peut être très long), le tableau de bord, et l'accueil public.
 
 | § | À faire | Débloque |
 |---|---|---|
-| 1 | `git push` | rien n'est perdu, mais rien n'est partagé |
-| 2 | trois `/spec-change` | T-061, la traçabilité, l'ADR-033 |
-| 3 | identifiant et tarif du modèle Claude | les appels à Claude |
-| 4 | trois documents du domaine public | T-051, T-064, la vitrine |
-| 5 | les deux URL (dépôt, CV) | les liens de l'accueil |
+| 1 | fusionner `t-064-lecteur-demo` dans `main` (avance rapide), puis `git push` | rien n'est perdu, mais rien n'est partagé |
+| 2 | ~~trois `/spec-change`~~ — faits | ~~T-061~~ fait, traçabilité propre, ADR-033 accepté |
+| 3 | ~~identifiant et tarif du modèle Claude~~ — fait | les appels à Claude sont possibles ; reste à le choisir comme rôle par défaut si tu veux |
+| 4 | déposer les trois documents du domaine public (ingestion + marquage `is_demo`) | la vitrine affiche enfin quelque chose — T-051, T-064 sont prêts à les recevoir |
+| 5 | ~~les deux URL (dépôt, CV)~~ — faites | les liens de l'accueil fonctionnent |
 | 6 | ~20 pages difficiles + transcriptions | T-031 |
 | 7 | décisions P0 + corpus + deux fichiers de vérité | T-053 |
 | 8 | lancer les tests `live` une fois | la confiance dans les cassettes |
 | 9 | `terraform validate`, puis `apply` | le déploiement |
-| 10 | ouvrir le front et le regarder | tout ce que les tests ne voient pas |
+| 10 | ouvrir le front et le regarder, y compris `/demo/books/:slug` | tout ce que les tests ne voient pas |
 
-Les § 2, 3, 4, 5 et 7 se terminent par « dis-le-moi » : dans chacun de ces cas, une fois ta
-décision prise ou ta donnée fournie, le code qui s'ensuit est à moi, pas à toi.
+Les § 2, 3 et 5 sont faits. Le § 4 se termine par « dis-le-moi » une fois les PDF déposés,
+si tu veux que je vérifie le résultat (catalogue, export statique).
