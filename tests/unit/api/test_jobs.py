@@ -49,6 +49,7 @@ from tests.unit.api.conftest import (
     FakeSignedStorage,
     auth_header,
     expected_slug,
+    register_book,
     register_user,
     upload,
 )
@@ -680,3 +681,107 @@ def test_post_jobs_names_the_document_from_the_xmp_title_like_p0(
         sha256=hashlib.sha256(b"%PDF-1.7 fake").hexdigest(),
         xmp_title="Les Misérables",
     )
+
+
+## --- §12 « Jobs d'un document » : SEQ-16 (T-061) ---------------------------------------------
+#
+# SEQ-16 énonce que l'API doit permettre de lister les jobs d'un document, du plus récent au
+# plus ancien, avec un statut dérivé (SEQ-14, SEQ-15) et un accès conforme à ROLE-13. Avant cette
+# route, le `job_id` n'existait que dans la réponse de `POST /jobs`, perdue dès que l'écran de
+# lancement était quitté : l'écran de suivi des jobs d'UI-20 était inatteignable sans lui.
+
+
+def test_get_document_jobs_lists_jobs_most_recent_first(
+    client: TestClient, fake_state_store: FakeStateStore, fake_clock: FakeClock
+) -> None:
+    """Vérifie SEQ-16 : `GET /books/{slug}/jobs` renvoie les jobs d'un document, du plus
+    récent au plus ancien — un document a pu être ingéré plusieurs fois (NAM-12)."""
+    register_user(fake_state_store, "owner-1", Role.ONESHOT)
+    register_book(fake_state_store, "mon-livre-11111111", "owner-1")
+    for index, (job_id, offset) in enumerate((("job-oldest", 0), ("job-newest", 1))):
+        fake_state_store.save_job(
+            IngestionJob(
+                id=job_id,
+                slug="mon-livre-11111111",
+                version=index + 1,
+                user_id="owner-1",
+                mode=JobMode.ONESHOT,
+                llm_schedule=LlmSchedule.NOW,
+                review_gate=ReviewGate.REQUIRED,
+                status=StepStatus.PENDING,
+                sequence=Sequence.A,
+                steps=[JobStep(step=step) for step in (*SEQUENCE_A, *SEQUENCE_B)],
+                created_at=fake_clock.now() + timedelta(days=offset),
+            )
+        )
+
+    response = client.get("/books/mon-livre-11111111/jobs", headers=auth_header("owner-1"))
+
+    assert response.status_code == 200, response.text
+    assert [job["id"] for job in response.json()] == ["job-newest", "job-oldest"]
+
+
+def test_get_document_jobs_serves_the_derived_status(
+    client: TestClient,
+    fake_state_store: FakeStateStore,
+    fake_storage: FakeSignedStorage,
+    fake_clock: FakeClock,
+) -> None:
+    """Vérifie SEQ-16 et SEQ-15 : le statut servi par `GET /books/{slug}/jobs` est **dérivé**
+    des étapes, et non la valeur enregistrée si celle-ci est devenue périmée."""
+    job_id = _created_job(client, fake_state_store, fake_storage)
+    runner = _runner(fake_state_store, fake_storage, fake_clock)
+    runner.run_analysis(job_id)
+    stale = fake_state_store.get_job(job_id)
+    assert stale is not None
+    fake_state_store.jobs[job_id] = stale.model_copy(update={"status": StepStatus.PENDING})
+
+    body = client.get(
+        f"/books/{expected_slug('Mon Livre.pdf')}/jobs", headers=auth_header("owner-1")
+    ).json()
+
+    assert len(body) == 1
+    assert body[0]["status"] == "done"
+
+
+def test_get_document_jobs_of_another_user_is_not_found(
+    client: TestClient, fake_state_store: FakeStateStore, fake_clock: FakeClock
+) -> None:
+    """Vérifie SEQ-16 et ROLE-13 : les jobs d'un document d'un autre utilisateur sont
+    introuvables (404), et non refusés (403) — l'existence du document n'est pas révélée,
+    même convention que `visible_book` pour tout autre écran (NFR-30, NFR-31)."""
+    register_user(fake_state_store, "owner-1", Role.ONESHOT)
+    register_user(fake_state_store, "intrus", Role.ONESHOT)
+    register_book(fake_state_store, "prive-11111111", "owner-1")
+    fake_state_store.save_job(
+        IngestionJob(
+            id="job-prive",
+            slug="prive-11111111",
+            version=1,
+            user_id="owner-1",
+            mode=JobMode.ONESHOT,
+            llm_schedule=LlmSchedule.NOW,
+            review_gate=ReviewGate.REQUIRED,
+            status=StepStatus.PENDING,
+            sequence=Sequence.A,
+            steps=[JobStep(step=step) for step in (*SEQUENCE_A, *SEQUENCE_B)],
+            created_at=fake_clock.now(),
+        )
+    )
+
+    response = client.get("/books/prive-11111111/jobs", headers=auth_header("intrus"))
+
+    assert response.status_code == 404, response.text
+    assert response.json()["error"]["code"] == "DOCUMENT_NOT_FOUND"
+
+
+def test_get_document_jobs_of_an_unknown_document_is_not_found(
+    client: TestClient, fake_state_store: FakeStateStore
+) -> None:
+    """Vérifie SEQ-16 : `GET /books/{slug}/jobs` répond 404 pour un document inexistant,
+    sans jamais lever à cause d'une liste de jobs vide."""
+    register_user(fake_state_store, "owner-1", Role.ONESHOT)
+
+    response = client.get("/books/aucun-document-00000000/jobs", headers=auth_header("owner-1"))
+
+    assert response.status_code == 404, response.text

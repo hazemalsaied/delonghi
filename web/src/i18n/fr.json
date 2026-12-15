@@ -112,7 +112,8 @@
     "links": {
       "reader": "Ouvrir dans le lecteur",
       "cover": "Couverture",
-      "translations": "Traductions"
+      "translations": "Traductions",
+      "jobs": "Suivi du traitement"
     },
     "field": {
       "source": "Provenance :",

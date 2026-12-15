@@ -322,6 +322,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{slug}/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Document Jobs
+         * @description SEQ-16: a document's jobs, most recent first, with the derived status (SEQ-15).
+         *
+         *     Visibility follows the document, not the job: `visible_book` is the read rule
+         *     (ROLE-13) every other document route uses, so a document invisible to the caller
+         *     raises `DocumentNotFoundError` (404) rather than revealing that it exists. A
+         *     document can have been ingested more than once (NAM-12): there is no job on
+         *     `Book` to read instead, and this is exactly the gap SEQ-13 closed for batches.
+         */
+        get: operations["list_document_jobs_books__slug__jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/books/{slug}/metadata": {
         parameters: {
             query?: never;
@@ -2544,6 +2570,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportLink"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_document_jobs_books__slug__jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionJob"][];
                 };
             };
             /** @description Validation Error */

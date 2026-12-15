@@ -4057,6 +4057,53 @@
         ]
       }
     },
+    "/books/{slug}/jobs": {
+      "get": {
+        "description": "SEQ-16: a document's jobs, most recent first, with the derived status (SEQ-15).\n\nVisibility follows the document, not the job: `visible_book` is the read rule\n(ROLE-13) every other document route uses, so a document invisible to the caller\nraises `DocumentNotFoundError` (404) rather than revealing that it exists. A\ndocument can have been ingested more than once (NAM-12): there is no job on\n`Book` to read instead, and this is exactly the gap SEQ-13 closed for batches.",
+        "operationId": "list_document_jobs_books__slug__jobs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngestionJob"
+                  },
+                  "title": "Response List Document Jobs Books  Slug  Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Document Jobs",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/books/{slug}/metadata": {
       "patch": {
         "description": "P3-07, P10-05, GEN-15: edit explicit and implicit metadata by hand.\n\nCorrecting a metadata value runs no step and does not move the document (ARCH-06):\na title is not an analysis.",

@@ -1,7 +1,13 @@
-"""`POST /jobs`, `GET /jobs/{id}`, `POST /jobs/{id}/run-now` (ARCH-40, ROLE-03, SCH-08).
+"""`POST /jobs`, `GET /jobs/{id}`, `GET /books/{slug}/jobs`, `POST /jobs/{id}/run-now`
+(ARCH-40, ROLE-03, SCH-08, SEQ-16).
 
 ARCH-40/ARCH-06: these routes only write state and publish an event; the worker
 runs the steps. `create_job` is shared with `batches.py` and `requests.py`.
+
+`GET /books/{slug}/jobs` (SEQ-16) is the route that makes a `job_id` discoverable: it
+only ever appeared in the response of `POST /jobs` (or `BatchCreated.jobs[]`), lost as
+soon as the launch screen was left, so UI-20's tracking screen was unreachable without
+it. `StateStore.list_jobs` already accepts `slug=` (ARCH-21), so no port change.
 """
 
 from __future__ import annotations
@@ -17,6 +23,7 @@ from pydantic import BaseModel, JsonValue
 from delonghi.api.auth import get_deps
 from delonghi.api.permissions import require_role
 from delonghi.api.routes.admin_config import resolve_config
+from delonghi.api.routes.books import visible_book
 from delonghi.core.config import resolve_llm_schedule
 from delonghi.core.errors import DuplicateDocumentError, JobNotFoundError, PdfTooLargeError
 from delonghi.core.events import INGESTION_REQUESTED
@@ -177,6 +184,25 @@ def start_job(
         review_gate=body.review_gate,
     )
     return JobCreated(job_id=job.id, slug=job.slug, state=job.status.value)
+
+
+@router.get("/books/{slug}/jobs")
+def list_document_jobs(
+    slug: str,
+    user: User = Depends(require_role(Role.TESTER)),
+    deps: Any = Depends(get_deps),
+) -> list[IngestionJob]:
+    """SEQ-16: a document's jobs, most recent first, with the derived status (SEQ-15).
+
+    Visibility follows the document, not the job: `visible_book` is the read rule
+    (ROLE-13) every other document route uses, so a document invisible to the caller
+    raises `DocumentNotFoundError` (404) rather than revealing that it exists. A
+    document can have been ingested more than once (NAM-12): there is no job on
+    `Book` to read instead, and this is exactly the gap SEQ-13 closed for batches.
+    """
+    visible_book(deps, slug, user)
+    jobs = deps.state_store.list_jobs(slug=slug)
+    return sorted((with_status(job) for job in jobs), key=lambda job: job.created_at, reverse=True)
 
 
 @router.get("/jobs/{job_id}")
