@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |-------|--------|
 | Document | `SPEC.md` |
-| Version | 1.20.1 |
+| Version | 1.21.0 |
 | Statut | Référence pour le développement |
-| Date | 2026-12-14 |
+| Date | 2026-12-15 |
 | Auteur | Hazem AL SAIED |
 | Document de conception associé | `docs/design/specification-pedagogique-v1.0.md` (rationale des choix) |
 | Nom du projet | « Delonghi » (nom de code, à remplacer avant publication publique, voir OPEN-02) |
@@ -398,11 +398,11 @@ runs/{slug}/
 |----|----------|
 | P0-01 | L'étape DOIT calculer le SHA-256 du fichier et générer le slug (NAM-01 à NAM-04). |
 | P0-02 | L'étape DOIT copier le fichier source vers `runs/{slug}/source.pdf`. |
-| P0-03 | L'étape DOIT produire, pour chaque page : index, dimensions, présence d'une couche texte exploitable (au moins 20 caractères alphanumériques), nombre de caractères. |
+| P0-03 | L'étape DOIT produire, pour chaque page : index, dimensions, présence d'une couche texte exploitable, nombre de caractères. Une couche texte est exploitable si elle compte au moins 20 caractères alphanumériques **et** si les caractères imprimables (hors caractères de contrôle) représentent au moins 80 % des caractères de la couche : une couche dominée par des caractères de contrôle, bien qu'au-dessus du seuil absolu, n'est pas exploitable. |
 | P0-04 | L'étape DOIT extraire les signets (outline) avec leur niveau et leur page cible, et les métadonnées XMP et Info. |
 | P0-05 | L'étape DOIT détecter la langue principale (`fra`, `eng`, `ara`, ou `und`) sur un échantillon de pages à couche texte. |
 | P0-06 | L'étape DOIT refuser un PDF chiffré sans mot de passe, avec le code d'erreur `PDF_ENCRYPTED`. |
-| P0-07 | L'étape DOIT qualifier le document de `native` (plus de 90 % de pages avec couche texte), `scanned` (moins de 10 %) ou `mixed`. |
+| P0-07 | L'étape DOIT qualifier le document de `native` (plus de 90 % des pages non blanches portent une couche texte exploitable et visible), `scanned` (moins de 10 %, ou dont la couche texte exploitable est intégralement rendue en mode invisible — une page océrisée) ou `mixed`. Une page est dite blanche si elle n'a ni couche texte exploitable ni image couvrant plus de 1 % de sa surface ; elle DOIT être exclue du calcul de la proportion. |
 
 **Critères d'acceptation** : sur le corpus de référence, le type `native` / `scanned` / `mixed` et la langue principale sont corrects pour 100 % des documents.
 
@@ -1169,6 +1169,7 @@ Le détail de chaque décision figure dans `docs/adr/`. Toute nouvelle décision
 | DEC-32 | Routage du front par React Router (`react-router-dom`), routes déclarées dans un unique module ; le chargement des données reste hors des écrans, pour que les écrans accessibles au `viewer` puissent être servis par des JSON statiques (UI-03) | Acceptée |
 | DEC-33 | Extraction de P5 par tranches de pages (ARCH-43) : le port `Extractor` gagne une plage de pages facultative, les pages reviennent avec leur numérotation du document (comme le `page_range` de Docling, de sorte que la fusion soit une concaténation et qu'aucun décalage ne soit possible aux jointures), le seuil est aussi la taille de tranche (`steps.extract.max_pages_per_slice`, 300 par défaut), et l'échec d'une tranche fait échouer l'étape sans reprise, les tranches étant fusionnées en mémoire puis écrites en une fois | Acceptée |
 | DEC-34 | Statut d'un job dérivé des statuts de ses étapes par une seule fonction du noyau, la valeur enregistrée n'étant qu'un cache au service du filtre `list_jobs(status=…)` ; transitions propres au job écartées | Acceptée |
+| DEC-35 | Révision de P0-03 et P0-07 : le port `PdfReader` gagne une méthode de détection de la visibilité de la couche texte (mode de rendu), pour distinguer une page nativement composée d'une page océrisée malgré une couche texte présente ; les pages blanches (ni texte exploitable ni image notable) sont exclues du calcul de la proportion native/scanné | Acceptée |
 
 ---
 
@@ -1219,3 +1220,4 @@ Chaque point ouvert a une valeur par défaut appliquée tant qu'il n'est pas tra
 | 1.19.0 | 2026-12-09 | H. AL SAIED | Nouvelles exigences SEQ-14 et SEQ-15 : le statut d'un `IngestionJob` DOIT refléter l'avancement de sa séquence courante, dérivé des statuts de ses étapes, et NE DOIT PAS être maintenu par des transitions propres, la valeur enregistrée n'étant qu'un cache au service du filtre `list_jobs(status=…)`. Aucune exigence ne couvrait le statut au niveau du job : le §12 décrivait la route en prose, le §14.2 listait le champ, de sorte que les 25 tests de T-056 citaient SEQ-12 « par analogie » et chargeaient sa ligne de traçabilité de tests qui ne la vérifient pas, SEQ-12 portant sur l'état du *document*. SEQ-14 tranche en outre le cas d'une étape `review` : terminée au sens du §5.1, elle ne retient pas le job — ce que la dérivation ne fait pas encore (T-065). DEC-34 et ADR-034. Renvoi du §0.3 vers l'historique corrigé (§22 et non §20). Sans suppression, sans changement du contrat de données : le champ `status` et son énumération sont inchangés. |
 | 1.20.0 | 2026-12-09 | H. AL SAIED | Nouvelle exigence SEQ-16 et route `GET /books/{slug}/jobs` au §12 : l'API DOIT permettre de lister les jobs d'un document, du plus récent au plus ancien. Le §12 n'exposait que `GET /jobs/{id}`, de sorte que le `job_id` n'apparaissait que dans la réponse de `POST /jobs` (ou dans `BatchCreated.jobs[]`) et que l'écran de suivi des jobs d'UI-20, livré par T-049, était inatteignable dès cette réponse perdue ; `Book` ne porte aucun identifiant de job, et c'est juste, une réingestion créant une version (NAM-12). C'est le même manque que SEQ-13 a comblé pour les batchs en v1.17.0, réparé de la même façon : par la relation réelle (les jobs **d'un document**) plutôt que par une liste globale `GET /jobs`, surtout utile à un `admin` et déjà couverte par les indicateurs d'UI-21 et NFR-41. UI-20 et ROLE-13 inchangées : leur support manquait, pas leur énoncé. Sans suppression, sans changement du contrat de données, sans nouvel ADR : le port `StateStore.list_jobs` accepte déjà `slug=` (ARCH-21). Débloque T-061, dont le second point — le regroupement des étapes par séquence — reste ouvert. |
 | 1.20.1 | 2026-12-14 | H. AL SAIED | OPEN-03 tranché : trois documents de démonstration du domaine public retenus (français, anglais, arabe), détaillés avec leur source au §21. Débloque T-064. Clarification sans changement de comportement : le mécanisme de publication (`is_demo`, `rights_level`, `build_demo.py`, `core.visibility`) existait déjà depuis T-051 ; seul le choix des titres restait ouvert. |
+| 1.21.0 | 2026-12-15 | H. AL SAIED | Révision de P0-03 et P0-07, décidée pour lever les trois `xfail` du corpus de référence (T-016, T-053) : une couche texte DOIT désormais être imprimable à au moins 80 % pour être exploitable (P0-03), une page dont la couche exploitable est intégralement rendue invisible (mode de rendu, une page océrisée) ne compte plus comme page à couche texte native, et les pages blanches (ni texte exploitable ni image couvrant plus de 1 % de la surface) sont exclues du calcul de la proportion native/scanné (P0-07). DEC-35 et ADR-035 : le port `PdfReader` gagne une méthode de détection de visibilité, en complément d'ADR-024. Sans suppression, sans changement du contrat de données existant : `Diagnosis` et `PageDiagnosis` ne font que gagner des champs. |
